@@ -1,15 +1,15 @@
 # Simplified Chinese translation of Parla.
 # Copyright (C) 2026 the Parla authors
 # This file is distributed under the same license as the parla package.
-# Kaiyu Linux <kaiyu@disroot.org>, 2026.
+# Kaiyu Linux(librekaiyu) <kaiyu@disroot.org>, 2026.
 #
 msgid ""
 msgstr ""
 "Project-Id-Version: parla\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-12 12:01+0000\n"
-"PO-Revision-Date: 2026-11-15 06:00+0000\n"
-"Last-Translator: Kaiyu Linux <kaiyu@disroot.org>\n"
+"POT-Creation-Date: 2026-12-03 21:19+0100\n"
+"PO-Revision-Date: 2026-12-03 21:25+0100\n"
+"Last-Translator: Kaiyu Linux(librekaiyu) <kaiyu@disroot.org>\n"
 "Language-Team: Simplified Chinese\n"
 "Language: zh_CN\n"
 "MIME-Version: 1.0\n"
@@ -25,91 +25,91 @@ msgstr "Parla"
 msgid "Messaging"
 msgstr "即时通讯"
 
-#: data/io.github.trufae.Parla.desktop:5
+#: data/io.github.trufae.Parla.desktop:6
 msgid "A Delta Chat client for GNOME"
 msgstr "适用于 GNOME 的 Delta Chat 客户端"
 
-#: data/io.github.trufae.Parla.desktop:14
+#: data/io.github.trufae.Parla.desktop:16
 msgid "chat;messaging;email;deltachat;parla;"
 msgstr "聊天;即时通讯;电子邮件;deltachat;parla;"
 
 #: src/account_backup.vala:10
 msgid "Invalid account metadata file"
-msgstr ""
+msgstr "账号元数据文件无效"
 
 #: src/account_backup.vala:14
 msgid "Invalid account metadata text"
-msgstr ""
+msgstr "账号元数据文本无效"
 
 #: src/account_backup.vala:31
 msgid "Unsupported account ordering metadata"
-msgstr ""
+msgstr "不支持此账号排序元数据"
 
 #: src/account_backup.vala:36
 msgid "There are no accounts to back up yet"
-msgstr ""
+msgstr "目前没有可备份的账号"
 
 #: src/account_backup.vala:49
 msgid "Invalid account identifier"
-msgstr ""
+msgstr "账号标识符无效"
 
 #: src/account_backup.vala:52
 msgid "Duplicate account identifier"
-msgstr ""
+msgstr "账号标识符重复"
 
 #: src/account_backup.vala:59
 msgid "Invalid account folder metadata"
-msgstr ""
+msgstr "账号文件夹的元数据无效"
 
 #: src/account_backup.vala:62
 msgid "Duplicate account folder"
-msgstr ""
+msgstr "账号文件夹重复"
 
 #: src/account_backup.vala:66
 msgid "This account metadata format is not supported for backup restore"
-msgstr ""
+msgstr "恢复备份时不支持此账号元数据格式"
 
 #: src/account_backup.vala:71
 msgid "No complete accounts were found in this folder"
-msgstr ""
+msgstr "在此文件夹中找不到完整的账号"
 
 #: src/account_backup.vala:74
 msgid "The selected account is missing"
-msgstr ""
+msgstr "所选账号不存在"
 
 #: src/account_backup.vala:81
 msgid "Incomplete account metadata"
-msgstr ""
+msgstr "账号元数据不完整"
 
 #: src/account_backup.vala:85
 msgid "Invalid account directory"
-msgstr ""
+msgstr "账号目录无效"
 
 #: src/account_backup.vala:89
 msgid "An account database is missing or is not a regular file"
-msgstr ""
+msgstr "有账号数据库缺失或不是普通文件"
 
 #: src/account_backup.vala:95
 msgid "Install Chatmail Core in Settings before using this restored folder"
-msgstr ""
+msgstr "请先在设置中安装 Chatmail Core，再使用恢复后的文件夹"
 
 #: src/account_backup.vala:102
 msgid "Chatmail Core could not open every restored account"
-msgstr ""
+msgstr "Chatmail Core 未能打开所有恢复的账号"
 
 #: src/account_creation.vala:24
 msgid "This code cannot create a profile"
-msgstr ""
+msgstr "无法使用此代码创建账号"
 
 #. Two rows so the bar fits the narrow dialog floor: Cancel and
 #. the count on top, the actions sharing the width below.
 #: src/account_creation.vala:190 src/backup_dialog.vala:112
-#: src/conversation_view.vala:1063 src/full_message_dialog.vala:83
-#: src/gallery_dialog.vala:277 src/gallery_dialog.vala:1479 src/models.vala:107
-#: src/models.vala:122 src/models.vala:160 src/models.vala:246
-#: src/profile_dialog.vala:1008 src/settings_dialog.vala:999
-#: src/settings_dialog.vala:1004 src/sticker_manager_dialog.vala:127
-#: src/window.vala:2299 src/window.vala:3430
+#: src/conversation_view.vala:1078 src/full_message_dialog.vala:83
+#: src/gallery_dialog.vala:277 src/gallery_dialog.vala:1497
+#: src/profile_dialog.vala:1048 src/settings_dialog.vala:257
+#: src/settings_dialog.vala:262 src/sticker_manager_dialog.vala:127
+#: src/window.vala:2409 src/window.vala:3594 src/ui_helpers.vala:107
+#: src/ui_helpers.vala:122 src/ui_helpers.vala:160 src/ui_helpers.vala:239
 msgid "Cancel"
 msgstr "取消"
 
@@ -119,7 +119,7 @@ msgstr "失败"
 
 #: src/account_creation.vala:216
 msgid "Finishing…"
-msgstr ""
+msgstr "即将完成…"
 
 #: src/account_creation.vala:246
 msgid "Create New Profile"
@@ -130,14 +130,16 @@ msgid ""
 "Let Parla choose fast chatmail relays, or select a server. Your profile is "
 "created automatically, with encryption keys generated on this device."
 msgstr ""
+"让 Parla 自动选择速度较快的 Chatmail 中继，或自行选择服务器。Parla 会自动创建"
+"账号，并在此设备上生成加密密钥。"
 
 #: src/account_creation.vala:258
 msgid "Display Name"
 msgstr "显示名称"
 
-#: src/account_creation.vala:260 src/profile_dialog.vala:201
+#: src/account_creation.vala:260 src/profile_dialog.vala:207
 msgid "Your name"
-msgstr "你的名称"
+msgstr "你的名字"
 
 #: src/account_creation.vala:263 src/classic_email_dialog.vala:135
 #: src/classic_email_dialog.vala:149
@@ -148,7 +150,7 @@ msgstr "服务器"
 #: src/account_creation.vala:275
 #, c-format
 msgid "See <a href=\"%s\">%s</a> for the full list."
-msgstr ""
+msgstr "查看完整列表：<a href=\"%s\">%s</a>。"
 
 #: src/account_creation.vala:279 src/account_creation.vala:426
 msgid "Create Profile"
@@ -156,111 +158,195 @@ msgstr "创建账号"
 
 #: src/account_creation.vala:287
 msgid "Contacting server…"
-msgstr "连接服务器中…"
+msgstr "正在连接服务器…"
 
 #: src/account_creation.vala:301
 msgid "Finding a fast relay…"
-msgstr ""
+msgstr "正在寻找速度较快的中继服务器…"
 
 #: src/account_creation.vala:302
 #, c-format
 msgid "Creating profile on %s…"
-msgstr ""
+msgstr "正在 %s 上创建账号…"
 
 #: src/account_creation.vala:313 src/account_creation.vala:463
 #: src/account_creation.vala:624 src/classic_email_dialog.vala:323
 msgid "Failed to create account: "
-msgstr ""
+msgstr "无法创建账号："
 
 #: src/account_creation.vala:347 src/account_creation.vala:489
 msgid "Profile creation failed: "
-msgstr ""
+msgstr "创建账号失败："
 
 #: src/account_creation.vala:408
 msgid "Use Invitation Code"
-msgstr ""
+msgstr "使用邀请码"
 
 #: src/account_creation.vala:416
 msgid ""
 "Paste a Delta Chat account or invitation link. Account links use the linked "
 "server; contact and group invites create a new chatmail profile first."
 msgstr ""
+"粘贴 Delta Chat 账号链接或邀请链接。账号链接会使用链接指定的服务器；联系人或"
+"群组邀请会先创建一个新的 Chatmail 账号。"
 
 #: src/account_creation.vala:421
 #, c-format
 msgid "dcaccount:example.org or %s"
-msgstr ""
+msgstr "dcaccount:example.org 或 %s"
 
 #: src/account_creation.vala:436 src/account_creation.vala:453
 msgid "Checking invitation…"
-msgstr ""
+msgstr "正在检查邀请…"
 
 #: src/account_creation.vala:472
 msgid "Invitation code failed: "
-msgstr ""
+msgstr "使用邀请码失败："
 
 #: src/account_creation.vala:477
 msgid "This is not a valid Delta Chat invitation code."
-msgstr ""
+msgstr "这不是有效的 Delta Chat 邀请码。"
 
 #: src/account_creation.vala:485 src/account_creation.vala:495
 msgid "Creating profile…"
-msgstr ""
+msgstr "正在创建账号…"
 
 #: src/account_creation.vala:498
 msgid "Accepting invitation…"
-msgstr ""
+msgstr "正在接受邀请…"
 
 #: src/account_creation.vala:501
 msgid "Invitation failed: "
-msgstr ""
+msgstr "无法接受邀请："
 
 #: src/account_creation.vala:506
 msgid "This code cannot be used to create a profile."
-msgstr ""
+msgstr "无法使用此代码创建账号。"
 
 #: src/account_creation.vala:573
 msgid "Add as Secondary Device"
-msgstr ""
+msgstr "添加为第二台设备"
 
 #: src/account_creation.vala:581
 msgid ""
 "On your existing device, open Settings → “Add Second Device” and copy the "
 "setup code shown there. Paste it below."
 msgstr ""
+"在现有设备上打开“设置 → 添加第二台设备”，复制显示的设置代码，然后粘贴到下方。"
 
 #: src/account_creation.vala:589
 msgid "Start Import"
 msgstr "开始导入"
 
 #: src/account_creation.vala:599 src/classic_email_dialog.vala:296
-#: src/window.vala:1205
+#: src/window.vala:1310
 msgid "Connecting…"
 msgstr "连接中…"
 
 #: src/account_creation.vala:638
 msgid "Import failed: "
-msgstr "导入失败: "
+msgstr "导入失败："
 
 #: src/account_creation.vala:654
 msgid "Transferring…"
-msgstr ""
+msgstr "正在传输…"
 
 #: src/account_finder.vala:170
 msgid "No profiles configured."
-msgstr ""
+msgstr "尚未设置任何账号。"
 
 #: src/account_finder.vala:172
 msgid "Account setup error: "
-msgstr ""
+msgstr "账号设置出错："
 
-#: src/application.vala:86
+#: src/application.vala:87
 msgid "Start in the background without opening a window"
-msgstr ""
+msgstr "在后台启动，不打开窗口"
 
-#: src/application.vala:89
+#: src/application.vala:90
 msgid "Show the main window"
 msgstr "显示主窗口"
+
+#: src/vcard.vala:14 src/vcard_preview.vala:29
+msgid "Contact card"
+msgstr "联系人名片"
+
+#: src/vcard.vala:44
+msgid "Contact file is too large (maximum 4 MiB)."
+msgstr "联系人文件过大（最大为 4 MiB）。"
+
+#: src/vcard.vala:55
+msgid "Contact file is empty or is not valid UTF-8."
+msgstr "联系人文件为空，或使用了无效的 UTF-8 编码。"
+
+#: src/vcard.vala:62
+msgid "Invalid or oversized contact file."
+msgstr "联系人文件无效或过大。"
+
+#: src/vcard.vala:78
+msgid "No contacts found in the vCard file."
+msgstr "在 vCard 文件中找不到联系人。"
+
+#: src/vcard_dialog.vala:18 src/profile_dialog.vala:111
+msgid "Contact Card"
+msgstr "联系人名片"
+
+#: src/vcard_dialog.vala:37 src/gallery_dialog.vala:1322
+msgid "Save As…"
+msgstr "另存为…"
+
+#: src/vcard_dialog.vala:40
+msgid "Share…"
+msgstr "分享…"
+
+#: src/vcard_dialog.vala:44 src/chat_info_dialog.vala:527
+msgid "Start Chat"
+msgstr "开始聊天"
+
+#: src/vcard_dialog.vala:44
+msgid "Import Contacts"
+msgstr "导入联系人"
+
+#: src/vcard_dialog.vala:64
+msgid "Could not open contact file: "
+msgstr "无法打开联系人文件："
+
+#: src/vcard_dialog.vala:76 src/vcard_dialog.vala:164 src/compose_bar.vala:1674
+msgid "Could not share contact: "
+msgstr "无法分享联系人："
+
+#: src/vcard_dialog.vala:87
+msgid "No contacts could be imported."
+msgstr "未能导入任何联系人。"
+
+#: src/vcard_dialog.vala:92
+msgid "Imported"
+msgstr "已导入"
+
+#: src/vcard_dialog.vala:99
+#, c-format
+msgid "Chat with %s"
+msgstr "与 %s 聊天"
+
+#: src/vcard_dialog.vala:107
+msgid "Could not import contacts: "
+msgstr "无法导入联系人："
+
+#: src/vcard_dialog.vala:121
+msgid "Could not start chat: "
+msgstr "无法开始聊天："
+
+#: src/vcard_dialog.vala:128
+msgid "Save Contact Card"
+msgstr "保存联系人名片"
+
+#: src/vcard_dialog.vala:140
+msgid "Share Contact To"
+msgstr "选择名片分享对象"
+
+#: src/vcard_dialog.vala:162
+msgid "Contact shared"
+msgstr "已分享联系人名片"
 
 #: src/audio_player.vala:563
 msgid "Voice Message"
@@ -268,42 +354,42 @@ msgstr "语音消息"
 
 #: src/audio_player.vala:575
 msgid "Transcribe voice message"
-msgstr ""
+msgstr "转录语音消息"
 
-#: src/audio_player.vala:615 src/compose_bar.vala:918
+#: src/audio_player.vala:615 src/compose_bar.vala:926
 msgid "Transcribing…"
-msgstr ""
+msgstr "正在转录…"
 
 #: src/audio_player.vala:620
 msgid "(no speech detected)"
-msgstr ""
+msgstr "（未检测到语音）"
 
 #: src/audio_player.vala:622
 msgid "Transcription: "
-msgstr ""
+msgstr "转录内容："
 
-#: src/audio_player.vala:634 src/compose_bar.vala:893
-#: src/conversation_media_bar.vala:224 src/gallery_dialog.vala:1158
+#: src/audio_player.vala:634 src/compose_bar.vala:901
+#: src/conversation_media_bar.vala:224 src/gallery_dialog.vala:1174
 msgid "Pause"
-msgstr ""
+msgstr "暂停"
 
 #: src/audio_player.vala:634 src/conversation_media_bar.vala:54
-#: src/conversation_media_bar.vala:224 src/gallery_dialog.vala:1051
-#: src/gallery_dialog.vala:1158
+#: src/conversation_media_bar.vala:224 src/gallery_dialog.vala:1052
+#: src/gallery_dialog.vala:1174
 msgid "Play"
-msgstr ""
+msgstr "播放"
 
 #: src/audio_recorder.vala:29
 msgid "An audio recording is already active"
-msgstr ""
+msgstr "已在录音"
 
 #: src/audio_recorder.vala:45
 msgid "The system audio recorder could not be created"
-msgstr ""
+msgstr "无法启动系统录音工具"
 
 #: src/audio_recorder.vala:52
 msgid "Install GStreamer or FFmpeg to record voice messages"
-msgstr ""
+msgstr "请安装 GStreamer 或 FFmpeg 以录制语音消息"
 
 #: src/audio_recorder.vala:140
 msgid "The voice recording failed"
@@ -311,21 +397,21 @@ msgstr "语音录制失败"
 
 #: src/audio_recorder.vala:143
 msgid "The recording ended unexpectedly"
-msgstr ""
+msgstr "录音意外结束"
 
 #: src/audio_recorder.vala:196
 msgid ""
 "Could not access the microphone; check microphone permission and the "
 "configured media tools"
-msgstr ""
+msgstr "无法访问麦克风，请检查麦克风权限和已配置的媒体工具"
 
 #: src/audio_recorder.vala:207
 msgid "Audio recording did not stop cleanly"
-msgstr ""
+msgstr "录音未能正常停止"
 
 #: src/audio_recorder.vala:208
 msgid "The recording was too short or could not be encoded"
-msgstr ""
+msgstr "录音太短或无法编码"
 
 #: src/backup_dialog.vala:25
 msgid "Create Encrypted Backup"
@@ -345,12 +431,14 @@ msgid ""
 "Messaging pauses while the backup is made. Use a long, unique password and "
 "keep it somewhere safe: it cannot be recovered."
 msgstr ""
+"将所有账号、消息和附件保存到受密码保护的 ZIP 文件中。备份期间会暂停收发消息。"
+"请使用较长的专用密码并妥善保管，密码遗失后无法找回。"
 
 #: src/backup_dialog.vala:43
 msgid ""
 "Check the password and every file in a Parla backup without changing your "
 "accounts."
-msgstr ""
+msgstr "验证 Parla 备份的密码和其中的每个文件，现有账号不会受到影响。"
 
 #: src/backup_dialog.vala:44
 msgid ""
@@ -358,10 +446,12 @@ msgid ""
 "place. The restored folder contains readable account data; choose a private "
 "location on your computer."
 msgstr ""
+"将 Parla 备份恢复到新文件夹，现有账号保留原处。恢复后的账号数据可直接读取，请"
+"选择只有你能访问的位置。"
 
 #: src/backup_dialog.vala:47
 msgid "Choose Where to Save…"
-msgstr "选择保存位置"
+msgstr "选择保存位置…"
 
 #: src/backup_dialog.vala:47
 msgid "Choose Backup…"
@@ -373,7 +463,7 @@ msgstr "备份密码"
 
 #: src/backup_dialog.vala:52
 msgid "Repeat password"
-msgstr ""
+msgstr "确认密码"
 
 #: src/backup_dialog.vala:61
 msgid "Create Backup"
@@ -385,33 +475,34 @@ msgstr "检查备份"
 
 #: src/backup_dialog.vala:61
 msgid "Restore to New Folder…"
-msgstr ""
+msgstr "恢复到新文件夹…"
 
 #: src/backup_dialog.vala:67
 msgid "Use Restored Accounts"
-msgstr ""
+msgstr "使用恢复的账号"
 
 #: src/backup_dialog.vala:70 src/backup_dialog.vala:112
-#: src/profile_dialog.vala:58 src/profile_dialog.vala:1026
-#: src/settings_dialog.vala:1000 src/settings_dialog.vala:1044
+#: src/pinned_messages_manager.vala:203 src/profile_dialog.vala:58
+#: src/profile_dialog.vala:1066 src/settings_dialog.vala:258
+#: src/settings_dialog.vala:302
 msgid "Close"
-msgstr ""
+msgstr "关闭"
 
 #: src/backup_dialog.vala:75
 msgid "Reading account files…"
-msgstr ""
+msgstr "正在读取账号文件…"
 
 #: src/backup_dialog.vala:75
 msgid "Encrypting backup…"
-msgstr ""
+msgstr "正在加密备份…"
 
 #: src/backup_dialog.vala:75
 msgid "Restoring files…"
-msgstr ""
+msgstr "正在恢复文件…"
 
 #: src/backup_dialog.vala:75
 msgid "Checking every backup file…"
-msgstr ""
+msgstr "正在检查备份中的所有文件…"
 
 #: src/backup_dialog.vala:83
 msgid "Save Encrypted Backup"
@@ -427,53 +518,53 @@ msgstr "ZIP 备份"
 
 #: src/backup_dialog.vala:93
 msgid "Choose a local file or a connected USB drive"
-msgstr ""
+msgstr "选择本地文件或已连接的 USB 存储设备"
 
 #: src/backup_dialog.vala:119
 msgid ""
 "Encrypted backups require libzip with AES support and a Parla build with "
 "backups enabled."
-msgstr ""
+msgstr "加密备份需要支持 AES 的 libzip，以及启用了备份功能的 Parla 版本。"
 
 #: src/backup_dialog.vala:120
 msgid "Choose a backup file first"
-msgstr ""
+msgstr "请先选择备份文件"
 
 #: src/backup_dialog.vala:121
 msgid "Enter the backup password"
-msgstr ""
+msgstr "请输入备份密码"
 
 #: src/backup_dialog.vala:122
 msgid "The passwords do not match"
-msgstr ""
+msgstr "两次输入的密码不一致"
 
 #: src/backup_dialog.vala:126
 msgid "Choose Where to Create the Restored Folder"
-msgstr ""
+msgstr "选择恢复后文件夹的位置"
 
 #: src/backup_dialog.vala:129
 msgid "Choose a local folder"
-msgstr ""
+msgstr "选择本地文件夹"
 
 #: src/backup_dialog.vala:138
 msgid "Preparing account storage…"
-msgstr ""
+msgstr "正在准备账号存储…"
 
 #: src/backup_dialog.vala:147
 #, c-format
 msgid "%u files · %s · Created %s"
-msgstr ""
+msgstr "%u 个文件 · %s · 创建于 %s"
 
 #: src/backup_dialog.vala:149
 msgid ""
 "Backup saved and verified. Safely eject your USB drive before unplugging it."
-msgstr ""
+msgstr "备份已保存并通过验证。如果使用了 USB 存储设备，请先安全弹出再拔下。"
 
 #: src/backup_dialog.vala:151
 msgid ""
 "Password and all backup files verified. Your current accounts were not "
 "changed."
-msgstr ""
+msgstr "密码和所有备份文件均已通过验证，现有账号未受影响。"
 
 #: src/backup_dialog.vala:156
 msgid ""
@@ -481,18 +572,20 @@ msgid ""
 "Chatmail Core and switch to this copy. Your previous accounts folder will be "
 "kept."
 msgstr ""
+"文件已恢复并通过验证。点击下方按钮，让 Chatmail Core 检查账号并切换到恢复的副"
+"本。原账号文件夹会保留。"
 
 #: src/backup_dialog.vala:159
 msgid "Operation cancelled. Your current accounts were not changed."
-msgstr ""
+msgstr "操作已取消，现有账号未受影响。"
 
 #: src/backup_dialog.vala:160
 msgid "Restored files were kept at:"
-msgstr ""
+msgstr "恢复的文件保存在："
 
 #: src/backup_dialog.vala:171
 msgid "Checking restored accounts with Chatmail Core…"
-msgstr ""
+msgstr "正在使用 Chatmail Core 检查恢复的账号…"
 
 #: src/backup_dialog.vala:175
 msgid ""
@@ -500,549 +593,579 @@ msgid ""
 "kept. To return to it, select it in Settings → Advanced → Profile Storage "
 "Folder."
 msgstr ""
+"Parla 现在使用恢复的账号，原文件夹已保留。要切换回去，请在“设置 → 高级 → 账号"
+"存储文件夹”中选择原文件夹。"
 
 #: src/chat_actions.vala:27
 msgid "Delete Request…"
-msgstr ""
+msgstr "删除聊天请求…"
 
-#: src/chat_actions.vala:28 src/chat_info_dialog.vala:589
+#: src/chat_actions.vala:28 src/chat_info_dialog.vala:672
 msgid "Block Contact…"
-msgstr "屏蔽用户…"
+msgstr "屏蔽联系人…"
 
-#: src/chat_actions.vala:29 src/chat_info_dialog.vala:427
+#: src/chat_actions.vala:29 src/chat_info_dialog.vala:437
 msgid "Block Chat…"
 msgstr "屏蔽聊天…"
 
 #: src/chat_info_dialog.vala:6
 msgid "For 1 hour"
-msgstr ""
+msgstr "1 小时"
 
 #: src/chat_info_dialog.vala:6
 msgid "For 8 hours"
-msgstr ""
+msgstr "8 小时"
 
 #: src/chat_info_dialog.vala:6
 msgid "For 1 day"
-msgstr ""
+msgstr "1 天"
 
 #: src/chat_info_dialog.vala:6
 msgid "For 7 days"
-msgstr ""
+msgstr "7 天"
 
 #: src/chat_info_dialog.vala:6
 msgid "Forever"
-msgstr ""
+msgstr "永久"
 
-#: src/chat_info_dialog.vala:91 src/chat_row.vala:318
+#: src/chat_info_dialog.vala:92 src/chat_row.vala:451
 msgid "Chat Details"
-msgstr ""
+msgstr "聊天详情"
 
-#: src/chat_info_dialog.vala:192
+#: src/chat_info_dialog.vala:92
+msgid "Contact Details"
+msgstr "联系人详情"
+
+#: src/chat_info_dialog.vala:193
 msgid "Could not change disappearing messages: "
-msgstr ""
+msgstr "无法更改阅后即焚设置："
 
-#: src/chat_info_dialog.vala:208 src/chat_info_dialog.vala:291
+#: src/chat_info_dialog.vala:216
+msgid "Contact is no longer available"
+msgstr "此联系人已无法访问"
+
+#: src/chat_info_dialog.vala:230 src/window.vala:2280 src/window.vala:3388
+msgid "Chat is no longer available"
+msgstr "此聊天已无法访问"
+
+#: src/chat_info_dialog.vala:235 src/chat_info_dialog.vala:299
 #: src/search_results_view.vala:126
 msgid "Chat"
-msgstr ""
+msgstr "聊天"
 
-#: src/chat_info_dialog.vala:243
-msgid "View image"
-msgstr ""
-
-#: src/chat_info_dialog.vala:254
+#: src/chat_info_dialog.vala:262
 msgid "Change Avatar"
-msgstr ""
+msgstr "更换头像"
 
-#: src/chat_info_dialog.vala:271
+#: src/chat_info_dialog.vala:279
 msgid "Edit contact name"
-msgstr ""
+msgstr "编辑联系人名称"
 
-#: src/chat_info_dialog.vala:277
+#: src/chat_info_dialog.vala:285
 msgid "Edit channel name"
-msgstr ""
+msgstr "编辑频道名称"
 
-#: src/chat_info_dialog.vala:277
+#: src/chat_info_dialog.vala:285
 msgid "Edit group name"
-msgstr ""
+msgstr "编辑群组名称"
 
-#: src/chat_info_dialog.vala:286 src/new_group_dialog.vala:19
+#: src/chat_info_dialog.vala:294 src/new_group_dialog.vala:19
 msgid "Channel"
-msgstr ""
+msgstr "频道"
 
-#: src/chat_info_dialog.vala:287 src/new_group_dialog.vala:19
+#: src/chat_info_dialog.vala:295 src/new_group_dialog.vala:19
 msgid "Group"
-msgstr ""
+msgstr "群组"
 
-#: src/chat_info_dialog.vala:288
+#: src/chat_info_dialog.vala:296
 msgid "Mailing List"
-msgstr ""
+msgstr "邮件列表"
 
-#: src/chat_info_dialog.vala:289
+#: src/chat_info_dialog.vala:297
 msgid "Saved Messages"
-msgstr ""
+msgstr "已保存的消息"
 
-#: src/chat_info_dialog.vala:290
+#: src/chat_info_dialog.vala:298
 msgid "Device Messages"
-msgstr ""
+msgstr "设备消息"
 
-#: src/chat_info_dialog.vala:291
+#: src/chat_info_dialog.vala:299
 msgid "Direct Chat"
-msgstr ""
+msgstr "私聊"
 
-#: src/chat_info_dialog.vala:292
+#: src/chat_info_dialog.vala:300
 msgid " · End-to-end encrypted"
 msgstr " · 端到端加密"
 
-#: src/chat_info_dialog.vala:300 src/profile_dialog.vala:1075
+#: src/chat_info_dialog.vala:307 src/compose_bar.vala:1660
+msgid "Share Contact"
+msgstr "分享联系人"
+
+#: src/chat_info_dialog.vala:308
+msgid "View, share or save this contact as a vCard"
+msgstr "以 vCard 格式查看、分享或保存此联系人"
+
+#: src/chat_info_dialog.vala:317 src/profile_dialog.vala:1115
 msgid "Invite Link"
 msgstr "邀请链接"
 
-#: src/chat_info_dialog.vala:301
+#: src/chat_info_dialog.vala:318
 msgid "Share a link or QR code for others to join"
-msgstr ""
+msgstr "分享邀请链接或二维码，供他人加入"
 
-#: src/chat_info_dialog.vala:310 src/message_details_dialog.vala:252
+#: src/chat_info_dialog.vala:327 src/message_details_dialog.vala:252
 msgid "Disappearing messages"
-msgstr ""
+msgstr "阅后即焚"
 
-#: src/chat_info_dialog.vala:311
+#: src/chat_info_dialog.vala:328
 msgid "Applies to new messages for everyone in this chat"
-msgstr ""
+msgstr "适用于此聊天中所有人的新消息"
 
 #. Keep unfamiliar durations exact, including Core's full uint32 range.
-#: src/chat_info_dialog.vala:331 src/ephemeral.vala:5
+#: src/chat_info_dialog.vala:348 src/ephemeral.vala:5
 msgid "Off"
-msgstr ""
+msgstr "关闭"
 
-#: src/chat_info_dialog.vala:335
+#: src/chat_info_dialog.vala:352
 msgid "Mute notifications"
-msgstr "静音通知"
+msgstr "将通知静音"
 
-#: src/chat_info_dialog.vala:345
+#: src/chat_info_dialog.vala:362
 msgid "Open Chat"
 msgstr "打开聊天"
 
-#: src/chat_info_dialog.vala:345
+#: src/chat_info_dialog.vala:362
 msgid "Open this conversation"
 msgstr "打开此对话"
 
-#: src/chat_info_dialog.vala:355 src/chat_row.vala:316
+#: src/chat_info_dialog.vala:365 src/chat_row.vala:449
 msgid "View Media"
-msgstr "浏览媒体"
+msgstr "查看媒体"
 
-#: src/chat_info_dialog.vala:356
+#: src/chat_info_dialog.vala:366
 msgid "Browse apps and media shared in this chat"
-msgstr ""
+msgstr "浏览此聊天中分享的应用和媒体"
 
-#: src/chat_info_dialog.vala:375
+#: src/chat_info_dialog.vala:385
 #, c-format
 msgid "Members (%u)"
-msgstr "成员 (%u)"
+msgstr "成员（%u）"
 
-#: src/chat_info_dialog.vala:375 src/message_row.vala:2216
+#: src/chat_info_dialog.vala:385 src/message_row.vala:2268
 msgid "Contact"
-msgstr ""
+msgstr "联系人"
 
-#: src/chat_info_dialog.vala:383
+#: src/chat_info_dialog.vala:393
 msgid "Add member"
 msgstr "添加成员"
 
-#: src/chat_info_dialog.vala:417
+#: src/chat_info_dialog.vala:427
 msgid "New Channel with Same Members"
-msgstr ""
-
-#: src/chat_info_dialog.vala:418
-msgid "New Group with Same Members"
-msgstr ""
-
-#: src/chat_info_dialog.vala:419
-msgid "Start a new one without picking members again"
-msgstr ""
+msgstr "用相同成员新建频道"
 
 #: src/chat_info_dialog.vala:428
+msgid "New Group with Same Members"
+msgstr "用相同成员新建群组"
+
+#: src/chat_info_dialog.vala:429
+msgid "Start a new one without picking members again"
+msgstr "无需重新选择成员即可新建"
+
+#: src/chat_info_dialog.vala:438
 msgid "Hide this chat and new messages; keep the history"
-msgstr ""
+msgstr "隐藏此聊天及其新消息，保留聊天记录"
 
-#: src/chat_info_dialog.vala:435 src/chat_row.vala:321
-#: src/profile_dialog.vala:957
+#: src/chat_info_dialog.vala:445 src/chat_row.vala:454
+#: src/profile_dialog.vala:997
 msgid "Clear Chat…"
-msgstr "清理消息"
+msgstr "清空聊天…"
 
-#: src/chat_info_dialog.vala:436
+#: src/chat_info_dialog.vala:446
 msgid "Delete messages for this profile and keep the chat"
-msgstr ""
+msgstr "清空此账号中的消息，保留聊天"
 
-#: src/chat_info_dialog.vala:442
+#: src/chat_info_dialog.vala:452
 msgid "Delete Sent Messages for Everyone…"
-msgstr ""
+msgstr "为所有人删除已发送的消息…"
 
-#: src/chat_info_dialog.vala:443
+#: src/chat_info_dialog.vala:453
 msgid "Ask other participants to delete messages sent by this profile"
-msgstr ""
+msgstr "请求其他参与者删除此账号发送的消息"
 
-#: src/chat_info_dialog.vala:450 src/chat_row.vala:327
+#: src/chat_info_dialog.vala:460 src/chat_row.vala:460
 msgid "Leave Channel…"
 msgstr "退出频道…"
 
-#: src/chat_info_dialog.vala:450 src/chat_row.vala:327
+#: src/chat_info_dialog.vala:460 src/chat_row.vala:460
 msgid "Leave Group…"
 msgstr "退出群组…"
 
-#: src/chat_info_dialog.vala:451
+#: src/chat_info_dialog.vala:461
 msgid "Stop receiving messages, with the option to keep the history"
-msgstr ""
+msgstr "停止接收新消息，可选择保留聊天记录"
 
-#: src/chat_info_dialog.vala:456 src/chat_row.vala:330
+#: src/chat_info_dialog.vala:466 src/chat_row.vala:463
 msgid "Delete Chat…"
 msgstr "删除聊天…"
 
-#: src/chat_info_dialog.vala:457
+#: src/chat_info_dialog.vala:467
 msgid "Delete the chat and its messages for this profile"
-msgstr ""
+msgstr "删除此账号中的聊天及其消息"
 
-#: src/chat_info_dialog.vala:464 src/webxdc.vala:474
+#: src/chat_info_dialog.vala:475 src/webxdc.vala:433
 msgid "Failed to load: "
-msgstr ""
+msgstr "加载失败："
 
-#: src/chat_info_dialog.vala:484
+#: src/chat_info_dialog.vala:496
+msgid "View image"
+msgstr "查看图片"
+
+#: src/chat_info_dialog.vala:527
+msgid "Open a direct conversation"
+msgstr "打开私聊"
+
+#: src/chat_info_dialog.vala:546
+msgid "Could not create chat"
+msgstr "无法创建聊天"
+
+#: src/chat_info_dialog.vala:550 src/message_details_dialog.vala:589
+#: src/window.vala:1478 src/window.vala:1488 src/window.vala:3404
+msgid "Could not open chat: "
+msgstr "无法打开聊天："
+
+#: src/chat_info_dialog.vala:579
 msgid "View contact details"
-msgstr ""
+msgstr "查看联系人详情"
 
-#: src/chat_info_dialog.vala:509
+#: src/chat_info_dialog.vala:604
 msgid "Copy email address"
-msgstr ""
+msgstr "复制电子邮箱地址"
 
-#: src/chat_info_dialog.vala:518
+#: src/chat_info_dialog.vala:613
 msgid "Remove from channel…"
-msgstr ""
+msgstr "从频道中移除…"
 
-#: src/chat_info_dialog.vala:518
+#: src/chat_info_dialog.vala:613
 msgid "Remove from group…"
-msgstr ""
+msgstr "从群组中移除…"
 
-#: src/chat_info_dialog.vala:531
+#: src/chat_info_dialog.vala:626
 msgid "View Contact Details"
-msgstr ""
+msgstr "查看联系人详情"
 
-#: src/chat_info_dialog.vala:537
+#: src/chat_info_dialog.vala:633
 msgid "Copy Email Address"
-msgstr "复制邮箱地址"
+msgstr "复制电子邮箱地址"
 
-#: src/chat_info_dialog.vala:546
+#: src/chat_info_dialog.vala:642
 msgid "Remove from Channel…"
-msgstr ""
+msgstr "从频道中移除…"
 
-#: src/chat_info_dialog.vala:546
+#: src/chat_info_dialog.vala:642
 msgid "Remove from Group…"
-msgstr ""
+msgstr "从群组中移除…"
 
-#: src/chat_info_dialog.vala:563 src/message_actions.vala:509
-msgid "Could not open contact details: "
-msgstr ""
-
-#: src/chat_info_dialog.vala:586
+#: src/chat_info_dialog.vala:669
 msgid "Unblock Contact"
-msgstr "取消屏蔽用户"
+msgstr "解除屏蔽"
 
-#: src/chat_info_dialog.vala:587
+#: src/chat_info_dialog.vala:670
 #, c-format
 msgid "Allow messages from %s"
-msgstr ""
+msgstr "允许接收来自 %s 的消息"
 
-#: src/chat_info_dialog.vala:590
+#: src/chat_info_dialog.vala:673
 #, c-format
 msgid "Block direct messages from %s and keep the history"
-msgstr ""
+msgstr "屏蔽来自 %s 的私聊消息，保留聊天记录"
 
-#: src/chat_info_dialog.vala:597
+#: src/chat_info_dialog.vala:680
 msgid "this contact"
-msgstr "此用户"
+msgstr "此联系人"
 
-#: src/chat_info_dialog.vala:602
+#: src/chat_info_dialog.vala:685
 msgid "Edit Contact Name"
-msgstr ""
+msgstr "编辑联系人名称"
 
-#: src/chat_info_dialog.vala:603
+#: src/chat_info_dialog.vala:686
 msgid "Leave empty to use the contact's own name."
-msgstr "留空以使用联系人的原名。"
+msgstr "留空即可使用联系人自己设置的名称。"
 
-#: src/chat_info_dialog.vala:603 src/chat_info_dialog.vala:641
+#: src/chat_info_dialog.vala:686 src/chat_info_dialog.vala:724
 #: src/full_message_dialog.vala:88 src/message_details_dialog.vala:206
-#: src/profile_dialog.vala:166
+#: src/profile_dialog.vala:172
 msgid "Save"
 msgstr "保存"
 
-#: src/chat_info_dialog.vala:604
+#: src/chat_info_dialog.vala:687
 msgid "Contact name"
-msgstr "用户名"
+msgstr "联系人名称"
 
-#: src/chat_info_dialog.vala:640
+#: src/chat_info_dialog.vala:723
 msgid "Edit Channel Name"
 msgstr "编辑频道名称"
 
-#: src/chat_info_dialog.vala:640
+#: src/chat_info_dialog.vala:723
 msgid "Edit Group Name"
 msgstr "编辑群组名称"
 
-#: src/chat_info_dialog.vala:642
+#: src/chat_info_dialog.vala:725
 msgid "Channel name"
 msgstr "频道名称"
 
-#: src/chat_info_dialog.vala:642
+#: src/chat_info_dialog.vala:725
 msgid "Group name"
 msgstr "群组名称"
 
-#: src/chat_info_dialog.vala:663
+#: src/chat_info_dialog.vala:746
 #, c-format
 msgid "Remove “%s” from “%s”? They keep messages already received."
-msgstr ""
+msgstr "要将“%s”从“%s”中移除吗？对方已收到的消息会保留。"
 
-#: src/chat_info_dialog.vala:666
+#: src/chat_info_dialog.vala:749
 msgid " They will no longer receive new messages sent to this channel."
-msgstr ""
+msgstr "对方将不再收到此频道的新消息。"
 
-#: src/chat_info_dialog.vala:667
+#: src/chat_info_dialog.vala:750
 msgid " They will no longer receive new group messages."
-msgstr ""
+msgstr "对方将不再收到此群组的新消息。"
 
-#: src/chat_info_dialog.vala:668
+#: src/chat_info_dialog.vala:751
 msgid " Group members will be notified."
-msgstr ""
+msgstr "其他群组成员会收到通知。"
 
-#: src/chat_info_dialog.vala:670
+#: src/chat_info_dialog.vala:753
 msgid "Remove Subscriber?"
-msgstr ""
+msgstr "移除订阅者？"
 
-#: src/chat_info_dialog.vala:670
+#: src/chat_info_dialog.vala:753
 msgid "Remove Member?"
-msgstr "删除成员？"
+msgstr "移除成员？"
 
-#: src/chat_info_dialog.vala:672
+#: src/chat_info_dialog.vala:755
 msgid "Remove Subscriber"
-msgstr ""
+msgstr "移除订阅者"
 
-#: src/chat_info_dialog.vala:672
+#: src/chat_info_dialog.vala:755
 msgid "Remove Member"
-msgstr "删除成员"
+msgstr "移除成员"
 
-#: src/chat_info_dialog.vala:679
+#: src/chat_info_dialog.vala:762
 msgid "Remove failed: "
-msgstr "删除失败："
+msgstr "移除失败："
 
-#: src/chat_info_dialog.vala:758
+#: src/chat_info_dialog.vala:841
 msgid "No sent messages can be deleted for everyone"
-msgstr ""
+msgstr "没有可为所有人删除的已发消息"
 
-#: src/chat_info_dialog.vala:759 src/chat_row.vala:453
-#: src/profile_dialog.vala:1024
+#: src/chat_info_dialog.vala:842 src/chat_row.vala:587
+#: src/profile_dialog.vala:1064
 msgid "No messages to clear"
-msgstr ""
+msgstr "没有可清空的消息"
 
-#: src/chat_info_dialog.vala:813 src/window.vala:3199
+#: src/chat_info_dialog.vala:896 src/window.vala:3305
 msgid "Channel created"
 msgstr "频道已创建"
 
-#: src/chat_info_dialog.vala:813 src/window.vala:3199
+#: src/chat_info_dialog.vala:896 src/window.vala:3305
 msgid "Group created"
 msgstr "群组已创建"
 
-#: src/chat_info_dialog.vala:834 src/chat_row.vala:480
+#: src/chat_info_dialog.vala:917 src/chat_row.vala:614
 msgid "Chat left; history kept"
-msgstr ""
+msgstr "已退出聊天，聊天记录已保留"
 
-#: src/chat_info_dialog.vala:840 src/chat_row.vala:488
+#: src/chat_info_dialog.vala:923 src/chat_row.vala:622
 msgid "Chat left, but its history could not be deleted: "
-msgstr ""
+msgstr "已退出聊天，但无法删除聊天记录："
 
-#: src/chat_info_dialog.vala:841 src/chat_row.vala:489
+#: src/chat_info_dialog.vala:924 src/chat_row.vala:623
 msgid "Could not finish leaving; chat history was kept: "
-msgstr ""
+msgstr "无法完成退出，聊天记录已保留："
 
-#: src/chat_info_dialog.vala:864
+#: src/chat_info_dialog.vala:947
 msgid "Select Avatar Image"
-msgstr ""
+msgstr "选择头像图片"
 
 #: src/ephemeral.vala:7
 #, c-format
 msgid "%s week"
 msgid_plural "%s weeks"
-msgstr[0] ""
+msgstr[0] "%s 周"
 
 #: src/ephemeral.vala:10
 #, c-format
 msgid "%s day"
 msgid_plural "%s days"
-msgstr[0] ""
+msgstr[0] "%s 天"
 
 #: src/ephemeral.vala:13
 #, c-format
 msgid "%s hour"
 msgid_plural "%s hours"
-msgstr[0] ""
+msgstr[0] "%s 小时"
 
 #: src/ephemeral.vala:16
 #, c-format
 msgid "%s minute"
 msgid_plural "%s minutes"
-msgstr[0] ""
+msgstr[0] "%s 分钟"
 
 #: src/ephemeral.vala:18
 #, c-format
 msgid "%s second"
 msgid_plural "%s seconds"
-msgstr[0] ""
+msgstr[0] "%s 秒"
 
-#: src/chat_row.vala:91
+#: src/chat_row.vala:224
 msgid "You were mentioned"
-msgstr ""
+msgstr "有人提到了你"
 
-#: src/chat_row.vala:105 src/window.vala:938
+#: src/chat_row.vala:238 src/window.vala:1000
 msgid "Notifications muted"
-msgstr ""
+msgstr "通知已静音"
 
-#: src/chat_row.vala:134
+#: src/chat_row.vala:267
 msgid "Request"
-msgstr ""
+msgstr "请求"
 
-#: src/chat_row.vala:207
+#: src/chat_row.vala:340
 msgid ", contact request"
-msgstr ""
+msgstr "，联系人请求"
 
-#: src/chat_row.vala:209
+#: src/chat_row.vala:342
 #, c-format
 msgid ", %d unread"
-msgstr ""
+msgstr "，%d 条未读消息"
 
-#: src/chat_row.vala:210
+#: src/chat_row.vala:343
 msgid ", mentioned you"
-msgstr ""
+msgstr "，提到了你"
 
-#: src/chat_row.vala:211 src/message_row.vala:2253
+#: src/chat_row.vala:344 src/message_row.vala:2305
 msgid ", pinned"
-msgstr ""
+msgstr "，已置顶"
 
-#: src/chat_row.vala:212
+#: src/chat_row.vala:345
 msgid ", muted"
-msgstr ""
+msgstr "，已静音"
 
-#: src/chat_row.vala:293 src/message_actions.vala:60
-#: src/pinned_messages_manager.vala:193 src/webxdc_bar.vala:181
+#: src/chat_row.vala:426 src/message_actions.vala:60 src/webxdc_bar.vala:181
 msgid "Unpin"
-msgstr ""
+msgstr "取消置顶"
 
-#: src/chat_row.vala:293 src/message_actions.vala:60 src/webxdc_bar.vala:181
+#: src/chat_row.vala:426 src/message_actions.vala:60 src/webxdc_bar.vala:181
 msgid "Pin"
-msgstr ""
+msgstr "置顶"
 
-#: src/chat_row.vala:298
+#: src/chat_row.vala:431
 msgid "Unarchive"
-msgstr "取消存档"
+msgstr "取消归档"
 
-#: src/chat_row.vala:298
+#: src/chat_row.vala:431
 msgid "Archive"
-msgstr "存档"
+msgstr "归档"
 
-#: src/chat_row.vala:307
+#: src/chat_row.vala:440
 msgid "Unmute"
 msgstr "取消静音"
 
-#: src/chat_row.vala:307 src/chat_row.vala:372
+#: src/chat_row.vala:440 src/chat_row.vala:505
 msgid "Mute"
 msgstr "静音"
 
-#: src/chat_row.vala:312
+#: src/chat_row.vala:445
 msgid "Mark as Read"
 msgstr "标记为已读"
 
-#: src/chat_row.vala:312
+#: src/chat_row.vala:445
 msgid "Mark as Unread"
 msgstr "标记为未读"
 
-#: src/chat_row.vala:353 src/pinned_messages_manager.vala:106
+#: src/chat_row.vala:486 src/pinned_messages_manager.vala:109
 msgid "Failed to update pin: "
-msgstr ""
+msgstr "无法更改置顶状态："
 
-#: src/chat_row.vala:364
+#: src/chat_row.vala:497
 msgid "Chat unarchived"
-msgstr ""
+msgstr "聊天已取消归档"
 
-#: src/chat_row.vala:366
+#: src/chat_row.vala:499
 msgid "Chat archived"
-msgstr ""
+msgstr "聊天已归档"
 
-#: src/chat_row.vala:371
+#: src/chat_row.vala:504
 msgid "Chat archived. New messages will unarchive it."
-msgstr ""
+msgstr "聊天已归档。收到新消息后将自动取消归档。"
 
-#: src/chat_row.vala:375
+#: src/chat_row.vala:508
 msgid "Muted. Chat will stay archived."
-msgstr ""
+msgstr "已静音，聊天将保持归档状态。"
 
-#: src/chat_row.vala:380
+#: src/chat_row.vala:513
 msgid "Failed to update archive: "
-msgstr ""
+msgstr "无法更改归档状态："
 
-#: src/chat_row.vala:389
+#: src/chat_row.vala:522
 msgid "Chat muted"
 msgstr "聊天已静音"
 
-#: src/chat_row.vala:389
+#: src/chat_row.vala:522
 msgid "Chat unmuted"
-msgstr ""
+msgstr "聊天已取消静音"
 
-#: src/chat_row.vala:392
+#: src/chat_row.vala:525
 msgid "Failed to update mute: "
-msgstr ""
+msgstr "无法更改静音状态："
 
-#: src/chat_row.vala:404
+#: src/chat_row.vala:537
 msgid "Marked unread"
-msgstr ""
+msgstr "已标记为未读"
 
-#: src/chat_row.vala:404
+#: src/chat_row.vala:537
 msgid "Marked read"
-msgstr ""
+msgstr "已标记为已读"
 
-#: src/chat_row.vala:406
+#: src/chat_row.vala:539
 msgid "Failed to update unread marker: "
-msgstr ""
+msgstr "无法更改未读状态："
 
-#: src/chat_row.vala:421 src/chat_row.vala:522
+#: src/chat_row.vala:555 src/chat_row.vala:656
 msgid "Chat deleted"
 msgstr "聊天已删除"
 
-#: src/chat_row.vala:434
+#: src/chat_row.vala:568
 msgid "Chat blocked"
 msgstr "聊天已屏蔽"
 
-#: src/chat_row.vala:445 src/chat_row.vala:498 src/conversation_view.vala:1260
-#: src/models.vala:240
+#: src/chat_row.vala:579 src/chat_row.vala:632 src/conversation_view.vala:1276
+#: src/ui_helpers.vala:233
 msgid "this chat"
 msgstr "此聊天"
 
-#: src/chat_row.vala:461
+#: src/chat_row.vala:595
 msgid "Could not load messages: "
 msgstr "无法加载消息："
 
-#: src/chat_row.vala:480
+#: src/chat_row.vala:614
 msgid "Chat left and deleted"
-msgstr ""
+msgstr "已退出并删除聊天"
 
-#: src/chat_row.vala:510
+#: src/chat_row.vala:644
 msgid "Chat cleared for this profile"
-msgstr ""
+msgstr "已清空此账号中的聊天消息"
 
-#: src/chat_row.vala:515 src/profile_dialog.vala:1037
+#: src/chat_row.vala:649 src/profile_dialog.vala:1077
 msgid "Clear failed: "
-msgstr "清除失败："
+msgstr "清空失败："
 
-#: src/chat_row.vala:527 src/conversation_view.vala:1231
-#: src/gallery_dialog.vala:1399 src/message_actions.vala:244
+#: src/chat_row.vala:661 src/conversation_view.vala:1247
+#: src/gallery_dialog.vala:1417 src/message_actions.vala:274
 msgid "Delete failed: "
 msgstr "删除失败："
 
-#: src/chat_split_view.vala:69 src/contact_picker_dialog.vala:93
-#: src/settings_dialog.vala:1059 src/webxdc_manager_dialog.vala:600
+#: src/chat_split_view.vala:69 src/contact_picker_dialog.vala:104
+#: src/settings_dialog.vala:317 src/webxdc_manager_dialog.vala:600
 msgid "Chats"
 msgstr "聊天"
 
@@ -1052,17 +1175,17 @@ msgstr "对话"
 
 #: src/classic_email_dialog.vala:51
 msgid "Use Classic Email Address"
-msgstr "使用传统的邮箱地址"
+msgstr "使用现有电子邮箱地址"
 
 #: src/classic_email_dialog.vala:61
 msgid "Edit Transport"
-msgstr ""
+msgstr "编辑收发设置"
 
 #: src/classic_email_dialog.vala:73
 msgid ""
 "Change the login and server settings for this transport. Fields left on "
 "“Automatic” are configured automatically."
-msgstr ""
+msgstr "更改此电子邮箱的登录和服务器设置。保留为“自动”的项目会自动配置。"
 
 #: src/classic_email_dialog.vala:75
 msgid ""
@@ -1070,6 +1193,8 @@ msgid ""
 "password are enough — servers are configured automatically. If your provider "
 "needs custom IMAP/SMTP servers, set them under Advanced Settings."
 msgstr ""
+"使用现有电子邮箱账号登录。对于大多数服务商，只需输入邮箱地址和密码，服务器会"
+"自动配置。如需手动指定 IMAP 或 SMTP 服务器，请打开高级设置。"
 
 #: src/classic_email_dialog.vala:85 src/classic_email_dialog.vala:147
 msgid "Password"
@@ -1083,34 +1208,34 @@ msgstr "高级设置"
 msgid ""
 "Sometimes IMAP needs to be enabled in the web interface of your provider "
 "first."
-msgstr ""
+msgstr "部分邮箱需要先在服务商的网页版中启用 IMAP。"
 
 #: src/classic_email_dialog.vala:110
 msgid "Save & Reconnect"
-msgstr ""
+msgstr "保存并重新连接"
 
 #: src/classic_email_dialog.vala:110
 msgid "Sign In"
-msgstr "登陆"
+msgstr "登录"
 
 #: src/classic_email_dialog.vala:131
 msgid "Inbox (IMAP)"
-msgstr ""
+msgstr "收件服务器（IMAP）"
 
 #: src/classic_email_dialog.vala:132 src/classic_email_dialog.vala:134
 #: src/classic_email_dialog.vala:148 src/classic_email_dialog.vala:157
 #: src/classic_email_dialog.vala:183 src/classic_email_dialog.vala:191
-#: src/settings_dialog.vala:1172
+#: src/settings_dialog.vala:430
 msgid "Automatic"
-msgstr ""
+msgstr "自动"
 
 #: src/classic_email_dialog.vala:133 src/classic_email_dialog.vala:143
 msgid "Login name"
-msgstr "登陆名称"
+msgstr "登录名"
 
 #: src/classic_email_dialog.vala:137 src/classic_email_dialog.vala:151
 msgid "Port"
-msgstr ""
+msgstr "端口"
 
 #: src/classic_email_dialog.vala:139 src/classic_email_dialog.vala:153
 msgid "Security"
@@ -1118,58 +1243,58 @@ msgstr "安全"
 
 #: src/classic_email_dialog.vala:141
 msgid "Outbox (SMTP)"
-msgstr ""
+msgstr "发件服务器（SMTP）"
 
 #: src/classic_email_dialog.vala:142 src/classic_email_dialog.vala:145
 msgid "Same as IMAP"
-msgstr ""
+msgstr "与 IMAP 相同"
 
 #: src/classic_email_dialog.vala:155
 msgid "Certificates"
-msgstr ""
+msgstr "证书"
 
 #: src/classic_email_dialog.vala:157
 msgid "Strict"
-msgstr ""
+msgstr "严格验证"
 
 #: src/classic_email_dialog.vala:157
 msgid "Accept invalid certificates"
-msgstr ""
+msgstr "接受无效证书"
 
 #: src/classic_email_dialog.vala:158
 msgid "Validation"
-msgstr ""
+msgstr "验证"
 
 #: src/classic_email_dialog.vala:191
 msgid "Plain (no encryption)"
-msgstr ""
+msgstr "明文（不加密）"
 
 #: src/classic_email_dialog.vala:266
 msgid "Please enter a valid email address."
-msgstr ""
+msgstr "请输入有效的电子邮箱地址。"
 
 #: src/classic_email_dialog.vala:270
 msgid "Please enter your password."
-msgstr ""
+msgstr "请输入密码。"
 
 #: src/classic_email_dialog.vala:284
 msgid "Ports must be numbers between 1 and 65535."
-msgstr ""
+msgstr "端口号必须在 1 至 65535 之间。"
 
 #: src/classic_email_dialog.vala:309
 #, c-format
 msgid "Configuring %s…"
-msgstr ""
+msgstr "正在配置 %s…"
 
 #. Keep the dialog open so the entered settings survive a
 #. failed attempt (wrong password, typo in a server, …).
 #: src/classic_email_dialog.vala:350
 msgid "Configuration failed: "
-msgstr ""
+msgstr "配置失败："
 
 #: src/classic_email_dialog.vala:372
 msgid "Configuring…"
-msgstr ""
+msgstr "正在配置…"
 
 #: src/compose_bar.vala:40
 msgid "Type a message"
@@ -1177,355 +1302,378 @@ msgstr "输入消息"
 
 #: src/compose_bar.vala:41
 msgid "Type a reply"
-msgstr ""
+msgstr "输入回复"
 
-#: src/compose_bar.vala:165
+#: src/compose_bar.vala:173
 msgid "Cancel reply"
-msgstr ""
+msgstr "取消回复"
 
-#: src/compose_bar.vala:213 src/compose_bar.vala:274
+#: src/compose_bar.vala:221 src/compose_bar.vala:282
 msgid "Remove attachment"
-msgstr ""
+msgstr "移除附件"
 
-#: src/compose_bar.vala:228
+#: src/compose_bar.vala:236
 msgid ""
 "Long message: recipients get a shortened preview with a “Show Full Message” "
 "button, and it cannot be edited after sending"
 msgstr ""
+"这条消息较长，发送后无法编辑。收件人会先看到简短预览，可以点击“查看完整消息”"
+"阅读全文。"
 
-#: src/compose_bar.vala:245
+#: src/compose_bar.vala:253
 msgid "Attach file"
 msgstr "附加文件"
 
-#: src/compose_bar.vala:254
+#: src/compose_bar.vala:262
 msgid "Insert emoji"
-msgstr ""
+msgstr "插入表情"
 
-#: src/compose_bar.vala:269 src/message_actions.vala:220
+#: src/compose_bar.vala:277 src/message_actions.vala:250
 #: src/sticker_manager_dialog.vala:281
 msgid "Emoji picker unavailable"
-msgstr ""
+msgstr "表情选择器不可用"
 
-#: src/compose_bar.vala:281
+#: src/compose_bar.vala:289
 msgid "Cancel editing"
 msgstr "取消编辑"
 
-#: src/compose_bar.vala:356
+#: src/compose_bar.vala:364
 msgid "Send message"
 msgstr "发送消息"
 
-#: src/compose_bar.vala:364
+#: src/compose_bar.vala:372
 msgid "Send a sticker"
-msgstr ""
+msgstr "发送贴纸"
 
-#: src/compose_bar.vala:374
+#: src/compose_bar.vala:382
 msgid "Record a voice message"
-msgstr "录制一个音频消息"
+msgstr "录制语音消息"
 
-#: src/compose_bar.vala:394
+#: src/compose_bar.vala:402
 msgid "Cancel voice message"
-msgstr ""
+msgstr "取消语音消息"
 
-#: src/compose_bar.vala:399 src/compose_bar.vala:893
+#: src/compose_bar.vala:407 src/compose_bar.vala:901
 msgid "Preview voice message"
-msgstr ""
+msgstr "预览语音消息"
 
-#: src/compose_bar.vala:410 src/compose_bar.vala:854
+#: src/compose_bar.vala:418 src/compose_bar.vala:862
 msgid "Stop recording"
 msgstr "停止录制"
 
-#: src/compose_bar.vala:414 src/compose_bar.vala:968
-#: src/message_actions.vala:102
+#: src/compose_bar.vala:422 src/compose_bar.vala:976
+#: src/message_actions.vala:107
 msgid "Transcribe"
-msgstr ""
+msgstr "转录"
 
-#: src/compose_bar.vala:418
+#: src/compose_bar.vala:426
 msgid "Transcribe the recording into the message text"
-msgstr ""
+msgstr "将录音转录为消息正文"
 
-#: src/compose_bar.vala:424
+#: src/compose_bar.vala:432
 msgid "Send voice message"
 msgstr "发送语音消息"
 
-#: src/compose_bar.vala:872
+#: src/compose_bar.vala:880
 msgid "Finishing recording…"
-msgstr ""
+msgstr "正在结束录音…"
 
-#: src/compose_bar.vala:935
+#: src/compose_bar.vala:943
 msgid "Transcription is unavailable"
-msgstr ""
+msgstr "转录不可用"
 
-#: src/compose_bar.vala:962
+#: src/compose_bar.vala:970
 msgid "No speech detected; the voice message is still attached"
-msgstr ""
+msgstr "未检测到语音，语音消息仍作为附件保留"
 
-#: src/compose_bar.vala:1014
+#: src/compose_bar.vala:1022
 msgid "Recording failed: "
-msgstr ""
+msgstr "录音失败："
 
-#: src/compose_bar.vala:1058 src/compose_bar.vala:1212
+#: src/compose_bar.vala:1067 src/compose_bar.vala:1222
 #, c-format
 msgid "%d attachments"
-msgstr ""
+msgstr "%d 个附件"
 
-#: src/compose_bar.vala:1059 src/compose_bar.vala:1213
+#: src/compose_bar.vala:1068 src/compose_bar.vala:1223
 #, c-format
 msgid "%s + %d more"
-msgstr ""
+msgstr "%s 和另外 %d 个附件"
 
-#: src/compose_bar.vala:1099
+#: src/compose_bar.vala:1108
 msgid "Link preview"
 msgstr "链接预览"
 
-#: src/compose_bar.vala:1470
+#: src/compose_bar.vala:1287 src/vcard_preview.vala:35
+#: src/vcard_preview.vala:49
+msgid "vCard contact"
+msgstr "vCard 联系人"
+
+#: src/compose_bar.vala:1498
 msgid "Edit message…"
 msgstr "编辑消息…"
 
-#: src/compose_bar.vala:1567 src/message_details_dialog.vala:246
+#: src/compose_bar.vala:1595 src/message_details_dialog.vala:246
 msgid "Message"
 msgstr "消息"
 
-#: src/compose_bar.vala:1621
+#: src/compose_bar.vala:1650
+msgid "Attach File…"
+msgstr "添加附件…"
+
+#: src/compose_bar.vala:1653
+msgid "Share Contact…"
+msgstr "分享联系人…"
+
+#: src/compose_bar.vala:1680
 msgid "Select files to attach"
-msgstr ""
+msgstr "选择要附加的文件"
 
-#: src/contact_picker_dialog.vala:43
+#: src/contact_picker_dialog.vala:48
 msgid "Select Destination"
-msgstr ""
+msgstr "选择发送目标"
 
-#: src/contact_picker_dialog.vala:43
+#: src/contact_picker_dialog.vala:48
 msgid "Select Contact"
-msgstr "选择用户"
+msgstr "选择联系人"
 
-#: src/contact_picker_dialog.vala:64
+#: src/contact_picker_dialog.vala:58
+msgid "Open vCard…"
+msgstr "打开 vCard…"
+
+#: src/contact_picker_dialog.vala:74
 msgid "Destination account"
-msgstr ""
+msgstr "接收账号"
 
-#: src/contact_picker_dialog.vala:72
+#: src/contact_picker_dialog.vala:82
 msgid "Search chats, contacts or enter email…"
-msgstr ""
+msgstr "搜索聊天或联系人，或输入电子邮箱地址…"
 
-#: src/contact_picker_dialog.vala:73
+#: src/contact_picker_dialog.vala:83
 msgid "Search or enter email…"
-msgstr "搜索或输入邮件地址"
+msgstr "搜索或输入电子邮箱地址…"
 
-#: src/contact_picker_dialog.vala:107
+#: src/contact_picker_dialog.vala:85
+msgid "Search contacts…"
+msgstr "搜索联系人…"
+
+#: src/contact_picker_dialog.vala:118
 msgid "Contacts"
-msgstr "用户"
+msgstr "联系人"
 
-#: src/contact_picker_dialog.vala:165 src/window.vala:2753
+#: src/contact_picker_dialog.vala:176 src/window.vala:2872
 #, c-format
 msgid "Account #%d"
 msgstr "账号 #%d"
 
-#: src/contact_picker_dialog.vala:251
+#: src/contact_picker_dialog.vala:266
 msgid "Failed to load contacts: "
-msgstr ""
+msgstr "加载联系人失败："
 
-#: src/contact_picker_dialog.vala:331
+#: src/contact_picker_dialog.vala:346
 #, c-format
 msgid "Start chat with %s"
-msgstr ""
+msgstr "与 %s 开始聊天"
 
 #: src/conversation_media_bar.vala:70
 msgid "Playback options"
-msgstr ""
+msgstr "播放选项"
 
 #: src/conversation_media_bar.vala:78
 msgid "Previous voice message"
-msgstr ""
+msgstr "上一条语音消息"
 
 #: src/conversation_media_bar.vala:82
 msgid "Next voice message"
-msgstr ""
+msgstr "下一条语音消息"
 
 #: src/conversation_media_bar.vala:86 src/conversation_media_bar.vala:94
 #: src/conversation_media_bar.vala:97 src/conversation_media_bar.vala:262
 msgid "Playback speed"
-msgstr ""
+msgstr "播放速度"
 
 #: src/conversation_media_bar.vala:127
 msgid "Close player"
-msgstr ""
+msgstr "关闭播放器"
 
 #: src/conversation_media_bar.vala:234
 msgid "Drag to seek"
-msgstr ""
+msgstr "拖动可调整播放进度"
 
 #: src/conversation_media_bar.vala:236
 msgid "Seeking is unavailable with the system audio player"
-msgstr ""
+msgstr "系统音频播放器不支持调整播放进度"
 
 #: src/conversation_media_bar.vala:237
 msgid "Seeking will be available after the audio loads"
-msgstr ""
+msgstr "音频加载后可调整播放进度"
 
 #: src/conversation_media_bar.vala:263
 msgid "Install GstPlay, mpv, or ffplay to change playback speed"
-msgstr ""
+msgstr "请安装 GstPlay、mpv 或 ffplay 以调整播放速度"
 
 #: src/conversation_media_bar.vala:309
 msgid "Sent "
-msgstr ""
+msgstr "发送于 "
 
-#: src/conversation_view.vala:435
+#: src/conversation_view.vala:437
 msgid "Unread messages. "
-msgstr ""
+msgstr "未读消息。"
 
-#: src/conversation_view.vala:660
+#: src/conversation_view.vala:668
 msgid "Search in conversation…"
-msgstr ""
+msgstr "在聊天中搜索…"
 
-#: src/conversation_view.vala:669
+#: src/conversation_view.vala:677
 msgid "Previous match (Shift+Enter)"
-msgstr ""
+msgstr "上一个匹配项（Shift+Enter）"
 
-#: src/conversation_view.vala:671
+#: src/conversation_view.vala:679
 msgid "Next match (Enter)"
-msgstr ""
+msgstr "下一个匹配项（Enter）"
 
-#: src/conversation_view.vala:673
+#: src/conversation_view.vala:681
 msgid "Close search (Escape)"
-msgstr "关闭搜索 (Escape)"
+msgstr "关闭搜索（Esc）"
 
-#: src/conversation_view.vala:743 src/conversation_view.vala:2378
+#: src/conversation_view.vala:751 src/conversation_view.vala:2324
 msgid "Loading…"
 msgstr "加载中…"
 
-#: src/conversation_view.vala:934
+#: src/conversation_view.vala:939
 msgid "Failed to load voice message: "
-msgstr "加载语音消息失败"
+msgstr "加载语音消息失败："
 
-#: src/conversation_view.vala:1046 src/gallery_dialog.vala:293
-#: src/message_actions.vala:119 src/message_details_dialog.vala:353
+#: src/conversation_view.vala:1061 src/gallery_dialog.vala:293
+#: src/message_actions.vala:124 src/message_details_dialog.vala:353
 #: src/sticker_manager_dialog.vala:339
 msgid "Delete…"
 msgstr "删除…"
 
-#: src/conversation_view.vala:1055 src/message_row.vala:727
+#: src/conversation_view.vala:1070 src/message_row.vala:727
 msgid "Forward"
-msgstr ""
+msgstr "转发"
 
-#: src/conversation_view.vala:1104
+#: src/conversation_view.vala:1119
 msgid "Accept"
 msgstr "接受"
 
-#: src/conversation_view.vala:1124
+#: src/conversation_view.vala:1139
 msgid "Accept this group invitation to reply, or delete the request."
-msgstr ""
+msgstr "接受群组邀请后即可回复，也可以删除请求。"
 
-#: src/conversation_view.vala:1125
+#: src/conversation_view.vala:1140
 msgid "Accept this chat request, or block it and keep its history."
-msgstr ""
+msgstr "可以接受此聊天请求，或将其屏蔽并保留聊天记录。"
 
-#: src/conversation_view.vala:1248
+#: src/conversation_view.vala:1264
 msgid "Failed to accept request: "
-msgstr ""
+msgstr "接受请求失败："
 
-#: src/conversation_view.vala:1273
+#: src/conversation_view.vala:1289
 msgid "Could not dismiss request: "
-msgstr ""
+msgstr "无法处理此请求："
 
-#: src/conversation_view.vala:1479 src/search_results_view.vala:51
+#: src/conversation_view.vala:1495 src/search_results_view.vala:51
 msgid "Searching…"
 msgstr "搜索中…"
 
-#: src/conversation_view.vala:1480
+#: src/conversation_view.vala:1496
 msgid "Search failed"
 msgstr "搜索失败"
 
-#: src/conversation_view.vala:1482
+#: src/conversation_view.vala:1498
 msgid "No matches"
-msgstr ""
+msgstr "无匹配结果"
 
-#: src/conversation_view.vala:1483 src/gallery_dialog.vala:1497
+#: src/conversation_view.vala:1499 src/gallery_dialog.vala:1515
 #, c-format
 msgid "%d of %d"
-msgstr ""
+msgstr "第 %d 项，共 %d 项"
 
-#: src/conversation_view.vala:1595 src/conversation_view.vala:1621
+#: src/conversation_view.vala:1593 src/conversation_view.vala:1619
 msgid "Full message unavailable"
-msgstr ""
+msgstr "无法查看完整消息"
 
-#: src/conversation_view.vala:1598 src/conversation_view.vala:1623
+#: src/conversation_view.vala:1596 src/conversation_view.vala:1621
 msgid "Full message failed: "
-msgstr ""
+msgstr "加载完整消息失败："
 
-#: src/conversation_view.vala:2023 src/conversation_view.vala:2231
+#: src/conversation_view.vala:1993 src/conversation_view.vala:2179
 msgid "Failed to load messages: "
-msgstr ""
+msgstr "加载消息失败："
 
-#: src/conversation_view.vala:2208
+#: src/conversation_view.vala:2161
 msgid "Failed to load earlier messages: "
-msgstr ""
+msgstr "加载更早的消息失败："
 
-#: src/conversation_view.vala:2281
+#: src/conversation_view.vala:2229
 msgid "Failed to load message: "
-msgstr ""
+msgstr "加载消息失败："
 
-#: src/conversation_view.vala:2297 src/window.vala:2175
+#: src/conversation_view.vala:2245 src/window.vala:2275
 msgid "Message is no longer available"
-msgstr ""
+msgstr "此消息已无法访问"
 
-#: src/conversation_view.vala:2496
+#: src/conversation_view.vala:2455
 msgid "Failed to load app: "
-msgstr ""
+msgstr "加载应用失败："
 
-#: src/conversation_view.vala:2502
+#: src/conversation_view.vala:2461
 msgid "The app file is not downloaded"
-msgstr ""
+msgstr "应用文件尚未下载"
 
-#: src/conversation_view.vala:2585
+#: src/conversation_view.vala:2544
 msgid "Send failed: "
 msgstr "发送失败："
 
-#: src/conversation_view.vala:2650
+#: src/conversation_view.vala:2609
 msgid ""
 "Save or send your draft before backing up with this Chatmail Core version"
-msgstr ""
+msgstr "在此版本的 Chatmail Core 中，请先保存或发送草稿，再备份"
 
-#: src/conversation_view.vala:2657
+#: src/conversation_view.vala:2616
 msgid ""
 "Could not save a draft. Your conversation has been kept open; try again "
 "before backing up."
-msgstr ""
+msgstr "无法保存草稿。聊天仍处于打开状态，请重试后再备份。"
 
-#: src/conversation_view.vala:2749 src/window.vala:2021
+#: src/conversation_view.vala:2708 src/window.vala:2121
 msgid "Attach failed: cannot attach here"
-msgstr ""
+msgstr "无法添加附件：当前位置不支持添加"
 
-#: src/conversation_view.vala:2754
+#: src/conversation_view.vala:2713
 msgid "Attach failed: file not found"
-msgstr ""
+msgstr "无法添加附件：找不到文件"
 
-#: src/conversation_view.vala:2768 src/window.vala:2007
+#: src/conversation_view.vala:2727 src/window.vala:2107
 msgid "Attach failed: "
-msgstr ""
+msgstr "添加附件失败："
 
-#: src/conversation_view.vala:2985 src/gallery_dialog.vala:920
+#: src/conversation_view.vala:2950 src/gallery_dialog.vala:920
 msgid "File not available"
-msgstr ""
+msgstr "文件不可用"
 
-#: src/conversation_view.vala:3018
+#: src/conversation_view.vala:2986
 msgid "Preview failed: "
 msgstr "预览失败："
 
-#: src/conversation_view.vala:3028
+#: src/conversation_view.vala:2996
 msgid "File is empty"
-msgstr "文件是空的"
+msgstr "文件为空"
 
 #: src/file_drop.vala:164
 msgid "unsupported drop data"
-msgstr ""
+msgstr "不支持此类拖放数据"
 
 #: src/file_drop.vala:194
 msgid "file has no local path"
-msgstr ""
+msgstr "文件没有本地路径"
 
 #: src/full_message_dialog.vala:39
 #, c-format
 msgid "Message %d"
-msgstr "消息 %d"
+msgstr "消息 #%d"
 
 #: src/full_message_dialog.vala:79
 msgid "Edit message"
@@ -1533,7 +1681,7 @@ msgstr "编辑消息"
 
 #: src/full_message_dialog.vala:172 src/full_message_dialog.vala:181
 msgid "Reading settings"
-msgstr ""
+msgstr "阅读设置"
 
 #: src/full_message_dialog.vala:187
 msgid "Text size"
@@ -1541,11 +1689,11 @@ msgstr "文本大小"
 
 #: src/full_message_dialog.vala:221
 msgid "Render Markdown"
-msgstr ""
+msgstr "应用 Markdown 格式"
 
 #: src/full_message_dialog.vala:226
 msgid "Format headings, emphasis, code, and links"
-msgstr ""
+msgstr "设置标题、强调文字、代码和链接的格式"
 
 #: src/full_message_dialog.vala:269 src/message_details_dialog.vala:179
 msgid "Edit Message"
@@ -1556,47 +1704,47 @@ msgid "Saving…"
 msgstr "保存中…"
 
 #: src/full_message_dialog.vala:330 src/full_message_dialog.vala:332
-#: src/message_actions.vala:382 src/message_details_dialog.vala:572
+#: src/message_actions.vala:409 src/message_details_dialog.vala:572
 #: src/message_details_dialog.vala:574
 msgid "Edit failed: "
 msgstr "编辑失败："
 
 #: src/gallery_dialog.vala:116 src/gallery_dialog.vala:217
 msgid "Apps and Media"
-msgstr "Apps 和媒体"
+msgstr "应用和媒体"
 
-#: src/gallery_dialog.vala:139 src/models.vala:486
+#: src/gallery_dialog.vala:139 src/ui_helpers.vala:460
 msgid "Images"
 msgstr "图片"
 
 #: src/gallery_dialog.vala:143
 msgid "No Images"
-msgstr "没有图片"
+msgstr "暂无图片"
 
 #: src/gallery_dialog.vala:144
 msgid "Images shared in this chat will appear here"
-msgstr "在此聊天中共享的图像将显示在此处"
+msgstr "此聊天中分享的图片会显示在这里"
 
 #: src/gallery_dialog.vala:145
 msgid "Save all images to a folder…"
-msgstr ""
+msgstr "将所有图片保存到文件夹…"
 
 #: src/gallery_dialog.vala:148 src/sticker_manager_dialog.vala:24
-#: src/window.vala:3325
+#: src/window.vala:3462
 msgid "Stickers"
 msgstr "贴纸"
 
 #: src/gallery_dialog.vala:152
 msgid "No Stickers"
-msgstr "没有贴纸"
+msgstr "暂无贴纸"
 
 #: src/gallery_dialog.vala:153
 msgid "Stickers shared in this chat will appear here"
-msgstr ""
+msgstr "此聊天中分享的贴纸会显示在这里"
 
 #: src/gallery_dialog.vala:154
 msgid "Save all stickers to a folder…"
-msgstr "保存全部贴纸到文件夹"
+msgstr "将所有贴纸保存到文件夹…"
 
 #: src/gallery_dialog.vala:158 src/message_details_dialog.vala:640
 msgid "Video"
@@ -1604,32 +1752,32 @@ msgstr "视频"
 
 #: src/gallery_dialog.vala:161
 msgid "No Videos"
-msgstr "没有视频"
+msgstr "暂无视频"
 
 #: src/gallery_dialog.vala:162
 msgid "Videos shared in this chat will appear here"
-msgstr "在此聊天中共享的视频将显示在此处"
+msgstr "此聊天中分享的视频会显示在这里"
 
 #: src/gallery_dialog.vala:163
 msgid "Save all videos to a folder…"
-msgstr "保存全部视频到一个文件夹…"
+msgstr "将所有视频保存到文件夹…"
 
-#: src/gallery_dialog.vala:166 src/gallery_dialog.vala:1083
+#: src/gallery_dialog.vala:166 src/gallery_dialog.vala:1090
 #: src/message_details_dialog.vala:641
 msgid "Audio"
 msgstr "音频"
 
 #: src/gallery_dialog.vala:169
 msgid "No Audio"
-msgstr "没有音频"
+msgstr "暂无音频"
 
 #: src/gallery_dialog.vala:170
 msgid "Audio files and voice messages will appear here"
-msgstr "音频文件和语音文件将在此处显示"
+msgstr "音频文件和语音消息会显示在这里"
 
 #: src/gallery_dialog.vala:171
 msgid "Save all audio files to a folder…"
-msgstr "保存全部音频文件到一个文件夹…"
+msgstr "将所有音频文件保存到文件夹…"
 
 #: src/gallery_dialog.vala:174
 msgid "Files"
@@ -1637,58 +1785,58 @@ msgstr "文件"
 
 #: src/gallery_dialog.vala:177
 msgid "No Files"
-msgstr "没有文件"
+msgstr "暂无文件"
 
 #: src/gallery_dialog.vala:178
 msgid "Documents and other files shared in this chat will appear here"
-msgstr "在此聊天中已分享的文档和其他文件将在此处显示"
+msgstr "此聊天中分享的文档和其他文件会显示在这里"
 
 #: src/gallery_dialog.vala:179
 msgid "Save all files to a folder…"
-msgstr "保存全部文件到一个文件夹…"
+msgstr "将所有文件保存到文件夹…"
 
-#: src/gallery_dialog.vala:183 src/settings_dialog.vala:1379
+#: src/gallery_dialog.vala:183 src/settings_dialog.vala:660
 msgid "Links"
 msgstr "链接"
 
 #: src/gallery_dialog.vala:186
 msgid "No Links"
-msgstr "没有链接"
+msgstr "暂无链接"
 
 #: src/gallery_dialog.vala:187
 msgid "Links shared in this chat will appear here"
-msgstr ""
+msgstr "此聊天中分享的链接会显示在这里"
 
-#: src/gallery_dialog.vala:188 src/gallery_dialog.vala:1419
+#: src/gallery_dialog.vala:188 src/gallery_dialog.vala:1437
 msgid "Save all to a folder…"
-msgstr "保存到一个文件夹…"
+msgstr "将全部内容保存到文件夹…"
 
 #: src/gallery_dialog.vala:192 src/webxdc_manager_dialog.vala:60
-#: src/webxdc_manager_dialog.vala:113 src/window.vala:3326
+#: src/webxdc_manager_dialog.vala:113 src/window.vala:3463
 msgid "Apps"
-msgstr "Apps"
+msgstr "应用"
 
 #: src/gallery_dialog.vala:195
 msgid "No Apps"
-msgstr "没有 Apps"
+msgstr "暂无应用"
 
 #: src/gallery_dialog.vala:196
 msgid "Delta Chat apps shared in this chat will appear here"
-msgstr ""
+msgstr "此聊天中分享的 Delta Chat 应用会显示在这里"
 
 #: src/gallery_dialog.vala:197
 msgid "Save all apps to a folder…"
-msgstr "保存全部 Apps 到一个文件夹…"
+msgstr "将所有应用保存到文件夹…"
 
 #: src/gallery_dialog.vala:251
 msgid "More"
 msgstr "更多"
 
-#: src/gallery_dialog.vala:286 src/gallery_dialog.vala:1317
+#: src/gallery_dialog.vala:286 src/gallery_dialog.vala:1335
 #: src/message_actions.vala:53 src/message_details_dialog.vala:360
 #: src/webxdc_bar.vala:169
 msgid "Forward…"
-msgstr ""
+msgstr "转发…"
 
 #: src/gallery_dialog.vala:290
 msgid "Save…"
@@ -1696,122 +1844,118 @@ msgstr "保存…"
 
 #: src/gallery_dialog.vala:294
 msgid "Delete selected messages and their attachments"
-msgstr ""
+msgstr "删除选中的消息及其附件"
 
 #: src/gallery_dialog.vala:509
 #, c-format
 msgid "%u message selected"
 msgid_plural "%u messages selected"
-msgstr[0] ""
+msgstr[0] "已选择 %u 条消息"
 
 #: src/gallery_dialog.vala:670
 msgid "Could not load media: "
 msgstr "无法加载媒体："
 
-#: src/gallery_dialog.vala:1069 src/message_actions.vala:265
+#: src/gallery_dialog.vala:1076 src/message_actions.vala:295
 #: src/message_details_dialog.vala:492 src/message_details_dialog.vala:520
-#: src/message_row.vala:2196 src/pinned_messages_manager.vala:133
-#: src/pinned_messages_manager.vala:142 src/webxdc.vala:393
+#: src/message_row.vala:2248 src/pinned_messages_manager.vala:137
+#: src/pinned_messages_manager.vala:146 src/webxdc.vala:356
 msgid "You"
 msgstr "你"
 
-#: src/gallery_dialog.vala:1083
+#: src/gallery_dialog.vala:1090
 msgid "Voice message"
 msgstr "语音消息"
 
-#: src/gallery_dialog.vala:1102
+#: src/gallery_dialog.vala:1109
 #, c-format
 msgid "%s (+%d more)"
-msgstr ""
+msgstr "%s（另有 %d 项）"
 
-#: src/gallery_dialog.vala:1175 src/webxdc_manager_dialog.vala:211
-#: src/window.vala:2275
+#: src/gallery_dialog.vala:1191 src/webxdc_manager_dialog.vala:211
+#: src/window.vala:2385
 msgid "App"
-msgstr ""
+msgstr "应用"
 
-#: src/gallery_dialog.vala:1212 src/webxdc_manager_dialog.vala:786
+#: src/gallery_dialog.vala:1228 src/webxdc_manager_dialog.vala:786
 msgid "Could not open link: "
 msgstr "无法打开链接："
 
-#: src/gallery_dialog.vala:1237
-msgid "Could not open file: "
-msgstr "无法打开文件："
-
-#: src/gallery_dialog.vala:1295
+#: src/gallery_dialog.vala:1307
 msgid "Open Link"
 msgstr "打开链接"
 
-#: src/gallery_dialog.vala:1298 src/profile_dialog.vala:1093
+#: src/gallery_dialog.vala:1310 src/profile_dialog.vala:1133
 msgid "Copy Link"
 msgstr "复制链接"
 
-#: src/gallery_dialog.vala:1301
+#: src/gallery_dialog.vala:1313
 msgid "Link copied"
 msgstr "链接已复制"
 
-#: src/gallery_dialog.vala:1310
-msgid "Save As…"
-msgstr "保存到…"
+#: src/gallery_dialog.vala:1327 src/message_actions.vala:96
+msgid "Open with System App"
+msgstr "使用系统应用打开"
 
-#: src/gallery_dialog.vala:1323
+#: src/gallery_dialog.vala:1341
 msgid "Select…"
 msgstr "选择…"
 
-#: src/gallery_dialog.vala:1328
+#: src/gallery_dialog.vala:1346
 msgid "View in Conversation"
-msgstr "在对话中查看"
+msgstr "在聊天中查看"
 
-#: src/gallery_dialog.vala:1356 src/message_actions.vala:111
+#: src/gallery_dialog.vala:1374 src/message_actions.vala:116
 msgid "Add Sticker…"
-msgstr "添加 Sticker…"
+msgstr "添加贴纸…"
 
-#: src/gallery_dialog.vala:1364
+#: src/gallery_dialog.vala:1382
 msgid "Delete Message…"
 msgstr "删除消息…"
 
-#: src/gallery_dialog.vala:1396
+#: src/gallery_dialog.vala:1414
 #, c-format
 msgid "%d message deleted"
 msgid_plural "%d messages deleted"
-msgstr[0] ""
+msgstr[0] "已删除 %d 条消息"
 
-#: src/gallery_dialog.vala:1445
+#: src/gallery_dialog.vala:1463
 msgid "No downloaded files to save"
-msgstr ""
+msgstr "没有已下载的文件可供保存"
 
-#: src/gallery_dialog.vala:1449
+#: src/gallery_dialog.vala:1467
 msgid "Select Folder"
 msgstr "选择文件夹"
 
-#: src/gallery_dialog.vala:1458
+#: src/gallery_dialog.vala:1476
 msgid "Folder selection failed: "
-msgstr ""
+msgstr "选择文件夹失败："
 
-#: src/gallery_dialog.vala:1477
+#: src/gallery_dialog.vala:1495
 msgid "Saving Files"
-msgstr "保存文件中"
+msgstr "正在保存文件"
 
-#: src/gallery_dialog.vala:1518
+#: src/gallery_dialog.vala:1536
 #, c-format
 msgid "Saving cancelled — %d file saved"
 msgid_plural "Saving cancelled — %d files saved"
-msgstr[0] ""
+msgstr[0] "保存已取消，已保存 %d 个文件"
 
-#: src/gallery_dialog.vala:1521
+#: src/gallery_dialog.vala:1539
 #, c-format
 msgid "Saved %d file"
 msgid_plural "Saved %d files"
 msgstr[0] "已保存 %d 个文件"
 
-#: src/gallery_dialog.vala:1523
+#: src/gallery_dialog.vala:1541
 #, c-format
 msgid ", %d failed"
-msgstr "，%d 个失败"
+msgstr "，%d 个保存失败"
 
-#: src/gallery_dialog.vala:1524
+#: src/gallery_dialog.vala:1542
 #, c-format
 msgid ", %d not downloaded"
-msgstr "，%d 个未下载"
+msgstr "，%d 个尚未下载"
 
 #: src/image_viewer.vala:184
 msgid "Cannot open image: "
@@ -1845,55 +1989,67 @@ msgstr "选择消息"
 
 #: src/message_actions.vala:83
 msgid "Details..."
-msgstr ""
+msgstr "详情…"
 
-#: src/message_actions.vala:92
+#: src/message_actions.vala:91
 msgid "Save file"
 msgstr "保存文件"
 
-#: src/message_actions.vala:154
+#: src/message_actions.vala:159
 msgid "More emojis…"
-msgstr ""
+msgstr "更多表情…"
 
-#: src/message_actions.vala:212
+#: src/message_actions.vala:166 src/message_actions.vala:177
+msgid "Remove reaction"
+msgstr "移除表情回应"
+
+#: src/message_actions.vala:166 src/message_row.vala:725
+msgid "React"
+msgstr "添加表情回应"
+
+#: src/message_actions.vala:221
 msgid "Reaction failed: "
-msgstr ""
+msgstr "添加表情回应失败："
 
-#: src/message_actions.vala:266 src/pinned_messages_manager.vala:169
+#: src/message_actions.vala:242
+msgid "Could not refresh reactions: "
+msgstr "无法刷新表情回应："
+
+#: src/message_actions.vala:296 src/pinned_messages_manager.vala:177
 msgid "(attachment)"
-msgstr ""
+msgstr "（附件）"
 
-#: src/message_actions.vala:289
+#: src/message_actions.vala:319
 msgid "Forward To"
-msgstr ""
+msgstr "转发给"
 
-#: src/message_actions.vala:326
+#: src/message_actions.vala:356
 msgid "Message forwarded"
-msgstr ""
+msgstr "已转发消息"
 
-#: src/message_actions.vala:326
+#: src/message_actions.vala:356
 msgid "Messages forwarded"
-msgstr ""
+msgstr "已转发多条消息"
 
-#: src/message_actions.vala:328 src/message_actions.vala:370
+#: src/message_actions.vala:358 src/message_actions.vala:397
 msgid "Forward failed: "
-msgstr ""
+msgstr "转发失败："
 
-#: src/message_actions.vala:408
+#: src/message_actions.vala:435
 msgid "Could not refresh message: "
-msgstr "无法刷新消息"
+msgstr "无法刷新消息："
 
-#: src/message_actions.vala:422
+#: src/message_actions.vala:449
 msgid "Could not retry message: "
-msgstr ""
+msgstr "无法重试发送消息："
 
 #: src/message_details_dialog.vala:35
 msgid "Message Details"
-msgstr ""
+msgstr "消息详情"
 
 #: src/message_details_dialog.vala:116
 msgid "Timer not started"
-msgstr ""
+msgstr "计时尚未开始"
 
 #: src/message_details_dialog.vala:117 src/message_details_dialog.vala:266
 #: src/message_details_dialog.vala:610 src/message_details_dialog.vala:623
@@ -1905,31 +2061,31 @@ msgstr "未知"
 #. infer expiry from the chat's timer or the sent date.
 #: src/message_details_dialog.vala:123
 msgid "Expiry information unavailable"
-msgstr ""
+msgstr "无法获取到期信息"
 
 #: src/message_details_dialog.vala:139
 msgid "Show contact details"
-msgstr ""
+msgstr "显示联系人详情"
 
 #: src/message_details_dialog.vala:164
 msgid "Outgoing message"
-msgstr ""
+msgstr "发出的消息"
 
 #: src/message_details_dialog.vala:164
 msgid "Incoming message"
-msgstr ""
+msgstr "收到的消息"
 
 #: src/message_details_dialog.vala:220
 msgid "Reactions"
-msgstr ""
+msgstr "表情回应"
 
 #: src/message_details_dialog.vala:225
 msgid "No reactions"
-msgstr ""
+msgstr "暂无表情回应"
 
 #: src/message_details_dialog.vala:225
 msgid "Nobody has reacted to this message yet."
-msgstr ""
+msgstr "还没有人用表情回应这条消息。"
 
 #: src/message_details_dialog.vala:249
 msgid "Message ID"
@@ -1941,29 +2097,29 @@ msgstr "聊天 ID"
 
 #: src/message_details_dialog.vala:251
 msgid "Sent"
-msgstr "发送"
+msgstr "发送时间"
 
 #: src/message_details_dialog.vala:253
 msgid "Expires"
-msgstr ""
+msgstr "到期时间"
 
 #: src/message_details_dialog.vala:257
 msgid "Direction"
-msgstr ""
+msgstr "收发方向"
 
 #: src/message_details_dialog.vala:257
 msgid "Outgoing"
-msgstr ""
+msgstr "发出"
 
 #: src/message_details_dialog.vala:257
 msgid "Incoming"
-msgstr ""
+msgstr "收到"
 
 #: src/message_details_dialog.vala:258
 msgid "Delivery"
-msgstr ""
+msgstr "投递状态"
 
-#: src/message_details_dialog.vala:260 src/models.vala:73
+#: src/message_details_dialog.vala:260 src/ui_helpers.vala:73
 msgid "Error"
 msgstr "错误"
 
@@ -1973,11 +2129,11 @@ msgstr "类型"
 
 #: src/message_details_dialog.vala:264
 msgid "Flags"
-msgstr ""
+msgstr "标记"
 
 #: src/message_details_dialog.vala:265
 msgid "Sender contact ID"
-msgstr ""
+msgstr "发送者的联系人 ID"
 
 #: src/message_details_dialog.vala:270
 msgid "Sender address"
@@ -1985,7 +2141,7 @@ msgstr "发送者地址"
 
 #: src/message_details_dialog.vala:274
 msgid "Override sender"
-msgstr ""
+msgstr "显示的发送者"
 
 #: src/message_details_dialog.vala:278
 msgid "Download state"
@@ -1993,11 +2149,11 @@ msgstr "下载状态"
 
 #: src/message_details_dialog.vala:294
 msgid "Retrying…"
-msgstr "尝试中…"
+msgstr "正在重试…"
 
 #: src/message_details_dialog.vala:309
 msgid "Attachment"
-msgstr ""
+msgstr "附件"
 
 #: src/message_details_dialog.vala:313
 msgid "File name"
@@ -2005,7 +2161,7 @@ msgstr "文件名"
 
 #: src/message_details_dialog.vala:316
 msgid "MIME type"
-msgstr ""
+msgstr "MIME 类型"
 
 #: src/message_details_dialog.vala:319
 msgid "Size"
@@ -2013,54 +2169,54 @@ msgstr "大小"
 
 #: src/message_details_dialog.vala:322
 msgid "Local path"
-msgstr ""
+msgstr "本地路径"
 
 #: src/message_details_dialog.vala:323
 msgid "Local copy"
-msgstr ""
+msgstr "本地副本"
 
-#: src/message_details_dialog.vala:324 src/settings_dialog.vala:1144
+#: src/message_details_dialog.vala:324 src/settings_dialog.vala:402
 msgid "Available"
-msgstr ""
+msgstr "可用"
 
 #: src/message_details_dialog.vala:324 src/message_details_dialog.vala:629
 msgid "Not downloaded"
-msgstr ""
+msgstr "未下载"
 
 #: src/message_details_dialog.vala:332
 msgid "Reply Context"
-msgstr ""
+msgstr "回复引用"
 
 #: src/message_details_dialog.vala:336
 msgid "Quoted message ID"
-msgstr ""
+msgstr "引用的消息 ID"
 
 #: src/message_details_dialog.vala:340
 msgid "Quoted sender"
-msgstr ""
+msgstr "引用消息的发送者"
 
 #: src/message_details_dialog.vala:343
 msgid "Quoted text"
-msgstr ""
+msgstr "引用文字"
 
 #: src/message_details_dialog.vala:407 src/message_details_dialog.vala:654
-#: src/settings_dialog.vala:860 src/settings_dialog.vala:876
+#: src/settings_dialog.vala:118 src/settings_dialog.vala:134
 msgid "None"
 msgstr "无"
 
-#: src/message_details_dialog.vala:415 src/message_row.vala:2156
+#: src/message_details_dialog.vala:415 src/message_row.vala:2207
 #, c-format
 msgid "%d reaction"
 msgid_plural "%d reactions"
-msgstr[0] ""
+msgstr[0] "%d 个表情回应"
 
-#: src/message_details_dialog.vala:511 src/message_row.vala:2208
-#: src/message_row.vala:2221
+#: src/message_details_dialog.vala:511 src/message_row.vala:2260
+#: src/message_row.vala:2273
 #, c-format
 msgid "Contact %d"
-msgstr "用户 %d"
+msgstr "联系人 %d"
 
-#: src/message_details_dialog.vala:512 src/message_row.vala:2222
+#: src/message_details_dialog.vala:512 src/message_row.vala:2274
 msgid "Unknown user"
 msgstr "未知用户"
 
@@ -2072,35 +2228,30 @@ msgstr "未知发送者"
 msgid "Saved"
 msgstr "已保存"
 
-#: src/message_details_dialog.vala:589 src/window.vala:1369
-#: src/window.vala:1379
-msgid "Could not open chat: "
-msgstr "无法打开聊天："
-
 #: src/message_details_dialog.vala:617
 msgid "Received"
-msgstr ""
+msgstr "已接收"
 
-#: src/message_details_dialog.vala:619 src/message_row.vala:1300
+#: src/message_details_dialog.vala:619 src/message_row.vala:1351
 msgid "Read"
-msgstr ""
+msgstr "已读"
 
-#: src/message_details_dialog.vala:620 src/message_row.vala:1304
+#: src/message_details_dialog.vala:620 src/message_row.vala:1355
 msgid "Delivered"
-msgstr ""
+msgstr "已送达"
 
 #: src/message_details_dialog.vala:621
 msgid "Pending"
-msgstr ""
+msgstr "待发送"
 
 #: src/message_details_dialog.vala:622
 msgid "Draft"
-msgstr ""
+msgstr "草稿"
 
 #: src/message_details_dialog.vala:623
 #, c-format
 msgid "State %d"
-msgstr "状态： %d"
+msgstr "状态 %d"
 
 #: src/message_details_dialog.vala:628
 msgid "Downloaded"
@@ -2115,9 +2266,9 @@ msgid "Download failed"
 msgstr "下载失败"
 
 #: src/message_details_dialog.vala:637 src/message_details_dialog.vala:651
-#: src/message_row.vala:2239
+#: src/message_row.vala:2291
 msgid "Info"
-msgstr ""
+msgstr "提示信息"
 
 #: src/message_details_dialog.vala:639
 msgid "Image"
@@ -2133,398 +2284,217 @@ msgstr "文本"
 
 #: src/message_details_dialog.vala:648
 msgid "Forwarded"
-msgstr ""
+msgstr "已转发"
 
-#: src/message_details_dialog.vala:649 src/message_row.vala:538
+#: src/message_details_dialog.vala:649 src/message_row.vala:541
 msgid "Edited"
 msgstr "已编辑"
 
-#: src/message_details_dialog.vala:650 src/message_row.vala:1328
+#: src/message_details_dialog.vala:650 src/message_row.vala:1379
 msgid "Pinned"
-msgstr ""
+msgstr "已置顶"
 
 #: src/message_details_dialog.vala:653
 msgid "Full message action"
-msgstr ""
+msgstr "可查看完整消息"
 
-#: src/message_row.vala:467
+#: src/message_row.vala:470
 msgid "(edited)"
 msgstr "(已编辑)"
 
-#: src/message_row.vala:725
-msgid "React"
-msgstr ""
-
 #: src/message_row.vala:728
 msgid "Pin / Unpin"
-msgstr ""
+msgstr "置顶或取消置顶"
 
 #: src/message_row.vala:729
 msgid "More actions"
-msgstr ""
+msgstr "更多操作"
 
 #: src/message_row.vala:769
 msgid "Select message, "
-msgstr ""
+msgstr "选择消息，"
 
-#: src/message_row.vala:832
+#: src/message_row.vala:796
+msgid "View contact card"
+msgstr "查看联系人名片"
+
+#: src/message_row.vala:846
 msgid "Webxdc app options"
-msgstr ""
+msgstr "Webxdc 应用选项"
 
-#: src/message_row.vala:851
+#: src/message_row.vala:865
 msgid "Webxdc app · download only"
-msgstr ""
+msgstr "Webxdc 应用 · 仅供下载"
 
-#: src/message_row.vala:853
+#: src/message_row.vala:867
 msgid "Webxdc app · disabled in Settings"
-msgstr ""
+msgstr "Webxdc 应用 · 已在设置中关闭"
 
-#: src/message_row.vala:854
+#: src/message_row.vala:868
 msgid "Webxdc app · choose an action"
-msgstr ""
+msgstr "Webxdc 应用 · 请选择操作"
 
-#: src/message_row.vala:1152
+#: src/message_row.vala:952
+#, c-format
+msgid "View profile for %s"
+msgstr "查看 %s 的联系人详情"
+
+#: src/message_row.vala:1203
 msgid "↪ Forwarded by "
-msgstr ""
+msgstr "↪ 转发者："
 
-#: src/message_row.vala:1153
+#: src/message_row.vala:1204
 msgid "↪ Forwarded"
-msgstr ""
+msgstr "↪ 已转发"
 
-#: src/message_row.vala:1168
+#: src/message_row.vala:1219
 msgid "This message was edited"
-msgstr ""
+msgstr "这条消息已编辑"
 
-#: src/message_row.vala:1197
+#: src/message_row.vala:1248
 msgid "Play video"
 msgstr "播放视频"
 
-#: src/message_row.vala:1198 src/message_row.vala:1445
+#: src/message_row.vala:1249 src/message_row.vala:1496
 msgid "Download attachment"
-msgstr ""
+msgstr "下载附件"
 
-#: src/message_row.vala:1296
+#: src/message_row.vala:1347
 msgid "Sending failed"
-msgstr ""
+msgstr "发送失败"
 
-#: src/message_row.vala:1308
+#: src/message_row.vala:1359
 msgid "Sending…"
-msgstr ""
+msgstr "正在发送…"
 
-#: src/message_row.vala:1428
+#: src/message_row.vala:1479
 msgid "Loading full message…"
-msgstr ""
+msgstr "正在加载完整消息…"
 
-#: src/message_row.vala:1430
+#: src/message_row.vala:1481
 msgid "Downloading attachment..."
-msgstr ""
+msgstr "正在下载附件…"
 
-#: src/message_row.vala:1431
+#: src/message_row.vala:1482
 msgid "Downloading full message..."
-msgstr ""
+msgstr "正在下载完整消息…"
 
-#: src/message_row.vala:1446
+#: src/message_row.vala:1497
 msgid "Download full message"
-msgstr ""
+msgstr "下载完整消息"
 
-#: src/message_row.vala:1448
+#: src/message_row.vala:1499
 msgid "Collapse"
-msgstr ""
+msgstr "收起"
 
-#: src/message_row.vala:1449
+#: src/message_row.vala:1500
 msgid "Expand"
-msgstr ""
+msgstr "展开"
 
-#: src/message_row.vala:1464
+#: src/message_row.vala:1515
 msgid "View full message"
-msgstr ""
+msgstr "查看完整消息"
 
-#: src/message_row.vala:1674
+#: src/message_row.vala:1725
 msgid "Mark unchecked"
-msgstr ""
+msgstr "取消勾选"
 
-#: src/message_row.vala:1675
+#: src/message_row.vala:1726
 msgid "Mark checked"
-msgstr ""
+msgstr "勾选"
 
-#: src/message_row.vala:2056
+#: src/message_row.vala:2107
 msgid "Show reactions"
-msgstr ""
+msgstr "显示表情回应"
 
-#: src/message_row.vala:2245
+#: src/message_row.vala:2297
 msgid ", sending failed"
-msgstr ""
+msgstr "，发送失败"
 
-#: src/message_row.vala:2246
+#: src/message_row.vala:2298
 msgid ", read"
-msgstr ""
+msgstr "，已读"
 
-#: src/message_row.vala:2247
+#: src/message_row.vala:2299
 msgid ", delivered"
-msgstr ""
+msgstr "，已送达"
 
-#: src/message_row.vala:2248
+#: src/message_row.vala:2300
 msgid ", sending"
-msgstr ""
+msgstr "，正在发送"
 
-#: src/message_row.vala:2249
+#: src/message_row.vala:2301
 msgid ", sent"
-msgstr ""
+msgstr "，已发送"
 
-#: src/message_row.vala:2251
+#: src/message_row.vala:2303
 msgid ", forwarded"
-msgstr ""
+msgstr "，已转发"
 
-#: src/message_row.vala:2252
+#: src/message_row.vala:2304
 msgid ", edited"
-msgstr "已编辑"
+msgstr "，已编辑"
 
-#: src/message_row.vala:2255
+#: src/message_row.vala:2307
 msgid ", replying to "
-msgstr ""
+msgstr "，回复："
 
-#: src/message_row.vala:2256
+#: src/message_row.vala:2308
 msgid "a message"
-msgstr ""
+msgstr "一条消息"
 
-#: src/message_row.vala:2265
+#: src/message_row.vala:2317
 msgid "empty message"
-msgstr ""
+msgstr "空消息"
 
-#: src/message_row.vala:2268
+#: src/message_row.vala:2320
 msgid ", reactions: "
-msgstr ""
+msgstr "，表情回应："
 
-#: src/message_row.vala:2274
+#: src/message_row.vala:2326
+#, c-format
+msgid "contact %s"
+msgstr "联系人 %s"
+
+#: src/message_row.vala:2328
 #, c-format
 msgid "app %s"
-msgstr ""
+msgstr "应用 %s"
 
-#: src/message_row.vala:2277
+#: src/message_row.vala:2331
 msgid "sticker"
-msgstr ""
+msgstr "贴纸"
 
-#: src/message_row.vala:2279
+#: src/message_row.vala:2333
 msgid "photo"
 msgstr "图片"
 
-#: src/message_row.vala:2280
+#: src/message_row.vala:2334
 msgid "video"
 msgstr "视频"
 
-#: src/message_row.vala:2281
+#: src/message_row.vala:2335
 msgid "voice message"
 msgstr "语音消息"
 
-#: src/message_row.vala:2282
+#: src/message_row.vala:2336
 msgid "audio"
 msgstr "音频"
 
-#: src/message_row.vala:2283
+#: src/message_row.vala:2337
 #, c-format
 msgid "file %s"
 msgstr "文件 %s"
 
-#: src/message_row.vala:2298
+#: src/message_row.vala:2352
 msgid "Unread messages"
-msgstr ""
+msgstr "未读消息"
 
-#: src/models.vala:11
-msgid ""
-"Messages and their attachments, including in-chat apps, are removed from "
-"this history. Deletion is also requested on the server and linked devices "
-"using this profile. Other participants keep their copies."
-msgstr ""
-
-#: src/models.vala:13
-msgid ""
-"Files saved elsewhere, forwarded copies and backups are not removed. This "
-"cannot be undone."
-msgstr ""
-
-#: src/models.vala:148
-msgid "Could not check message deletion options: "
-msgstr ""
-
-#: src/models.vala:152
-msgid "Delete Message?"
-msgstr "删除消息？"
-
-#: src/models.vala:153
-#, c-format
-msgid "Delete %d Messages?"
-msgstr "删除 %d 消息？"
-
-#: src/models.vala:154
-msgid "Delete for Me: "
-msgstr ""
-
-#: src/models.vala:156
-msgid ""
-"Delete for Everyone also asks other participants’ apps to delete these "
-"messages. Saved or forwarded copies may remain."
-msgstr ""
-
-#: src/models.vala:161
-msgid "Delete for Me"
-msgstr ""
-
-#: src/models.vala:164 src/models.vala:211
-msgid "Delete for Everyone"
-msgstr ""
-
-#: src/models.vala:191
-msgid "Delete Chat?"
-msgstr "删除聊天？"
-
-#: src/models.vala:192
-#, c-format
-msgid ""
-"Delete “%s” and its messages?\n"
-"\n"
-msgstr ""
-
-#: src/models.vala:194
-msgid ""
-"Any draft in this chat is also deleted. This does not leave a group or "
-"channel, unsubscribe from a mailing list, or block a contact. New messages "
-"may make the chat appear again."
-msgstr ""
-
-#: src/models.vala:196
-msgid "Delete Chat"
-msgstr "删除聊天？"
-
-#: src/models.vala:202
-#, c-format
-msgid "Delete 1 message in “%s”?"
-msgstr "删除 1 条消息 in ‘%s’？"
-
-#: src/models.vala:203
-#, c-format
-msgid "Delete %d messages in “%s”?"
-msgstr "删除 %d 条消息 in ‘%s’？"
-
-#: src/models.vala:205
-msgid ""
-"Only encrypted messages sent by this profile are selected. They and their "
-"attachments, including in-chat apps, are removed from this history, and "
-"deletion is requested on the server, linked devices and other participants’ "
-"apps. Messages from other people, unencrypted messages and status messages "
-"are kept."
-msgstr ""
-
-#: src/models.vala:208
-msgid "Delete Sent Messages for Everyone?"
-msgstr ""
-
-#: src/models.vala:208 src/profile_dialog.vala:990
-msgid "Clear Chat?"
-msgstr ""
-
-#: src/models.vala:209
-msgid ""
-"The chat, its draft and messages arriving after this confirmation opens are "
-"kept."
-msgstr ""
-
-#: src/models.vala:211
-msgid "Clear for Me"
-msgstr ""
-
-#: src/models.vala:229
-msgid "Could not check group membership: "
-msgstr ""
-
-#: src/models.vala:234
-msgid "This group or channel can no longer be left."
-msgstr ""
-
-#: src/models.vala:238
-msgid "Leave Channel"
-msgstr ""
-
-#: src/models.vala:238
-msgid "Leave Group"
-msgstr "退出群组"
-
-#: src/models.vala:239
-#, c-format
-msgid "Leave “%s” and stop receiving new messages?"
-msgstr ""
-
-#: src/models.vala:242
-msgid " Other members will be notified."
-msgstr ""
-
-#: src/models.vala:243
-#, c-format
-msgid ""
-"%s keeps the chat history. Leave and Delete also deletes the chat, its "
-"draft, messages and attachments for this profile. Deletion is requested on "
-"the server and linked devices. Other participants keep their history."
-msgstr ""
-
-#: src/models.vala:245
-msgid "Leave Channel?"
-msgstr "退出频道"
-
-#: src/models.vala:245
-msgid "Leave Group?"
-msgstr "退出群组?"
-
-#: src/models.vala:248
-msgid "Leave and Delete"
-msgstr "退出并删除"
-
-#: src/models.vala:263
-msgid "Block Contact?"
-msgstr "屏蔽用户？"
-
-#: src/models.vala:263
-msgid "Block Chat?"
-msgstr "屏蔽聊天？"
-
-#: src/models.vala:264
-#, c-format
-msgid ""
-"Block “%s”? The chat is hidden and its history is kept. Blocking syncs to "
-"linked devices using this profile."
-msgstr ""
-
-#: src/models.vala:267
-msgid ""
-"Direct messages from this contact will be blocked. Their messages in shared "
-"groups can still appear. The contact is not notified."
-msgstr ""
-
-#: src/models.vala:268
-msgid ""
-"New messages in this chat will be hidden. This does not leave a channel or "
-"unsubscribe from a mailing list."
-msgstr ""
-
-#: src/models.vala:269
-msgid "Unblock it later from Profile → Blocked Contacts."
-msgstr ""
-
-#: src/models.vala:270
-msgid "Block Contact"
-msgstr "屏蔽用户"
-
-#: src/models.vala:270
-msgid "Block Chat"
-msgstr "屏蔽聊天"
-
-#: src/models.vala:468
-msgid "Could not load messages to clear"
-msgstr ""
-
-#: src/new_group_dialog.vala:20 src/window.vala:3322
+#: src/new_group_dialog.vala:20 src/window.vala:3459
 msgid "New Channel"
 msgstr "新建频道"
 
-#: src/new_group_dialog.vala:20 src/window.vala:3321
+#: src/new_group_dialog.vala:20 src/window.vala:3458
 msgid "New Group"
 msgstr "新建群组"
 
@@ -2557,276 +2527,286 @@ msgstr "我的群组"
 msgid ""
 "Only you can write in a channel. Members read messages without seeing each "
 "other."
-msgstr ""
+msgstr "只有你可以在频道内发言。成员们可以阅读消息，但彼此无法看到对方。"
 
 #: src/new_group_dialog.vala:84
 msgid "Members"
-msgstr ""
+msgstr "成员"
 
 #. Add member button — opens contact picker
 #: src/new_group_dialog.vala:92
 msgid "Add Member…"
-msgstr ""
+msgstr "添加成员…"
 
 #: src/new_group_dialog.vala:198
 msgid "Select Channel Avatar"
-msgstr ""
+msgstr "选择频道头像"
 
 #: src/new_group_dialog.vala:198
 msgid "Select Group Avatar"
-msgstr ""
+msgstr "选择群组头像"
 
-#: src/pinned_messages_manager.vala:81
+#: src/pinned_messages_manager.vala:84
 msgid "Failed to update pin: RPC is not connected"
-msgstr ""
+msgstr "无法更改置顶状态：RPC 未连接"
 
-#: src/platform_macos.m:438
+#: src/platform_macos.m:421
 msgid ""
 "Microphone access is restricted on this Mac (Screen Time or a management "
 "profile)"
-msgstr ""
+msgstr "此 Mac 限制了麦克风访问权限（可能由“屏幕使用时间”或管理描述文件控制）"
 
-#: src/platform_macos.m:451
+#: src/platform_macos.m:434
 msgid ""
 "Microphone access is turned off for Parla. Allow it in System Settings › "
 "Privacy & Security › Microphone"
 msgstr ""
+"Parla 的麦克风权限已关闭。请在“系统设置 → 隐私与安全性 → 麦克风”中开启。"
 
-#: src/platform_macos.m:465
+#: src/platform_macos.m:448
 msgid "No microphone is connected to this Mac"
-msgstr ""
+msgstr "此 Mac 未连接麦克风"
 
-#: src/platform_macos.m:483
+#: src/platform_macos.m:466
 msgid "Could not set up the AAC encoder"
-msgstr ""
+msgstr "无法设置 AAC 编码器"
 
-#: src/platform_macos.m:488
+#: src/platform_macos.m:471
 msgid "Could not start capturing from the default microphone"
-msgstr ""
+msgstr "无法使用默认麦克风开始录音"
 
 #. Stopped while the permission prompt was still open.
-#: src/platform_macos.m:500
+#: src/platform_macos.m:483
 msgid "Recording stopped before the microphone was ready"
-msgstr ""
+msgstr "麦克风就绪前录音已停止"
 
-#: src/platform_macos.m:512
+#: src/platform_macos.m:495
 msgid "The microphone stopped delivering audio"
-msgstr ""
+msgstr "麦克风停止传输音频"
 
-#: src/platform_macos.m:513
+#: src/platform_macos.m:496
 msgid "The voice message could not be written"
-msgstr ""
+msgstr "无法写入语音消息"
 
-#: src/platform_macos.m:522
+#: src/platform_macos.m:505
 msgid "The AAC encoder failed"
-msgstr ""
+msgstr "AAC 编码器出错"
 
 #: src/profile_dialog.vala:96
 msgid "Profile"
-msgstr ""
+msgstr "账号"
 
-#: src/profile_dialog.vala:108 src/profile_dialog.vala:1075
+#: src/profile_dialog.vala:108 src/profile_dialog.vala:1115
 msgid "Invite Code"
 msgstr "邀请码"
 
 #: src/profile_dialog.vala:109
 msgid "Show a contact invite QR code"
-msgstr "显示联系人邀请 QR 码"
+msgstr "显示联系人邀请二维码"
 
 #: src/profile_dialog.vala:109
 msgid "Share your contact"
-msgstr "分享你的账号"
+msgstr "分享你的联系方式"
 
-#: src/profile_dialog.vala:118 src/relay_picker.vala:241
+#: src/profile_dialog.vala:112
+msgid "Share or save your vCard"
+msgstr "分享或保存你的 vCard 名片"
+
+#: src/profile_dialog.vala:112
+msgid "Share your contact as a VCF file"
+msgstr "以 VCF 文件的形式分享你的联系方式"
+
+#: src/profile_dialog.vala:124 src/relay_picker.vala:241
 msgid "Relays"
-msgstr ""
+msgstr "中继服务器"
 
-#: src/profile_dialog.vala:119
+#: src/profile_dialog.vala:125
 msgid "Manage chatmail relays for this profile"
-msgstr ""
+msgstr "管理此账号的 Chatmail 中继服务器"
 
-#: src/profile_dialog.vala:119
+#: src/profile_dialog.vala:125
 msgid "Manage the servers used by this profile"
-msgstr ""
-
-#: src/profile_dialog.vala:122
-msgid "Add Second Device…"
-msgstr "添加第二台设备"
-
-#: src/profile_dialog.vala:123
-msgid "Show a setup QR code for another device"
-msgstr ""
-
-#: src/profile_dialog.vala:124
-msgid "Use this profile on another device"
-msgstr ""
-
-#: src/profile_dialog.vala:128 src/profile_dialog.vala:518
-msgid "Blocked Contacts"
-msgstr "屏蔽用户"
+msgstr "管理此账号使用的服务器"
 
 #: src/profile_dialog.vala:128
-msgid "Unblock contacts, channels and mailing lists"
-msgstr ""
+msgid "Add Second Device…"
+msgstr "添加第二台设备…"
 
 #: src/profile_dialog.vala:129
-msgid "Manage blocked contacts for this profile"
-msgstr ""
+msgid "Show a setup QR code for another device"
+msgstr "显示用于设置另一台设备的二维码"
+
+#: src/profile_dialog.vala:130
+msgid "Use this profile on another device"
+msgstr "在另一台设备上使用此账号"
+
+#: src/profile_dialog.vala:134 src/profile_dialog.vala:524
+msgid "Blocked Contacts"
+msgstr "已屏蔽的联系人"
+
+#: src/profile_dialog.vala:134
+msgid "Unblock contacts, channels and mailing lists"
+msgstr "解除对联系人、频道和邮件列表的屏蔽"
 
 #: src/profile_dialog.vala:135
+msgid "Manage blocked contacts for this profile"
+msgstr "管理此账号中已屏蔽的联系人"
+
+#: src/profile_dialog.vala:141
 msgid "Remove Profile…"
-msgstr ""
+msgstr "从此设备移除账号…"
 
-#: src/profile_dialog.vala:136
+#: src/profile_dialog.vala:142
 msgid "Remove this profile from this device"
-msgstr ""
+msgstr "从此设备移除此账号"
 
-#: src/profile_dialog.vala:136
+#: src/profile_dialog.vala:142
 msgid "Remove the profile and its messages from this device"
-msgstr ""
+msgstr "从此设备移除此账号及其消息"
 
-#: src/profile_dialog.vala:183
+#: src/profile_dialog.vala:189
 msgid "Change Profile Picture…"
-msgstr ""
+msgstr "更换头像…"
 
-#: src/profile_dialog.vala:206
+#: src/profile_dialog.vala:212
 msgid "Name"
 msgstr "名称"
 
-#: src/profile_dialog.vala:210
+#: src/profile_dialog.vala:216
 msgid "About this profile"
 msgstr "关于此账号"
 
-#: src/profile_dialog.vala:211
+#: src/profile_dialog.vala:217
 msgid "Bio"
 msgstr "个人简介"
 
-#: src/profile_dialog.vala:217
+#: src/profile_dialog.vala:223
 msgid "Email"
 msgstr "邮箱"
 
-#: src/profile_dialog.vala:252
+#: src/profile_dialog.vala:258
 msgid "Make Default"
-msgstr ""
+msgstr "设为默认账号"
 
-#: src/profile_dialog.vala:255
+#: src/profile_dialog.vala:261
 msgid "Open This Profile When Parla Starts"
-msgstr ""
+msgstr "启动 Parla 时打开此账号"
 
-#: src/profile_dialog.vala:270
+#: src/profile_dialog.vala:276
 msgid "Read Receipts"
-msgstr ""
+msgstr "已读回执"
 
-#: src/profile_dialog.vala:274
+#: src/profile_dialog.vala:280
 msgid ""
 "Let contacts know when their messages have been read. This setting syncs to "
 "other devices using this profile."
-msgstr ""
+msgstr "让联系人知道你何时读过他们的消息。此设置会同步到使用此账号的其他设备。"
 
-#: src/profile_dialog.vala:294 src/profile_dialog.vala:332
-#: src/settings_dialog.vala:1636 src/settings_dialog.vala:1637
-#: src/settings_dialog.vala:1703 src/window.vala:3393
+#: src/profile_dialog.vala:300 src/profile_dialog.vala:338
+#: src/settings_dialog.vala:917 src/settings_dialog.vala:918
+#: src/settings_dialog.vala:984 src/window.vala:3557
 msgid "No active profile"
-msgstr ""
+msgstr "没有当前使用的账号"
 
-#: src/profile_dialog.vala:308
+#: src/profile_dialog.vala:314
 msgid "Unable to read read receipt setting"
-msgstr ""
+msgstr "无法读取已读回执设置"
 
-#: src/profile_dialog.vala:323
+#: src/profile_dialog.vala:329
 msgid ""
 "Contacts can see when their messages have been read. This setting syncs to "
 "other devices using this profile."
 msgstr ""
+"联系人可以看到你何时读过他们的消息。此设置会同步到使用此账号的其他设备。"
 
-#: src/profile_dialog.vala:324
+#: src/profile_dialog.vala:330
 msgid ""
 "Read receipts are not sent. This setting syncs to other devices using this "
 "profile."
-msgstr ""
+msgstr "不发送已读回执。此设置会同步到使用此账号的其他设备。"
 
-#: src/profile_dialog.vala:349
+#: src/profile_dialog.vala:355
 msgid "Failed to save read receipt setting: "
-msgstr ""
+msgstr "保存已读回执设置失败："
 
-#: src/profile_dialog.vala:377
+#: src/profile_dialog.vala:383
 msgid "This profile opens when Parla starts"
-msgstr ""
+msgstr "Parla 启动时会打开此账号"
 
-#: src/profile_dialog.vala:378
+#: src/profile_dialog.vala:384
 msgid "Open this profile automatically when Parla starts"
-msgstr ""
+msgstr "Parla 启动时自动打开此账号"
 
-#: src/profile_dialog.vala:385
+#: src/profile_dialog.vala:391
 msgid "Storage and Connection"
-msgstr ""
+msgstr "存储和连接"
 
-#: src/profile_dialog.vala:392
+#: src/profile_dialog.vala:398
 msgid "Checking connection…"
-msgstr ""
+msgstr "正在检查连接…"
 
-#: src/profile_dialog.vala:401
+#: src/profile_dialog.vala:407
 msgid "Loading server quota…"
-msgstr ""
+msgstr "正在加载服务器配额…"
 
-#: src/profile_dialog.vala:408
+#: src/profile_dialog.vala:414
 msgid "Refresh storage and connectivity"
-msgstr ""
+msgstr "刷新存储和连接状态"
 
-#: src/profile_dialog.vala:415 src/profile_dialog.vala:660
+#: src/profile_dialog.vala:421 src/profile_dialog.vala:670
 msgid "Storage Details"
-msgstr ""
+msgstr "存储详情"
 
-#: src/profile_dialog.vala:416
+#: src/profile_dialog.vala:422
 msgid "Show Storage by Chat"
-msgstr ""
+msgstr "按聊天查看存储占用"
 
-#: src/profile_dialog.vala:470
+#: src/profile_dialog.vala:476
 msgid "Connection details unavailable"
-msgstr ""
+msgstr "无法获取连接详情"
 
-#: src/profile_dialog.vala:477
+#: src/profile_dialog.vala:483
 msgid "Connected; all background work is done"
-msgstr ""
+msgstr "已连接，后台任务已完成"
 
-#: src/profile_dialog.vala:478
+#: src/profile_dialog.vala:484
 msgid "Connected; sending or syncing messages"
-msgstr ""
+msgstr "已连接，正在发送或同步消息"
 
-#: src/profile_dialog.vala:479
+#: src/profile_dialog.vala:485
 msgid "Connecting to the server"
-msgstr "连接服务器中"
+msgstr "正在连接服务器"
 
-#: src/profile_dialog.vala:480 src/window.vala:2620 src/window.vala:4213
-#: src/window.vala:4233
+#: src/profile_dialog.vala:486 src/window.vala:2739 src/window.vala:4396
+#: src/window.vala:4424
 msgid "Not connected"
 msgstr "未连接"
 
-#: src/profile_dialog.vala:481
+#: src/profile_dialog.vala:487
 msgid "Connection state unknown"
 msgstr "连接状态未知"
 
-#: src/profile_dialog.vala:528
+#: src/profile_dialog.vala:534
 msgid "No blocked contacts"
-msgstr "未屏蔽用户"
+msgstr "没有已屏蔽的联系人"
 
-#: src/profile_dialog.vala:539
+#: src/profile_dialog.vala:545
 msgid "Unblock"
 msgstr "解除屏蔽"
 
-#: src/profile_dialog.vala:568
+#: src/profile_dialog.vala:574
 msgid "Could not load blocked contacts: "
-msgstr "无法加载屏蔽用户"
+msgstr "无法加载已屏蔽的联系人："
 
-#: src/profile_dialog.vala:578
+#: src/profile_dialog.vala:584
 msgid "this profile"
 msgstr "此账号"
 
-#: src/profile_dialog.vala:581
+#: src/profile_dialog.vala:587
 msgid "Remove Profile from This Device?"
-msgstr "从本设备删除账号"
+msgstr "从此设备移除账号？"
 
-#: src/profile_dialog.vala:582
+#: src/profile_dialog.vala:588
 #, c-format
 msgid ""
 "Remove \"%s\" from this device, including its chats, contacts, downloaded "
@@ -2837,313 +2817,337 @@ msgid ""
 "Without a backup or another device using this profile, access to it will be "
 "lost. This cannot be undone."
 msgstr ""
+"要从此设备移除“%s”吗？此账号在此设备上的聊天、联系人、已下载的附件和密钥都会"
+"被移除。服务器上的账号、备份以及保存在其他位置的文件会保留。其他设备和其他参"
+"与者的数据不会受到影响。\n"
+"\n"
+"如果没有备份，也没有其他设备在使用此账号，你将无法再次访问此账号。此操作无法"
+"撤销。"
 
-#: src/profile_dialog.vala:583
+#: src/profile_dialog.vala:589
 msgid "Remove Profile"
-msgstr ""
+msgstr "移除账号"
 
-#: src/profile_dialog.vala:602
+#: src/profile_dialog.vala:608
 msgid "Select Avatar"
-msgstr ""
+msgstr "选择头像"
 
-#: src/profile_dialog.vala:668
+#: src/profile_dialog.vala:678
 msgid "Rescan storage usage"
-msgstr ""
+msgstr "重新扫描存储占用"
 
-#: src/profile_dialog.vala:675
+#: src/profile_dialog.vala:685
 msgid "Server Quota"
-msgstr ""
+msgstr "服务器配额"
 
-#: src/profile_dialog.vala:681
+#: src/profile_dialog.vala:691
 msgid "Loading quota…"
-msgstr ""
+msgstr "正在加载配额…"
 
-#: src/profile_dialog.vala:684
+#: src/profile_dialog.vala:694
 msgid "Local Copies"
-msgstr ""
+msgstr "本地副本"
 
-#: src/profile_dialog.vala:692 src/profile_dialog.vala:731
-#: src/profile_dialog.vala:733
+#: src/profile_dialog.vala:702 src/profile_dialog.vala:754
+#: src/profile_dialog.vala:756
 msgid "Scanning local files…"
-msgstr ""
+msgstr "正在扫描本地文件…"
 
-#: src/profile_dialog.vala:701
+#: src/profile_dialog.vala:709 src/profile_dialog.vala:715
+#: src/settings_dialog.vala:494
+msgid "Free Disk Space"
+msgstr "可用磁盘空间"
+
+#: src/profile_dialog.vala:717
+msgid "Checking free space…"
+msgstr "正在检查可用磁盘空间…"
+
+#: src/profile_dialog.vala:719
+msgid ""
+"Available on the disk holding this profile, shared with other files and apps."
+msgstr "存储此账号的磁盘上的可用空间，由此磁盘上的文件和应用共用。"
+
+#: src/profile_dialog.vala:724
 msgid "Chats by Storage Size"
-msgstr ""
+msgstr "按存储占用排列的聊天"
 
-#: src/profile_dialog.vala:703
+#: src/profile_dialog.vala:726
 msgid "Preparing scan…"
-msgstr ""
+msgstr "正在准备扫描…"
 
-#: src/profile_dialog.vala:730
+#: src/profile_dialog.vala:753
 msgid "Scanning chats…"
-msgstr ""
+msgstr "正在扫描聊天…"
 
-#: src/profile_dialog.vala:751
+#: src/profile_dialog.vala:791
 msgid "Server quota unavailable: "
-msgstr ""
+msgstr "无法获取服务器配额："
 
-#: src/profile_dialog.vala:766
+#: src/profile_dialog.vala:806
 #, c-format
 msgid "Downloaded message files: %.0f%%"
-msgstr ""
+msgstr "已下载的消息文件：%.0f%%"
 
-#: src/profile_dialog.vala:767
+#: src/profile_dialog.vala:807
 msgid "Local storage total unavailable"
-msgstr ""
+msgstr "无法获取本地存储总量"
 
-#: src/profile_dialog.vala:770
+#: src/profile_dialog.vala:810
 #, c-format
 msgid "%s known attachment payload"
-msgstr ""
+msgstr "已知附件大小：%s"
 
-#: src/profile_dialog.vala:774
+#: src/profile_dialog.vala:814
 msgid "No downloaded files found in chats"
-msgstr ""
+msgstr "在聊天中未找到已下载的文件"
 
-#: src/profile_dialog.vala:775
+#: src/profile_dialog.vala:815
 #, c-format
 msgid "%d chat with local or attached files"
 msgid_plural "%d chats with local or attached files"
-msgstr[0] ""
+msgstr[0] "%d 个聊天含本地文件或附件"
 
-#: src/profile_dialog.vala:779
+#: src/profile_dialog.vala:819
 msgid "Storage scan failed: "
-msgstr ""
+msgstr "存储扫描失败："
 
-#: src/profile_dialog.vala:780 src/profile_dialog.vala:781
+#: src/profile_dialog.vala:820 src/profile_dialog.vala:821
 msgid "Local storage scan incomplete"
-msgstr ""
+msgstr "本地存储扫描未完成"
 
-#: src/profile_dialog.vala:795
+#: src/profile_dialog.vala:835
 msgid "Could not load chats for storage scan"
-msgstr ""
+msgstr "无法加载聊天以扫描存储占用"
 
-#: src/profile_dialog.vala:814
+#: src/profile_dialog.vala:854
 #, c-format
 msgid "Scanning %s…"
-msgstr "扫描中 %s…"
+msgstr "正在扫描 %s…"
 
-#: src/profile_dialog.vala:833
+#: src/profile_dialog.vala:873
 #, c-format
 msgid "Chat #%d"
-msgstr ""
+msgstr "聊天 #%d"
 
-#: src/profile_dialog.vala:964
+#: src/profile_dialog.vala:1004
 #, c-format
 msgid "%s local · %s attached · %s · %s"
-msgstr ""
+msgstr "本地文件 %s · 附件 %s · %s · %s"
 
-#: src/profile_dialog.vala:967
+#: src/profile_dialog.vala:1007
 #, c-format
 msgid "%d file"
 msgid_plural "%d files"
-msgstr[0] ""
+msgstr[0] "%d 个文件"
 
-#: src/profile_dialog.vala:969
+#: src/profile_dialog.vala:1009
 #, c-format
 msgid "%d message"
 msgid_plural "%d messages"
-msgstr[0] ""
+msgstr[0] "%d 条消息"
 
-#: src/profile_dialog.vala:991
+#: src/profile_dialog.vala:1030 src/ui_helpers.vala:201
+msgid "Clear Chat?"
+msgstr "清空聊天消息？"
+
+#: src/profile_dialog.vala:1031
 #, c-format
 msgid ""
 "Choose which messages to clear from “%s”. You can review the number of "
 "messages before deleting them."
-msgstr ""
+msgstr "选择要从“%s”中删除的消息。删除前可以查看消息数量。"
 
-#: src/profile_dialog.vala:993
+#: src/profile_dialog.vala:1033
 msgid "Keep recent messages"
-msgstr ""
+msgstr "保留近期消息"
 
-#: src/profile_dialog.vala:997 src/profile_dialog.vala:1002
+#: src/profile_dialog.vala:1037 src/profile_dialog.vala:1042
 msgid "Days to keep"
-msgstr ""
+msgstr "保留天数"
 
-#: src/profile_dialog.vala:1009
+#: src/profile_dialog.vala:1049
 msgid "Review Messages"
-msgstr ""
+msgstr "查看待删除消息"
 
-#: src/profile_dialog.vala:1025
+#: src/profile_dialog.vala:1065
 msgid "No messages match the selected age range."
-msgstr ""
+msgstr "所选时间范围内没有消息。"
 
-#: src/profile_dialog.vala:1080
+#: src/profile_dialog.vala:1120
 msgid "Preparing invite code…"
-msgstr ""
+msgstr "正在准备邀请码…"
 
-#: src/profile_dialog.vala:1087 src/profile_dialog.vala:1148
+#: src/profile_dialog.vala:1127 src/profile_dialog.vala:1188
 msgid "Deactivate Link"
-msgstr ""
+msgstr "停用链接"
 
-#: src/profile_dialog.vala:1113 src/profile_dialog.vala:1152
+#: src/profile_dialog.vala:1153 src/profile_dialog.vala:1192
 msgid "Share this QR code or invite link to let others join."
-msgstr ""
-
-#: src/profile_dialog.vala:1114
-msgid "Share this QR code with another user, or copy the invite link below."
-msgstr ""
-
-#: src/profile_dialog.vala:1116
-msgid "Invite link is ready, but the QR image could not be rendered: "
-msgstr ""
+msgstr "分享此二维码或邀请链接，供他人加入。"
 
 #: src/profile_dialog.vala:1154
+msgid "Share this QR code with another user, or copy the invite link below."
+msgstr "将此二维码分享给其他用户，或复制下方的邀请链接。"
+
+#: src/profile_dialog.vala:1156
+msgid "Invite link is ready, but the QR image could not be rendered: "
+msgstr "邀请链接已生成，但无法显示二维码："
+
+#: src/profile_dialog.vala:1194
 msgid "Activate Link"
-msgstr ""
+msgstr "启用链接"
 
-#: src/profile_dialog.vala:1158
+#: src/profile_dialog.vala:1198
 msgid "This invite link is deactivated — activate it to let others join."
-msgstr ""
+msgstr "此邀请链接已停用。启用后，他人才能通过它加入。"
 
-#: src/profile_dialog.vala:1167
+#: src/profile_dialog.vala:1207
 msgid "Deactivating…"
-msgstr ""
+msgstr "正在停用…"
 
-#: src/profile_dialog.vala:1167
+#: src/profile_dialog.vala:1207
 msgid "Activating…"
-msgstr ""
+msgstr "正在启用…"
 
-#: src/profile_dialog.vala:1174
+#: src/profile_dialog.vala:1214
 msgid "Could not update the invite link: "
-msgstr ""
+msgstr "无法更新邀请链接："
 
-#: src/profile_dialog.vala:1183
+#: src/profile_dialog.vala:1223
 msgid "Invite code creation failed: "
-msgstr ""
+msgstr "创建邀请码失败："
 
-#: src/profile_dialog.vala:1200
+#: src/profile_dialog.vala:1240
 msgid "Add Second Device"
 msgstr "添加第二台设备"
 
-#: src/profile_dialog.vala:1205
+#: src/profile_dialog.vala:1245
 msgid "Preparing account…"
-msgstr ""
+msgstr "正在准备账号…"
 
-#: src/profile_dialog.vala:1207
+#: src/profile_dialog.vala:1247
 msgid "Copy Text"
 msgstr "复制文本"
 
-#: src/profile_dialog.vala:1241
+#: src/profile_dialog.vala:1281
 msgid "Scan this QR code with the second device, or copy the text below."
-msgstr ""
+msgstr "用第二台设备扫描此二维码，或复制下方的文本。"
 
-#: src/profile_dialog.vala:1242
+#: src/profile_dialog.vala:1282
 msgid "QR text is ready, but the image could not be rendered: "
-msgstr ""
+msgstr "二维码文本已生成，但无法显示二维码："
 
-#: src/profile_dialog.vala:1246
+#: src/profile_dialog.vala:1286
 msgid "Second-device setup failed: "
-msgstr ""
+msgstr "设置第二台设备失败："
 
 #: src/quick_switch_dialog.vala:13
 msgid "Switch Chat"
-msgstr ""
+msgstr "切换聊天"
 
 #: src/quick_switch_dialog.vala:28
 msgid "Type to filter chats…"
-msgstr ""
+msgstr "输入关键词筛选聊天…"
 
 #: src/relay_picker.vala:15
 msgid "Default"
-msgstr ""
+msgstr "默认"
 
 #: src/relay_picker.vala:16
 msgid "German"
-msgstr ""
+msgstr "德国"
 
 #: src/relay_picker.vala:17
 msgid "Poland"
-msgstr ""
+msgstr "波兰"
 
 #: src/relay_picker.vala:18 src/relay_picker.vala:19
 msgid "Italy"
-msgstr ""
+msgstr "意大利"
 
 #: src/relay_picker.vala:20 src/relay_picker.vala:31
 msgid "Falkenstein, Germany"
-msgstr ""
+msgstr "德国法尔肯施泰因"
 
 #: src/relay_picker.vala:21
 msgid "Santa Clara, USA"
-msgstr ""
+msgstr "美国圣克拉拉"
 
 #: src/relay_picker.vala:22
 msgid "Nuremberg, Germany"
-msgstr ""
+msgstr "德国纽伦堡"
 
 #: src/relay_picker.vala:23
 msgid "Roubaix, France"
-msgstr ""
+msgstr "法国鲁贝"
 
 #: src/relay_picker.vala:24
 msgid "Quebec, Canada"
-msgstr ""
+msgstr "加拿大魁北克"
 
 #: src/relay_picker.vala:25
 msgid "Melbourne, Australia"
-msgstr ""
+msgstr "澳大利亚墨尔本"
 
 #: src/relay_picker.vala:26
 msgid "Johannesburg, South Africa"
-msgstr ""
+msgstr "南非约翰内斯堡"
 
 #: src/relay_picker.vala:27
 msgid "Bangalore, India"
-msgstr ""
+msgstr "印度班加罗尔"
 
 #: src/relay_picker.vala:28
 msgid "Orastie, Romania"
-msgstr ""
+msgstr "罗马尼亚奥勒什蒂"
 
 #: src/relay_picker.vala:29
 msgid "Warsaw, Poland"
-msgstr ""
+msgstr "波兰华沙"
 
 #: src/relay_picker.vala:30
 msgid "Helsinki, Finland"
-msgstr ""
+msgstr "芬兰赫尔辛基"
 
 #: src/relay_picker.vala:32
 msgid "Prague, Czechia"
-msgstr ""
+msgstr "捷克布拉格"
 
 #: src/relay_picker.vala:33
 msgid "Zug, Switzerland"
-msgstr ""
+msgstr "瑞士楚格"
 
 #: src/relay_picker.vala:34
 msgid "Lviv, Ukraine"
-msgstr ""
+msgstr "乌克兰利沃夫"
 
 #: src/relay_picker.vala:35
 msgid "Iceland/Japan/Kenya/South Africa"
-msgstr ""
+msgstr "冰岛、日本、肯尼亚、南非"
 
 #: src/relay_picker.vala:36
 msgid "Gravelines, France"
-msgstr ""
+msgstr "法国格拉沃利讷"
 
 #: src/relay_picker.vala:37
 msgid "Frankfurt, Germany"
-msgstr ""
+msgstr "德国法兰克福"
 
 #: src/relay_picker.vala:38
 msgid "Elk Grove Village, USA"
-msgstr ""
+msgstr "美国埃尔克格罗夫村"
 
 #: src/relay_picker.vala:39
 msgid "Ashburn, USA"
-msgstr ""
+msgstr "美国阿什本"
 
 #: src/relay_picker.vala:40
 msgid "Roon, Netherlands"
-msgstr ""
+msgstr "荷兰 Roon"
 
 #: src/relay_picker.vala:76
 msgid "Automatic (recommended)"
-msgstr ""
+msgstr "自动（推荐）"
 
 #: src/relay_picker.vala:90
 msgid "Custom server name"
@@ -3151,192 +3155,193 @@ msgstr "自定义服务器名称"
 
 #: src/relay_picker.vala:103
 msgid "Discover from Contacts"
-msgstr ""
+msgstr "从联系人发现中继"
 
 #: src/relay_picker.vala:107
 msgid "Scan contacts on your other profiles and add the relays they use."
-msgstr ""
+msgstr "扫描其他账号的联系人，并添加他们使用的中继服务器。"
 
 #: src/relay_picker.vala:119
 msgid "Scanning…"
-msgstr ""
+msgstr "扫描中…"
 
 #: src/relay_picker.vala:127
 msgid "Failed to scan contacts: "
-msgstr ""
+msgstr "扫描联系人失败："
 
 #: src/relay_picker.vala:133
 #, c-format
 msgid "Found %d new relay"
 msgid_plural "Found %d new relays"
-msgstr[0] ""
+msgstr[0] "找到 %d 个新中继服务器"
 
 #: src/relay_picker.vala:135
 msgid "No new relays"
-msgstr ""
+msgstr "未找到新中继服务器"
 
 #: src/relay_picker.vala:191
 #, c-format
 msgid "%d contact"
 msgid_plural "%d contacts"
-msgstr[0] ""
+msgstr[0] "%d 位联系人"
 
 #: src/relay_picker.vala:257
 msgid ""
 "Transports configured for this profile. Add more relays to receive messages "
 "on additional addresses."
 msgstr ""
+"此账号已配置的收发地址。添加更多中继服务器后，即可通过更多地址接收消息。"
 
 #: src/relay_picker.vala:268
 msgid "No transports configured."
-msgstr ""
+msgstr "尚未配置收发地址。"
 
 #: src/relay_picker.vala:283 src/relay_picker.vala:293
 msgid "Add Relay"
-msgstr ""
+msgstr "添加中继服务器"
 
 #: src/relay_picker.vala:324
 msgid "Failed to load transports: "
-msgstr ""
+msgstr "加载收发地址失败："
 
 #: src/relay_picker.vala:364
 msgid "Edit password and server settings"
-msgstr ""
+msgstr "编辑密码和服务器设置"
 
 #: src/relay_picker.vala:373
 msgid "Remove this relay"
-msgstr ""
+msgstr "移除此中继服务器"
 
 #: src/relay_picker.vala:392
 msgid "Remove Relay"
-msgstr ""
+msgstr "移除中继服务器"
 
 #: src/relay_picker.vala:393
 #, c-format
 msgid ""
 "Remove transport \"%s\"? The profile will no longer receive messages on this "
 "address."
-msgstr ""
+msgstr "要移除收发地址“%s”吗？此账号将不再接收发送到该地址的消息。"
 
 #: src/relay_picker.vala:394
 msgid "Remove"
-msgstr ""
+msgstr "移除"
 
 #: src/relay_picker.vala:404
 msgid "Failed to remove relay: "
-msgstr ""
+msgstr "移除中继服务器失败："
 
 #: src/relay_picker.vala:421
 msgid "Failed to add relay: "
-msgstr ""
+msgstr "添加中继服务器失败："
 
 #: src/rpc_installer.vala:211 src/rpc_installer.vala:481
 msgid "Unable to create TLS connection"
-msgstr ""
+msgstr "无法建立 TLS 连接"
 
 #: src/rpc_installer.vala:253
 #, c-format
 msgid "GitHub returned HTTP status %d"
-msgstr ""
+msgstr "GitHub 返回 HTTP 状态码 %d"
 
 #: src/rpc_installer.vala:258 src/rpc_installer.vala:384
 msgid "GitHub response did not include a release tag"
-msgstr ""
+msgstr "GitHub 响应中没有版本标签"
 
 #: src/rpc_installer.vala:270
 msgid "Update Parla to update the bundled Chatmail Core."
-msgstr ""
+msgstr "请更新 Parla，以更新随附的 Chatmail Core。"
 
 #: src/rpc_installer.vala:278
 msgid "No prebuilt deltachat-rpc-server is published for this platform"
-msgstr ""
+msgstr "此平台没有可用的预编译 deltachat-rpc-server"
 
 #: src/rpc_installer.vala:307
 msgid "Could not install the server binary"
-msgstr ""
+msgstr "无法安装服务器程序"
 
 #: src/rpc_installer.vala:328
 msgid "curl exited unsuccessfully"
-msgstr ""
+msgstr "curl 运行失败"
 
 #: src/rpc_installer.vala:335 src/rpc_installer.vala:392
 msgid "curl is required to download"
-msgstr ""
+msgstr "下载需要 curl"
 
 #: src/rpc_installer.vala:379
 msgid "GitHub response did not include a release redirect"
-msgstr ""
+msgstr "GitHub 响应未重定向到发布版本"
 
 #: src/rpc_installer.vala:445
 #, c-format
 msgid "Could not make the server executable: %s"
-msgstr ""
+msgstr "无法为服务器程序添加执行权限：%s"
 
 #: src/rpc_installer.vala:449
 #, c-format
 msgid "Installed server is not executable: %s"
-msgstr ""
+msgstr "已安装的服务器程序不可执行：%s"
 
 #: src/rpc_installer.vala:459
 msgid "Too many HTTP redirects"
-msgstr ""
+msgstr "HTTP 重定向次数过多"
 
 #: src/rpc_installer.vala:526
 #, c-format
 msgid "Redirect (%d) without a Location header"
-msgstr ""
+msgstr "重定向（%d）缺少 Location 标头"
 
 #: src/rpc_installer.vala:536
 #, c-format
 msgid "Download failed with HTTP status %d"
-msgstr ""
+msgstr "下载失败，HTTP 状态码为 %d"
 
 #: src/rpc_installer.vala:559
 #, c-format
 msgid "Download truncated (%s of %s bytes)"
-msgstr ""
+msgstr "下载不完整（已下载 %s 字节，共 %s 字节）"
 
 #: src/rpc_transport.vala:50 src/rpc_transport.vala:169
 msgid "Account storage is being closed"
-msgstr ""
+msgstr "正在关闭账号存储"
 
 #: src/rpc_transport.vala:105 src/rpc_transport.vala:142
 msgid "RPC server failed to start"
-msgstr ""
+msgstr "RPC 服务器启动失败"
 
 #: src/rpc_transport.vala:114 src/rpc_transport.vala:115
 msgid "RPC server pipes are unavailable"
-msgstr ""
+msgstr "RPC 服务器管道不可用"
 
 #: src/rpc_transport.vala:129
 msgid "RPC server is not responding"
-msgstr ""
+msgstr "RPC 服务器无响应"
 
 #: src/rpc_transport.vala:137
 msgid "RPC connection changed during startup"
-msgstr ""
+msgstr "RPC 连接在启动过程中发生变化"
 
 #: src/rpc_transport.vala:163
 msgid "RPC client stopped"
-msgstr ""
+msgstr "RPC 客户端已停止"
 
 #: src/rpc_transport.vala:182 src/rpc_transport.vala:186
 #: src/rpc_transport.vala:189 src/rpc_transport.vala:200
 msgid "Account process stopped unexpectedly"
-msgstr ""
+msgstr "账号进程意外停止"
 
 #: src/rpc_transport.vala:195
 msgid "Account process did not shut down cleanly"
-msgstr ""
+msgstr "账号进程未能正常退出"
 
 #: src/rpc_transport.vala:206
 msgid "The account process did not finish closing. No backup was created."
-msgstr ""
+msgstr "账号进程未完成退出，未创建备份。"
 
 #. Also releases event pollers. A failed shutdown aborts the backup.
 #: src/rpc_transport.vala:212
 msgid "Account storage closed"
-msgstr ""
+msgstr "账号存储已关闭"
 
 #: src/rpc_transport.vala:263
 msgid "RPC client not connected"
@@ -3352,1036 +3357,1076 @@ msgstr "未知 RPC 错误"
 
 #: src/rpc_transport.vala:342
 msgid "RPC read failed: "
-msgstr ""
+msgstr "RPC 读取失败："
 
 #: src/rpc_transport.vala:370
 msgid "RPC writer is unavailable"
-msgstr ""
+msgstr "RPC 写入端不可用"
 
 #: src/rpc_transport.vala:390
 msgid "RPC writer failed: "
-msgstr ""
+msgstr "RPC 写入端出错："
 
 #: src/rpc_transport.vala:397 src/rpc_transport.vala:425
 msgid "RPC connection changed"
-msgstr ""
+msgstr "RPC 连接已更改"
 
 #: src/rpc_transport.vala:404
 msgid "Incomplete RPC request write"
-msgstr ""
+msgstr "RPC 请求未完整写入"
 
 #: src/rpc_transport.vala:408
 msgid "RPC write failed: "
-msgstr ""
+msgstr "RPC 写入失败："
 
 #: src/search_results_view.vala:21 src/search_results_view.vala:77
 msgid "Messages in selected profile"
-msgstr ""
+msgstr "所选账号中的消息"
 
 #: src/search_results_view.vala:25 src/search_results_view.vala:53
 msgid "Type to search messages"
-msgstr ""
+msgstr "输入关键词搜索消息"
 
 #: src/search_results_view.vala:40
 msgid "Load more results"
-msgstr ""
+msgstr "加载更多结果"
 
 #: src/search_results_view.vala:52
 msgid "Search failed: "
-msgstr "搜索失败"
+msgstr "搜索失败："
 
 #: src/search_results_view.vala:54
 msgid "No messages found"
-msgstr "消息未找到"
+msgstr "未找到消息"
 
 #: src/search_results_view.vala:55
 msgid "1,000+ results · newest matches shown"
-msgstr ""
+msgstr "超过 1,000 条结果 · 显示最新匹配项"
 
 #: src/search_results_view.vala:56
 #, c-format
 msgid "%d results"
-msgstr ""
+msgstr "%d 条结果"
 
 #: src/search_results_view.vala:84
 #, c-format
 msgid "Messages in %s"
-msgstr ""
+msgstr "%s 中的消息"
 
 #: src/search_results_view.vala:84
 msgid "selected profile"
-msgstr ""
+msgstr "所选账号"
 
 #: src/search_results_view.vala:163
 msgid "Archived"
-msgstr ""
+msgstr "已归档"
 
 #: src/search_results_view.vala:177
 msgid "Results are no longer available"
-msgstr ""
+msgstr "搜索结果已无法访问"
 
-#: src/settings_dialog.vala:512
+#: src/settings.vala:520
 msgid "Could not create the settings folder"
-msgstr ""
+msgstr "无法创建设置文件夹"
 
-#: src/settings_dialog.vala:527
+#: src/settings.vala:535
 #, c-format
 msgid ""
 "The restored folder was selected, but durable settings storage could not be "
 "confirmed: %s"
-msgstr ""
+msgstr "已选用恢复后的文件夹，但无法确认设置是否已持久保存：%s"
 
-#: src/settings_dialog.vala:798 src/window.vala:3328
+#: src/settings_dialog.vala:55 src/window.vala:3465
 msgid "Settings"
 msgstr "设置"
 
-#: src/settings_dialog.vala:803
+#: src/settings_dialog.vala:60
 msgid "General"
 msgstr "通用"
 
-#: src/settings_dialog.vala:809
+#: src/settings_dialog.vala:66
 msgid "Advanced"
 msgstr "高级"
 
-#: src/settings_dialog.vala:830
+#: src/settings_dialog.vala:88
 msgid "Account Backups"
 msgstr "账号备份"
 
-#: src/settings_dialog.vala:831
+#: src/settings_dialog.vala:89
 msgid ""
 "Password-protected copies of all accounts, messages, and attachments. Save "
 "them to your computer or a USB drive."
 msgstr ""
+"创建包含所有账号、消息和附件的密码保护副本，可保存到电脑或 USB 存储设备。"
 
-#: src/settings_dialog.vala:832
+#: src/settings_dialog.vala:90
 msgid "Create Encrypted Backup…"
-msgstr "创建加密备份"
+msgstr "创建加密备份…"
 
-#: src/settings_dialog.vala:832
+#: src/settings_dialog.vala:90
 msgid "Check Backup…"
 msgstr "检查备份…"
 
-#: src/settings_dialog.vala:832
+#: src/settings_dialog.vala:90
 msgid "Restore Backup…"
 msgstr "恢复备份…"
 
-#: src/settings_dialog.vala:848 src/settings_dialog.vala:852
+#: src/settings_dialog.vala:106 src/settings_dialog.vala:110
 msgid "Appearance"
 msgstr "外观"
 
-#: src/settings_dialog.vala:850 src/settings_dialog.vala:948
+#: src/settings_dialog.vala:108 src/settings_dialog.vala:206
 msgid "System"
 msgstr "系统"
 
-#: src/settings_dialog.vala:850
+#: src/settings_dialog.vala:108
 msgid "Light"
-msgstr ""
+msgstr "浅色"
 
-#: src/settings_dialog.vala:850
+#: src/settings_dialog.vala:108
 msgid "Dark"
-msgstr ""
+msgstr "深色"
 
-#: src/settings_dialog.vala:852
+#: src/settings_dialog.vala:110
 msgid "Use the system style or choose light or dark"
-msgstr ""
+msgstr "跟随系统外观，或选择浅色或深色"
 
-#: src/settings_dialog.vala:860
+#: src/settings_dialog.vala:118
 msgid "Adaptive"
-msgstr ""
+msgstr "自适应"
 
-#: src/settings_dialog.vala:863
+#: src/settings_dialog.vala:121
 msgid "Code highlighting"
-msgstr ""
+msgstr "代码高亮"
 
-#: src/settings_dialog.vala:863
+#: src/settings_dialog.vala:121
 msgid "Color scheme for code blocks in messages"
-msgstr ""
+msgstr "消息中代码块的配色方案"
 
-#: src/settings_dialog.vala:868
+#: src/settings_dialog.vala:126
 msgid "Bubbles"
-msgstr ""
+msgstr "气泡"
 
-#: src/settings_dialog.vala:868
+#: src/settings_dialog.vala:126
 msgid "Compact"
-msgstr ""
+msgstr "紧凑"
 
-#: src/settings_dialog.vala:868
+#: src/settings_dialog.vala:126
 msgid "Rows"
-msgstr ""
+msgstr "列表"
 
-#: src/settings_dialog.vala:870
+#: src/settings_dialog.vala:128
 msgid "Message layout"
-msgstr ""
+msgstr "消息布局"
 
-#: src/settings_dialog.vala:870
+#: src/settings_dialog.vala:128
 msgid "Choose how messages are arranged"
-msgstr ""
+msgstr "选择消息的排列方式"
 
-#: src/settings_dialog.vala:876
+#: src/settings_dialog.vala:134
 msgid "Other People"
-msgstr ""
+msgstr "其他人"
 
-#: src/settings_dialog.vala:876
+#: src/settings_dialog.vala:134
 msgid "Everyone"
-msgstr ""
+msgstr "所有人"
 
-#: src/settings_dialog.vala:879
+#: src/settings_dialog.vala:137
 msgid "Profile pictures"
-msgstr ""
+msgstr "头像"
 
-#: src/settings_dialog.vala:879
+#: src/settings_dialog.vala:137
 msgid "Choose whose picture appears beside message bubbles"
-msgstr ""
+msgstr "选择在消息气泡旁显示哪些人的头像"
 
-#: src/settings_dialog.vala:887
+#: src/settings_dialog.vala:145
 msgid "Show profile pictures in direct chats"
-msgstr ""
+msgstr "在私聊中显示头像"
 
-#: src/settings_dialog.vala:888
+#: src/settings_dialog.vala:146
 msgid "Apply the profile picture setting to direct chats too"
-msgstr ""
+msgstr "在私聊中也使用上述头像设置"
 
-#: src/settings_dialog.vala:901
+#: src/settings_dialog.vala:159
 msgid "Message font"
 msgstr "消息字体"
 
-#: src/settings_dialog.vala:902
+#: src/settings_dialog.vala:160
 msgid "Use the system font or choose another family, style and size"
-msgstr ""
+msgstr "使用系统字体，或选择其他字体、样式和大小"
 
-#: src/settings_dialog.vala:906
+#: src/settings_dialog.vala:164
 msgid "Choose Font"
 msgstr "选择字体"
 
-#: src/settings_dialog.vala:908 src/settings_dialog.vala:1179
+#: src/settings_dialog.vala:166 src/settings_dialog.vala:437
 msgid "Choose…"
 msgstr "选择…"
 
-#: src/settings_dialog.vala:909
+#: src/settings_dialog.vala:167
 msgid "Choose a font family, style and size"
 msgstr "选择字体、样式和大小"
 
-#: src/settings_dialog.vala:914
+#: src/settings_dialog.vala:172
 msgid "Reset font settings to defaults"
-msgstr ""
+msgstr "恢复默认字体设置"
 
-#: src/settings_dialog.vala:925
+#: src/settings_dialog.vala:183
 msgid "Accent color"
-msgstr ""
+msgstr "强调色"
 
-#: src/settings_dialog.vala:926
+#: src/settings_dialog.vala:184
 msgid "Override the system accent color"
-msgstr ""
+msgstr "使用自定义颜色替代系统强调色"
 
-#: src/settings_dialog.vala:937
+#: src/settings_dialog.vala:195
 msgid "Use system accent color"
-msgstr ""
+msgstr "使用系统强调色"
 
-#: src/settings_dialog.vala:948
+#: src/settings_dialog.vala:206
 msgid "Solid"
-msgstr ""
+msgstr "纯色"
 
-#: src/settings_dialog.vala:948
+#: src/settings_dialog.vala:206
 msgid "Gradient"
-msgstr ""
+msgstr "渐变"
 
-#: src/settings_dialog.vala:951
+#: src/settings_dialog.vala:209
 msgid "Background color"
 msgstr "背景颜色"
 
-#: src/settings_dialog.vala:952
+#: src/settings_dialog.vala:210
 msgid "Tint the window background with a solid color or a gradient"
-msgstr ""
+msgstr "为窗口背景设置纯色或渐变色"
 
-#: src/settings_dialog.vala:977 src/settings_dialog.vala:985
+#: src/settings_dialog.vala:235 src/settings_dialog.vala:243
 msgid "Language"
 msgstr "语言"
 
-#: src/settings_dialog.vala:986
+#: src/settings_dialog.vala:244
 msgid "Choose the language used by Parla"
 msgstr "选择 Parla 使用的语言"
 
-#: src/settings_dialog.vala:997
+#: src/settings_dialog.vala:255
 msgid "Close to Change Language?"
 msgstr "关闭以更改语言？"
 
-#: src/settings_dialog.vala:998
+#: src/settings_dialog.vala:256
 msgid "Close Parla, then reopen it to apply the new language."
-msgstr "关闭 Parla，然后打开以应用新语言"
+msgstr "请关闭 Parla，然后重新打开以应用新语言。"
 
-#: src/settings_dialog.vala:1002
+#: src/settings_dialog.vala:260
 msgid "Restart to Change Language?"
-msgstr "重新启动以更改语言？"
+msgstr "重启以更改语言？"
 
-#: src/settings_dialog.vala:1003
+#: src/settings_dialog.vala:261
 msgid "Parla needs to restart to apply the new language."
-msgstr ""
+msgstr "Parla 需要重启才能应用新语言。"
 
-#: src/settings_dialog.vala:1005 src/settings_dialog.vala:1047
+#: src/settings_dialog.vala:263 src/settings_dialog.vala:305
 msgid "Restart"
 msgstr "重启"
 
-#: src/settings_dialog.vala:1023 src/settings_dialog.vala:1031
+#: src/settings_dialog.vala:281 src/settings_dialog.vala:289
 msgid "Accessibility"
-msgstr ""
+msgstr "无障碍"
 
-#: src/settings_dialog.vala:1024
+#: src/settings_dialog.vala:282
 msgid "Long press to right-click"
-msgstr ""
+msgstr "长按模拟右键"
 
-#: src/settings_dialog.vala:1025
+#: src/settings_dialog.vala:283
 msgid ""
 "Hold a finger or the primary mouse button to open context menus. Enabled by "
 "default on Phosh."
-msgstr ""
+msgstr "长按屏幕或按住鼠标主键可打开上下文菜单。此功能在 Phosh 上默认启用。"
 
-#: src/settings_dialog.vala:1032
+#: src/settings_dialog.vala:290
 msgid "Screen Reader Support"
-msgstr ""
+msgstr "屏幕阅读器支持"
 
-#: src/settings_dialog.vala:1034
+#: src/settings_dialog.vala:292
 msgid "Accessibility support is disabled in this build"
-msgstr ""
+msgstr "此版本未启用无障碍支持"
 
-#: src/settings_dialog.vala:1038
+#: src/settings_dialog.vala:296
 msgid ""
 "Allow screen readers and other assistive tools to access Parla. Requires a "
 "restart."
-msgstr ""
+msgstr "允许屏幕阅读器和其他辅助工具访问 Parla。需要重启。"
 
-#: src/settings_dialog.vala:1043
+#: src/settings_dialog.vala:301
 msgid "Close Parla, then reopen it to apply accessibility changes"
-msgstr ""
+msgstr "请关闭 Parla 后重新打开，以应用无障碍设置"
 
-#: src/settings_dialog.vala:1046
+#: src/settings_dialog.vala:304
 msgid "Restart Parla to apply accessibility changes"
-msgstr ""
+msgstr "重启 Parla 以应用无障碍设置"
 
-#: src/settings_dialog.vala:1062
+#: src/settings_dialog.vala:320
 msgid "Reply to Message"
-msgstr ""
+msgstr "回复消息"
 
-#: src/settings_dialog.vala:1062
+#: src/settings_dialog.vala:320
 msgid "React with ❤️"
-msgstr ""
+msgstr "用 ❤️ 回应"
 
-#: src/settings_dialog.vala:1062
+#: src/settings_dialog.vala:320
 msgid "React with 👍"
-msgstr ""
+msgstr "用 👍 回应"
 
-#: src/settings_dialog.vala:1063
+#: src/settings_dialog.vala:321
 msgid "Show Contact Details"
-msgstr ""
+msgstr "显示联系人详情"
 
-#: src/settings_dialog.vala:1063
+#: src/settings_dialog.vala:321
 msgid "Show Message Menu"
-msgstr ""
+msgstr "显示消息菜单"
 
-#: src/settings_dialog.vala:1063
+#: src/settings_dialog.vala:321
 msgid "Do Nothing"
-msgstr ""
+msgstr "无操作"
 
-#: src/settings_dialog.vala:1069
+#: src/settings_dialog.vala:327
 msgid "Double-click action"
-msgstr ""
+msgstr "双击操作"
 
-#: src/settings_dialog.vala:1070
+#: src/settings_dialog.vala:328
 msgid "Action when a message is double-clicked or Enter is pressed on its row"
-msgstr ""
+msgstr "双击消息或在消息所在行按 Enter 时执行的操作"
 
-#: src/settings_dialog.vala:1077
+#: src/settings_dialog.vala:335
 msgid "Format Text"
-msgstr ""
+msgstr "应用 Markdown 格式"
 
-#: src/settings_dialog.vala:1077
+#: src/settings_dialog.vala:335
 msgid "Hide Formatting Marks"
-msgstr ""
+msgstr "隐藏格式标记"
 
-#: src/settings_dialog.vala:1078
+#: src/settings_dialog.vala:336
 msgid "Show Original Text"
-msgstr ""
+msgstr "显示原文"
 
-#: src/settings_dialog.vala:1081
+#: src/settings_dialog.vala:339
 msgid "Message formatting"
 msgstr "消息格式"
 
-#: src/settings_dialog.vala:1081
+#: src/settings_dialog.vala:339
 msgid "Choose how Markdown formatting is displayed"
-msgstr ""
+msgstr "选择 Markdown 格式的显示方式"
 
-#: src/settings_dialog.vala:1088
+#: src/settings_dialog.vala:346
 msgid "Send with Shift+Enter"
-msgstr "按 Shift+Enter 发送"
+msgstr "使用 Shift+Enter 发送"
 
-#: src/settings_dialog.vala:1089
+#: src/settings_dialog.vala:347
 msgid "Enter inserts a new line; Shift+Enter sends the message"
-msgstr ""
+msgstr "按 Enter 换行，按 Shift+Enter 发送消息"
 
-#: src/settings_dialog.vala:1094
+#: src/settings_dialog.vala:352
 msgid "Use External Audio Tools"
-msgstr ""
+msgstr "使用外部音频工具"
 
-#: src/settings_dialog.vala:1095
+#: src/settings_dialog.vala:353
 msgid "Use installed audio programs for voice playback and recording"
-msgstr ""
+msgstr "使用已安装的音频程序进行语音播放和录音"
 
-#: src/settings_dialog.vala:1104
+#: src/settings_dialog.vala:362
 msgid "Keep Running in Background"
 msgstr "在后台保持运行"
 
-#: src/settings_dialog.vala:1106
+#: src/settings_dialog.vala:364
 msgid ""
 "Closing the window keeps Parla running as a menu bar icon; the Dock icon "
 "stays visible and notifications still appear"
 msgstr ""
+"关闭窗口后，Parla 会继续在菜单栏中运行。程序坞图标仍然显示，通知也照常显示"
 
-#: src/settings_dialog.vala:1108
+#: src/settings_dialog.vala:366
 msgid ""
 "Closing the window keeps Parla running in the status bar; notifications "
 "still appear"
-msgstr ""
+msgstr "关闭窗口后，Parla 会继续在状态栏中运行，通知也照常显示"
 
-#: src/settings_dialog.vala:1115
+#: src/settings_dialog.vala:373
 msgid "Animate Stickers"
-msgstr ""
+msgstr "自动播放贴纸动画"
 
-#: src/settings_dialog.vala:1116
+#: src/settings_dialog.vala:374
 msgid "Play stickers automatically; click a sticker to pause or resume"
-msgstr "贴纸自动播放；点击贴纸即可暂停或恢复播放"
+msgstr "自动播放贴纸动画，点击贴纸可暂停或继续播放"
 
-#: src/settings_dialog.vala:1126
+#: src/settings_dialog.vala:384
 msgid "Never"
 msgstr "从不"
 
-#: src/settings_dialog.vala:1127
+#: src/settings_dialog.vala:385
 msgid "Unlimited"
 msgstr "无限"
 
-#: src/settings_dialog.vala:1130
+#: src/settings_dialog.vala:388
 msgid "Automatic download limit"
 msgstr "自动下载限制"
 
-#: src/settings_dialog.vala:1131
+#: src/settings_dialog.vala:389
 msgid ""
 "Download attachments up to this size for all profiles; larger files can be "
 "downloaded manually"
-msgstr ""
+msgstr "自动下载所有账号中未超过此大小的附件。更大的文件可手动下载"
 
-#: src/settings_dialog.vala:1141
+#: src/settings_dialog.vala:399
 msgid "Voice transcription"
 msgstr "语音转录"
 
-#: src/settings_dialog.vala:1142
+#: src/settings_dialog.vala:400
 msgid "Transcribe voice messages on this device with Whisper"
-msgstr ""
+msgstr "使用 Whisper 在此设备上转录语音消息"
 
-#: src/settings_dialog.vala:1142
+#: src/settings_dialog.vala:400
 msgid "Install Whisper to transcribe voice messages on this device"
-msgstr ""
+msgstr "安装 Whisper，以便在此设备上转录语音消息"
 
-#: src/settings_dialog.vala:1144
+#: src/settings_dialog.vala:402
 msgid "Not found"
 msgstr "未找到"
 
-#: src/settings_dialog.vala:1155 src/tray_icon.vala:158 src/tray_macos.m:279
+#: src/settings_dialog.vala:413 src/tray_icon.vala:172 src/tray_macos.m:308
 msgid "Notifications"
 msgstr "通知"
 
-#: src/settings_dialog.vala:1157
+#: src/settings_dialog.vala:415
 msgid "Desktop Notifications"
 msgstr "桌面通知"
 
-#: src/settings_dialog.vala:1158
+#: src/settings_dialog.vala:416
 msgid "Show notifications for new messages when Parla is not the active window"
-msgstr ""
+msgstr "Parla 窗口处于非活动状态时，在收到新消息后显示通知"
 
-#: src/settings_dialog.vala:1163
+#: src/settings_dialog.vala:421
 msgid "Show Message Content"
-msgstr ""
+msgstr "显示消息内容"
 
-#: src/settings_dialog.vala:1164
+#: src/settings_dialog.vala:422
 msgid "Include message text and attachment names in notifications"
-msgstr ""
+msgstr "在通知中显示消息正文和附件名称"
 
-#: src/settings_dialog.vala:1170
+#: src/settings_dialog.vala:428
 msgid "Chatmail Core"
-msgstr ""
+msgstr "Chatmail Core"
 
-#: src/settings_dialog.vala:1172
+#: src/settings_dialog.vala:430
 msgid "Custom"
 msgstr "自定义"
 
-#: src/settings_dialog.vala:1173
+#: src/settings_dialog.vala:431
 msgid "Source"
-msgstr ""
+msgstr "来源"
 
-#: src/settings_dialog.vala:1180 src/settings_dialog.vala:1779
+#: src/settings_dialog.vala:438 src/settings_dialog.vala:1061
 msgid "Choose a Chatmail Core binary"
-msgstr ""
+msgstr "选择 Chatmail Core 可执行文件"
 
-#: src/settings_dialog.vala:1184
+#: src/settings_dialog.vala:442
 msgid "Check for Updates"
 msgstr "检查更新"
 
-#: src/settings_dialog.vala:1185
+#: src/settings_dialog.vala:443
 msgid "Check for a new Chatmail Core version"
-msgstr ""
+msgstr "检查是否有新版 Chatmail Core"
 
-#: src/settings_dialog.vala:1186
+#: src/settings_dialog.vala:444
 msgid "Check"
 msgstr "检查"
 
-#: src/settings_dialog.vala:1187
+#: src/settings_dialog.vala:445
 msgid "Check for the latest Chatmail Core release"
-msgstr ""
+msgstr "查找 Chatmail Core 的最新版本"
 
-#: src/settings_dialog.vala:1194
+#: src/settings_dialog.vala:452
 msgid "Check for Updates on Startup"
-msgstr ""
+msgstr "启动时检查更新"
 
-#: src/settings_dialog.vala:1195
+#: src/settings_dialog.vala:453
 msgid "Notify when a newer Parla or Chatmail Core version is available"
-msgstr ""
+msgstr "有新版 Parla 或 Chatmail Core 时发出通知"
 
-#: src/settings_dialog.vala:1207
+#: src/settings_dialog.vala:460
+msgid "Startup update checks are managed by your installation"
+msgstr "启动时的更新检查由当前安装方式管理"
+
+#: src/settings_dialog.vala:470
 msgid "Profile Storage Folder"
-msgstr ""
+msgstr "账号存储文件夹"
 
-#: src/settings_dialog.vala:1211
+#: src/settings_dialog.vala:474
 msgid "Choose a different folder"
-msgstr "选择不同的文件夹"
+msgstr "选择其他文件夹"
 
-#: src/settings_dialog.vala:1218
+#: src/settings_dialog.vala:481
 msgid "Use the default folder"
-msgstr "使用默认的文件夹"
+msgstr "使用默认文件夹"
 
-#: src/settings_dialog.vala:1231
+#: src/settings_dialog.vala:495
+msgid "Check Free Space on Startup"
+msgstr "启动时检查磁盘可用空间"
+
+#: src/settings_dialog.vala:496
+msgid "Warn when the disk holding your messages is running low"
+msgstr "存储消息的磁盘空间不足时发出警告"
+
+#: src/settings_dialog.vala:500
+msgid "Warn Below (GB)"
+msgstr "低于此值时警告（GB）"
+
+#: src/settings_dialog.vala:501
+msgid "Open Storage Details from the warning to free up space"
+msgstr "可从警告提示打开“存储详情”以释放空间"
+
+#: src/settings_dialog.vala:512
 msgid "Network"
 msgstr "网络"
 
-#: src/settings_dialog.vala:1234
+#: src/settings_dialog.vala:515
 msgid "Use Proxy"
-msgstr "使用 Proxy"
+msgstr "使用代理"
 
-#: src/settings_dialog.vala:1235
+#: src/settings_dialog.vala:516
 msgid "Route this profile through the configured proxy"
-msgstr ""
+msgstr "让此账号使用已配置的代理"
 
-#: src/settings_dialog.vala:1243
+#: src/settings_dialog.vala:524
 msgid "Proxy URL"
-msgstr "Proxy URL"
+msgstr "代理 URL"
 
-#: src/settings_dialog.vala:1244 src/settings_dialog.vala:1658
+#: src/settings_dialog.vala:525 src/settings_dialog.vala:939
 msgid "socks5://, http://, https://, or ss://"
-msgstr ""
+msgstr "socks5://、http://、https:// 或 ss://"
 
-#: src/settings_dialog.vala:1263 src/settings_dialog.vala:1265
-#: src/settings_dialog.vala:2059
+#: src/settings_dialog.vala:544 src/settings_dialog.vala:546
+#: src/settings_dialog.vala:1341
 msgid "Reset Settings"
 msgstr "重置设置"
 
-#: src/settings_dialog.vala:1266
+#: src/settings_dialog.vala:547
 msgid ""
 "Restore Parla’s preferences and close the app; profiles and messages are kept"
-msgstr ""
+msgstr "恢复 Parla 的默认设置并关闭应用，账号和消息会保留"
 
-#: src/settings_dialog.vala:1267
+#: src/settings_dialog.vala:548
 msgid "Reset…"
 msgstr "重置…"
 
-#: src/settings_dialog.vala:1270
+#: src/settings_dialog.vala:551
 msgid "Reset Settings and Close Parla"
 msgstr "重置设置并关闭 Parla"
 
-#: src/settings_dialog.vala:1280 src/settings_dialog.vala:1284
-#: src/settings_dialog.vala:1295
+#: src/settings_dialog.vala:561 src/settings_dialog.vala:565
+#: src/settings_dialog.vala:576
 msgid "In-Chat Apps"
-msgstr ""
+msgstr "聊天内应用"
 
-#: src/settings_dialog.vala:1285
+#: src/settings_dialog.vala:566
 msgid "In-chat apps are unavailable in this version of Parla"
-msgstr ""
+msgstr "此版本的 Parla 无法使用聊天内应用"
 
-#: src/settings_dialog.vala:1286
+#: src/settings_dialog.vala:567
 msgid "Unavailable"
-msgstr ""
+msgstr "不可用"
 
-#: src/settings_dialog.vala:1296
+#: src/settings_dialog.vala:577
 msgid "Open interactive apps shared in chats (Webxdc, experimental)"
-msgstr ""
+msgstr "打开聊天中分享的互动应用（Webxdc，实验性功能）"
 
-#: src/settings_dialog.vala:1301
+#: src/settings_dialog.vala:582
 msgid "Follow the Current Chat"
-msgstr ""
+msgstr "跟随当前聊天"
 
-#: src/settings_dialog.vala:1302
+#: src/settings_dialog.vala:583
 msgid "Hide app windows when switching to another chat"
-msgstr ""
+msgstr "切换到其他聊天时隐藏应用窗口"
 
-#: src/settings_dialog.vala:1307
+#: src/settings_dialog.vala:588
 msgid "Realtime Channels"
-msgstr ""
+msgstr "实时通道"
 
-#: src/settings_dialog.vala:1308
+#: src/settings_dialog.vala:589
 msgid "Let apps exchange live data with other participants in the chat"
-msgstr ""
+msgstr "允许应用与聊天中的其他参与者实时交换数据"
 
-#: src/settings_dialog.vala:1313
+#: src/settings_dialog.vala:594
 msgid "Internet Access"
-msgstr ""
+msgstr "互联网访问"
 
-#: src/settings_dialog.vala:1314
+#: src/settings_dialog.vala:595
 msgid ""
 "Allow apps to contact websites, which can reveal your IP address and app data"
-msgstr ""
+msgstr "允许应用访问网站。这可能会暴露你的 IP 地址和应用数据"
 
-#: src/settings_dialog.vala:1319
+#: src/settings_dialog.vala:600
 msgid "WebAssembly"
-msgstr ""
+msgstr "WebAssembly"
 
-#: src/settings_dialog.vala:1320
+#: src/settings_dialog.vala:601
 msgid "Allow apps to compile and run WebAssembly"
-msgstr ""
+msgstr "允许应用编译并运行 WebAssembly"
 
-#: src/settings_dialog.vala:1325
+#: src/settings_dialog.vala:606
 msgid "WebGL"
-msgstr ""
+msgstr "WebGL"
 
-#: src/settings_dialog.vala:1327
+#: src/settings_dialog.vala:608
 msgid "macOS may still allow 3D graphics when this is turned off"
-msgstr ""
+msgstr "关闭后，macOS 仍可能允许使用 3D 图形"
 
-#: src/settings_dialog.vala:1328
+#: src/settings_dialog.vala:609
 msgid "Allow apps to access accelerated 3D graphics"
-msgstr ""
+msgstr "允许应用使用硬件加速的 3D 图形"
 
-#: src/settings_dialog.vala:1335
+#: src/settings_dialog.vala:616
 msgid "Hardware Acceleration"
-msgstr ""
+msgstr "硬件加速"
 
-#: src/settings_dialog.vala:1336
+#: src/settings_dialog.vala:617
 msgid "Use the graphics processor to display apps"
-msgstr ""
+msgstr "使用图形处理器显示应用"
 
-#: src/settings_dialog.vala:1343
+#: src/settings_dialog.vala:624
 msgid "Developer Tools"
-msgstr ""
+msgstr "开发者工具"
 
-#: src/settings_dialog.vala:1344
+#: src/settings_dialog.vala:625
 msgid "Open the browser inspector and JavaScript console when apps start"
-msgstr ""
+msgstr "应用启动时打开浏览器检查器和 JavaScript 控制台"
 
-#: src/settings_dialog.vala:1350
+#: src/settings_dialog.vala:631
 msgid "Restrict App Permissions"
-msgstr ""
+msgstr "限制应用权限"
 
-#: src/settings_dialog.vala:1351
+#: src/settings_dialog.vala:632
 msgid ""
 "Turn off realtime channels, internet access, advanced graphics, WebAssembly, "
 "and developer tools; running apps will close"
 msgstr ""
+"关闭实时通道、互联网访问、高级图形功能、WebAssembly 和开发者工具。正在运行的"
+"应用会关闭"
 
-#: src/settings_dialog.vala:1352
+#: src/settings_dialog.vala:633
 msgid "Restrict"
-msgstr ""
+msgstr "限制权限"
 
-#: src/settings_dialog.vala:1371
+#: src/settings_dialog.vala:652
 msgid "In-chat app permissions restricted"
-msgstr ""
+msgstr "聊天内应用权限已受限"
 
-#: src/settings_dialog.vala:1382
+#: src/settings_dialog.vala:663
 msgid "Link Previews"
 msgstr "链接预览"
 
-#: src/settings_dialog.vala:1383
+#: src/settings_dialog.vala:664
 msgid ""
 "Attach a preview image when pasting a link. Parla contacts the website from "
 "this device; previews can be removed before sending"
 msgstr ""
+"粘贴链接时附上预览图片。Parla 会从此设备访问目标网站，发送前可以移除预览"
 
-#: src/settings_dialog.vala:1388
+#: src/settings_dialog.vala:669
 msgid "Remove Link Tracking"
-msgstr ""
+msgstr "移除链接跟踪参数"
 
-#: src/settings_dialog.vala:1389
+#: src/settings_dialog.vala:670
 msgid "Remove known tracking information from pasted links"
-msgstr ""
+msgstr "移除粘贴链接中的已知跟踪信息"
 
-#: src/settings_dialog.vala:1397
+#: src/settings_dialog.vala:678
 msgid "Use a Custom Filter List"
-msgstr ""
+msgstr "使用自定义过滤列表"
 
-#: src/settings_dialog.vala:1398
+#: src/settings_dialog.vala:679
 msgid ""
 "Replace the built-in rules with a uBlock Origin or AdGuard list that "
 "supports $removeparam. The list is downloaded through the active profile and "
 "refreshed automatically"
 msgstr ""
+"使用支持 $removeparam 的 uBlock Origin 或 AdGuard 列表替换内置规则。列表会通"
+"过当前账号下载并自动更新"
 
-#: src/settings_dialog.vala:1403
+#: src/settings_dialog.vala:684
 msgid "Filter list address"
-msgstr ""
+msgstr "过滤列表地址"
 
-#: src/settings_dialog.vala:1407
+#: src/settings_dialog.vala:688
 msgid "Set Address…"
 msgstr "设置地址…"
 
-#: src/settings_dialog.vala:1416
+#: src/settings_dialog.vala:697
 msgid "Download the list again"
-msgstr ""
+msgstr "重新下载列表"
 
-#: src/settings_dialog.vala:1450
+#: src/settings_dialog.vala:731
 msgid "No list configured"
-msgstr ""
+msgstr "尚未配置列表"
 
-#: src/settings_dialog.vala:1459
+#: src/settings_dialog.vala:740
 msgid "Not downloaded yet"
-msgstr ""
+msgstr "尚未下载"
 
-#: src/settings_dialog.vala:1461
+#: src/settings_dialog.vala:742
 #, c-format
 msgid "%d rules"
-msgstr "%d 规则"
+msgstr "%d 条规则"
 
-#: src/settings_dialog.vala:1463
+#: src/settings_dialog.vala:744
 #, c-format
 msgid ", version %s"
-msgstr ", 版本 %s"
+msgstr "，版本 %s"
 
-#: src/settings_dialog.vala:1466
+#: src/settings_dialog.vala:747
 #, c-format
 msgid ", updated %s"
-msgstr "，已更新 %s"
+msgstr "，更新于 %s"
 
-#: src/settings_dialog.vala:1476
+#: src/settings_dialog.vala:757
 msgid "Filter List URL"
-msgstr ""
+msgstr "过滤列表网址"
 
-#: src/settings_dialog.vala:1477
+#: src/settings_dialog.vala:758
 msgid ""
 "Address of a uBlock Origin or AdGuard filter list with $removeparam rules, "
 "for example the AdGuard URL Tracking filter."
 msgstr ""
+"输入包含 $removeparam 规则的 uBlock Origin 或 AdGuard 过滤列表地址，例如 "
+"AdGuard 的网址跟踪过滤器。"
 
-#: src/settings_dialog.vala:1479
+#: src/settings_dialog.vala:760
 msgid "Download"
 msgstr "下载"
 
-#: src/settings_dialog.vala:1485
+#: src/settings_dialog.vala:766
 msgid "The filter list URL must start with http(s)://"
-msgstr ""
+msgstr "过滤列表网址必须以 http:// 或 https:// 开头"
 
-#: src/settings_dialog.vala:1506
+#: src/settings_dialog.vala:787
 #, c-format
 msgid "Filter list updated: %d rules"
-msgstr ""
+msgstr "已更新过滤列表：%d 条规则"
 
-#: src/settings_dialog.vala:1507
+#: src/settings_dialog.vala:788
 msgid "Filter list updated"
-msgstr ""
+msgstr "过滤列表已更新"
 
-#: src/settings_dialog.vala:1609
+#: src/settings_dialog.vala:890
 msgid "System default"
-msgstr ""
+msgstr "系统默认"
 
-#: src/settings_dialog.vala:1656 src/settings_dialog.vala:1748
+#: src/settings_dialog.vala:937 src/settings_dialog.vala:1030
 msgid "Enabled for current profile"
-msgstr ""
+msgstr "已为当前账号启用"
 
-#: src/settings_dialog.vala:1657 src/settings_dialog.vala:1749
+#: src/settings_dialog.vala:938 src/settings_dialog.vala:1031
 msgid "Disabled for current profile"
-msgstr ""
+msgstr "已为当前账号停用"
 
-#: src/settings_dialog.vala:1661
+#: src/settings_dialog.vala:942
 msgid "Unable to read proxy settings"
-msgstr ""
+msgstr "无法读取代理设置"
 
-#: src/settings_dialog.vala:1688
+#: src/settings_dialog.vala:969
 msgid "Invalid proxy URL: "
-msgstr ""
+msgstr "代理 URL 无效："
 
-#: src/settings_dialog.vala:1693
+#: src/settings_dialog.vala:974
 #, c-format
 msgid ""
 "Invalid proxy URL: %s\n"
 "%s"
 msgstr ""
+"代理 URL 无效：%s\n"
+"%s"
 
-#: src/settings_dialog.vala:1715
+#: src/settings_dialog.vala:996
 msgid "Enter a proxy URL before enabling the proxy."
-msgstr ""
+msgstr "启用代理前，请输入代理 URL。"
 
-#: src/settings_dialog.vala:1753
+#: src/settings_dialog.vala:1035
 msgid "Proxy settings saved"
-msgstr ""
+msgstr "代理设置已保存"
 
-#: src/settings_dialog.vala:1755
+#: src/settings_dialog.vala:1037
 msgid "Failed to save proxy settings: "
-msgstr ""
+msgstr "保存代理设置失败："
 
-#: src/settings_dialog.vala:1778
+#: src/settings_dialog.vala:1060
 msgid "No custom binary selected"
-msgstr ""
+msgstr "未选择自定义可执行文件"
 
-#: src/settings_dialog.vala:1781
+#: src/settings_dialog.vala:1063
 msgid "Custom path is not executable"
-msgstr ""
+msgstr "自定义路径所指的文件不可执行"
 
-#: src/settings_dialog.vala:1784 src/settings_dialog.vala:1791
+#: src/settings_dialog.vala:1066 src/settings_dialog.vala:1073
 msgid "Checking version…"
-msgstr ""
+msgstr "正在检查版本…"
 
-#: src/settings_dialog.vala:1792
+#: src/settings_dialog.vala:1074
 msgid "Chatmail Core not found"
-msgstr ""
+msgstr "未找到 Chatmail Core"
 
-#: src/settings_dialog.vala:1794
+#: src/settings_dialog.vala:1076
 msgid "Install Chatmail Core or choose a custom binary"
-msgstr ""
+msgstr "请安装 Chatmail Core 或选择自定义可执行文件"
 
-#: src/settings_dialog.vala:1832 src/settings_dialog.vala:1836
+#: src/settings_dialog.vala:1114 src/settings_dialog.vala:1118
 msgid "Unable to read version"
-msgstr ""
+msgstr "无法读取版本"
 
-#: src/settings_dialog.vala:1844 src/webxdc.vala:473
+#: src/settings_dialog.vala:1126 src/webxdc.vala:432 src/window.vala:4382
+#: src/window.vala:4400
 msgid "Dismiss"
-msgstr ""
+msgstr "关闭"
 
-#: src/settings_dialog.vala:1857
+#: src/settings_dialog.vala:1139
 msgid "Checking for updates…"
-msgstr ""
+msgstr "正在检查更新…"
 
-#: src/settings_dialog.vala:1864
+#: src/settings_dialog.vala:1146
 msgid "Could not parse the latest Chatmail Core version"
-msgstr ""
+msgstr "无法解析 Chatmail Core 的最新版本号"
 
-#: src/settings_dialog.vala:1869
+#: src/settings_dialog.vala:1151
 #, c-format
 msgid "Chatmail Core is up to date: %s"
-msgstr ""
+msgstr "Chatmail Core 已是最新版本：%s"
 
 #. Parla doesn't control the active binary, so it can't
 #. overwrite it — point at the release instead.
-#: src/settings_dialog.vala:1883 src/settings_dialog.vala:1892
-#: src/settings_dialog.vala:1905
+#: src/settings_dialog.vala:1165 src/settings_dialog.vala:1174
+#: src/settings_dialog.vala:1187
 msgid "Update Available"
-msgstr ""
+msgstr "有可用更新"
 
-#: src/settings_dialog.vala:1884
+#: src/settings_dialog.vala:1166
 #, c-format
 msgid ""
 "Chatmail Core %s is available. Parla doesn't manage the active binary, so "
 "open its release page to update it manually."
 msgstr ""
+"Chatmail Core %s 已发布。当前使用的程序不由 Parla 管理，请打开发布页面手动更"
+"新。"
 
-#: src/settings_dialog.vala:1885 src/settings_dialog.vala:1894
+#: src/settings_dialog.vala:1167 src/settings_dialog.vala:1176
 msgid "View Release"
-msgstr ""
+msgstr "查看发布页面"
 
-#: src/settings_dialog.vala:1893
+#: src/settings_dialog.vala:1175
 #, c-format
 msgid ""
 "Chatmail Core %s is available, but no prebuilt binary exists for this "
 "platform."
-msgstr ""
+msgstr "Chatmail Core %s 已发布，但此平台没有预编译的可执行文件。"
 
-#: src/settings_dialog.vala:1901
+#: src/settings_dialog.vala:1183
 #, c-format
 msgid "Chatmail Core %s is available to install."
-msgstr ""
+msgstr "可以安装 Chatmail Core %s。"
 
-#: src/settings_dialog.vala:1902
+#: src/settings_dialog.vala:1184
 #, c-format
 msgid "Chatmail Core %s is available (installed: %s)."
-msgstr ""
+msgstr "Chatmail Core %s 已发布（当前已安装 %s）。"
 
-#: src/settings_dialog.vala:1906
+#: src/settings_dialog.vala:1188
 msgid "Install"
-msgstr ""
+msgstr "安装"
 
-#: src/settings_dialog.vala:1906 src/window.vala:1584
+#: src/settings_dialog.vala:1188 src/window.vala:1681
 msgid "Update"
-msgstr ""
+msgstr "更新"
 
-#: src/settings_dialog.vala:1911
+#: src/settings_dialog.vala:1193
 msgid "Update check failed: "
-msgstr ""
+msgstr "检查更新失败："
 
-#: src/settings_dialog.vala:1935
+#: src/settings_dialog.vala:1217
 msgid "Chatmail Core source saved"
-msgstr ""
+msgstr "Chatmail Core 来源已保存"
 
-#: src/settings_dialog.vala:1942
+#: src/settings_dialog.vala:1224
 msgid "Locate a Chatmail Core binary"
-msgstr ""
+msgstr "选择 Chatmail Core 可执行文件"
 
-#: src/settings_dialog.vala:1957
+#: src/settings_dialog.vala:1239
 msgid "Chatmail Core binary saved"
-msgstr ""
+msgstr "Chatmail Core 可执行文件设置已保存"
 
-#: src/settings_dialog.vala:1960
+#: src/settings_dialog.vala:1242
 msgid "Selected file is not an executable binary."
-msgstr ""
+msgstr "所选文件不是可执行文件。"
 
-#: src/settings_dialog.vala:1974
+#: src/settings_dialog.vala:1256
 msgid ""
 "Changing this folder switches the profiles Parla opens; existing data is not "
 "moved"
-msgstr ""
+msgstr "更改此文件夹会切换 Parla 打开的账号，现有数据不会被移动"
 
-#: src/settings_dialog.vala:1981
+#: src/settings_dialog.vala:1263
 msgid "Choose Profile Storage Folder"
-msgstr ""
+msgstr "选择账号存储文件夹"
 
-#: src/settings_dialog.vala:1996
+#: src/settings_dialog.vala:1278
 msgid "Profile storage folder changed"
-msgstr ""
+msgstr "账号存储文件夹已更改"
 
-#: src/settings_dialog.vala:2021
+#: src/settings_dialog.vala:1303
 #, c-format
 msgid "Downloading… %.0f%%"
-msgstr ""
+msgstr "正在下载… %.0f%%"
 
-#: src/settings_dialog.vala:2024
+#: src/settings_dialog.vala:1306
 #, c-format
 msgid "Downloading… %.1f MB"
-msgstr ""
+msgstr "正在下载… %.1f MB"
 
-#: src/settings_dialog.vala:2037
+#: src/settings_dialog.vala:1319
 msgid "Chatmail Core installed"
-msgstr ""
+msgstr "Chatmail Core 已安装"
 
-#: src/settings_dialog.vala:2041 src/window.vala:1496 src/window.vala:1534
+#: src/settings_dialog.vala:1323 src/window.vala:1605 src/window.vala:1643
 msgid "Download failed: "
-msgstr ""
+msgstr "下载失败："
 
-#: src/settings_dialog.vala:2054 src/window.vala:1567
+#: src/settings_dialog.vala:1336 src/window.vala:1670
 msgid "Unable to open download page: "
-msgstr ""
+msgstr "无法打开下载页面："
 
-#: src/settings_dialog.vala:2060
+#: src/settings_dialog.vala:1342
 msgid ""
 "Restore Parla’s preferences and close the app? Profiles and messages are "
 "kept. If a custom profile storage folder is in use, select it again after "
 "restarting."
 msgstr ""
+"要将 Parla 恢复为默认设置并关闭吗？账号和消息会保留。如果使用了自定义账号存储"
+"文件夹，请在重启后重新选择该文件夹。"
 
-#: src/settings_dialog.vala:2061
+#: src/settings_dialog.vala:1343
 msgid "Reset and Close"
-msgstr ""
+msgstr "重置并关闭"
 
 #: src/sticker_manager_dialog.vala:44
 msgid "Create a new sticker pack"
-msgstr ""
+msgstr "新建贴纸包"
 
 #: src/sticker_manager_dialog.vala:62
 msgid "Rename the selected pack"
-msgstr ""
+msgstr "重命名所选贴纸包"
 
 #: src/sticker_manager_dialog.vala:69
 msgid "Delete the selected pack and all of its stickers"
-msgstr ""
+msgstr "删除所选贴纸包及其中的所有贴纸"
 
 #: src/sticker_manager_dialog.vala:114
 msgid "New Sticker Pack"
-msgstr ""
+msgstr "新建贴纸包"
 
 #: src/sticker_manager_dialog.vala:115
 msgid "Name for the new sticker pack."
-msgstr ""
+msgstr "输入新贴纸包的名称。"
 
 #: src/sticker_manager_dialog.vala:115
 msgid "Pack name"
-msgstr ""
+msgstr "贴纸包名称"
 
 #: src/sticker_manager_dialog.vala:125
 msgid "Add Sticker"
-msgstr ""
+msgstr "添加贴纸"
 
 #: src/sticker_manager_dialog.vala:126
 msgid "Choose the sticker pack to add this sticker to."
-msgstr ""
+msgstr "选择要将贴纸添加到哪个贴纸包。"
 
-#: src/sticker_manager_dialog.vala:128 src/window.vala:3434
+#: src/sticker_manager_dialog.vala:128 src/window.vala:3598
 msgid "Add"
 msgstr "添加"
 
 #: src/sticker_manager_dialog.vala:135
 msgid "New pack…"
-msgstr ""
+msgstr "新建贴纸包…"
 
 #: src/sticker_manager_dialog.vala:140
 msgid "New pack name"
-msgstr ""
+msgstr "新贴纸包名称"
 
 #: src/sticker_manager_dialog.vala:161
 msgid "Enter a name for the new sticker pack"
-msgstr ""
+msgstr "请输入新贴纸包的名称"
 
 #: src/sticker_manager_dialog.vala:168
 #, c-format
 msgid "Sticker added to \"%s\""
-msgstr ""
+msgstr "已将贴纸添加到“%s”"
 
 #: src/sticker_manager_dialog.vala:169 src/sticker_manager_dialog.vala:326
 #, c-format
 msgid "Sticker is already in \"%s\""
-msgstr ""
+msgstr "此贴纸已在“%s”中"
 
 #: src/sticker_manager_dialog.vala:171
 msgid "Could not add sticker: "
-msgstr ""
+msgstr "无法添加贴纸："
 
 #: src/sticker_manager_dialog.vala:229
 msgid ""
 "No sticker packs yet.\n"
 "Press + to create one."
 msgstr ""
+"暂无贴纸包。\n"
+"点击 + 新建贴纸包。"
 
 #: src/sticker_manager_dialog.vala:234
 msgid ""
 "This pack has no stickers yet.\n"
 "Right-click a sticker in a conversation and choose \"Add Sticker…\"."
 msgstr ""
+"此贴纸包暂无贴纸。\n"
+"在聊天中右键点击贴纸，选择“添加贴纸…”。"
 
 #: src/sticker_manager_dialog.vala:261
 msgid "Emoji associated with this sticker"
-msgstr ""
+msgstr "与此贴纸关联的表情"
 
 #: src/sticker_manager_dialog.vala:291
 msgid "Could not set emoji: "
-msgstr ""
+msgstr "无法设置表情："
 
 #: src/sticker_manager_dialog.vala:305
 msgid "Copy File Path"
-msgstr ""
+msgstr "复制文件路径"
 
 #: src/sticker_manager_dialog.vala:309
 msgid "File path copied"
-msgstr ""
+msgstr "文件路径已复制"
 
 #: src/sticker_manager_dialog.vala:320
 #, c-format
 msgid "Move to \"%s\""
-msgstr ""
+msgstr "移至“%s”"
 
 #: src/sticker_manager_dialog.vala:325
 #, c-format
 msgid "Sticker moved to \"%s\""
-msgstr ""
+msgstr "已将贴纸移至“%s”"
 
 #: src/sticker_manager_dialog.vala:329
 msgid "Could not move sticker: "
-msgstr ""
+msgstr "无法移动贴纸："
 
 #: src/sticker_manager_dialog.vala:348
 msgid "Delete Sticker?"
-msgstr ""
+msgstr "删除贴纸？"
 
 #: src/sticker_manager_dialog.vala:349
 #, c-format
 msgid "Delete this sticker from \"%s\"? This cannot be undone."
-msgstr ""
+msgstr "要从“%s”中删除此贴纸吗？此操作无法撤销。"
 
 #: src/sticker_manager_dialog.vala:351
 msgid "Delete"
@@ -4389,12 +4434,12 @@ msgstr "删除"
 
 #: src/sticker_manager_dialog.vala:360
 msgid "Rename Sticker Pack"
-msgstr ""
+msgstr "重命名贴纸包"
 
 #: src/sticker_manager_dialog.vala:361
 #, c-format
 msgid "New name for the pack \"%s\"."
-msgstr ""
+msgstr "输入贴纸包“%s”的新名称。"
 
 #: src/sticker_manager_dialog.vala:361
 msgid "Rename"
@@ -4402,20 +4447,20 @@ msgstr "重命名"
 
 #: src/sticker_manager_dialog.vala:368
 msgid "Could not rename pack: "
-msgstr ""
+msgstr "无法重命名贴纸包："
 
 #: src/sticker_manager_dialog.vala:389
 msgid "Delete Sticker Pack?"
-msgstr ""
+msgstr "删除贴纸包？"
 
 #: src/sticker_manager_dialog.vala:390
 #, c-format
 msgid "Delete the pack \"%s\" and all of its stickers? This cannot be undone."
-msgstr ""
+msgstr "要删除贴纸包“%s”及其中的所有贴纸吗？此操作无法撤销。"
 
 #: src/sticker_manager_dialog.vala:392
 msgid "Delete Pack"
-msgstr ""
+msgstr "删除贴纸包"
 
 #: src/sticker_picker.vala:60
 msgid ""
@@ -4423,6 +4468,9 @@ msgid ""
 "Right-click a sticker in a conversation\n"
 "and choose “Add Sticker…”."
 msgstr ""
+"暂无贴纸。\n"
+"在聊天中右键点击贴纸，\n"
+"然后选择“添加贴纸…”。"
 
 #: src/sticker_picker.vala:143
 msgid "All stickers"
@@ -4431,26 +4479,35 @@ msgstr "全部贴纸"
 #: src/sticker_store.vala:175
 #, c-format
 msgid "Could not rename %s"
-msgstr ""
+msgstr "无法重命名 %s"
 
-#: src/storage_quota.vala:24
+#: src/storage_quota.vala:40
+#, c-format
+msgid "%s free of %s"
+msgstr "可用 %s，共 %s"
+
+#: src/storage_quota.vala:41
+msgid "Free disk space unavailable"
+msgstr "无法获取磁盘可用空间"
+
+#: src/storage_quota.vala:66
 #, c-format
 msgid "%s downloaded message files · local profile total unavailable"
-msgstr ""
+msgstr "已下载的消息文件 %s · 无法获取账号本地占用总量"
 
-#: src/storage_quota.vala:27
+#: src/storage_quota.vala:69
 #, c-format
 msgid "%s profile and other data · %s downloaded message files · %s total"
-msgstr ""
+msgstr "账号及其他数据 %s · 已下载的消息文件 %s · 共 %s"
 
-#: src/storage_quota.vala:94
+#: src/storage_quota.vala:136
 msgid "Server quota has not been reported yet."
-msgstr ""
+msgstr "服务器尚未报告配额。"
 
-#: src/storage_quota.vala:95
+#: src/storage_quota.vala:137
 #, c-format
 msgid "%s used · %s left of %s"
-msgstr ""
+msgstr "已用 %s · 剩余 %s，共 %s"
 
 #: src/touch_text_menu.vala:55
 msgid "Cut"
@@ -4468,100 +4525,101 @@ msgstr "粘贴"
 msgid "Select All"
 msgstr "全选"
 
-#: src/tray_icon.vala:157
+#: src/tray_icon.vala:171
 msgid "Minimize to tray"
-msgstr ""
+msgstr "最小化到系统托盘"
 
-#: src/tray_icon.vala:157 src/tray_macos.m:256
+#: src/tray_icon.vala:171 src/tray_macos.m:279
 msgid "Show Parla"
 msgstr "显示 Parla"
 
-#: src/tray_icon.vala:159 src/window.vala:3332
+#: src/tray_icon.vala:173 src/tray_macos.m:285
+msgid "Go Online"
+msgstr "恢复在线"
+
+#: src/tray_icon.vala:173 src/tray_macos.m:285
+msgid "Go Offline"
+msgstr "切换到离线"
+
+#: src/tray_icon.vala:174 src/window.vala:3469
 msgid "Quit"
 msgstr "退出"
 
-#: src/tray_macos.m:256
+#: src/tray_macos.m:279
 msgid "Hide Parla"
 msgstr "隐藏 Parla"
 
-#: src/tray_macos.m:289
+#: src/tray_macos.m:325
 msgid "Quit Parla"
 msgstr "退出 Parla"
 
 #: src/video_player.vala:103 src/video_macos.m:92
 msgid "Could not play video"
-msgstr ""
+msgstr "无法播放视频"
 
 #: src/video_player.vala:155
 msgid "Save video"
 msgstr "保存视频"
 
-#: src/webxdc.vala:259
-msgid ""
-"Ubuntu AppArmor is blocking the user namespace required by WebKitGTK's "
-"sandbox. Install this Webxdc build with ‘sudo make install’, then restart "
-"Parla. Webxdc will not run without its web-engine sandbox."
-msgstr ""
-
-#: src/webxdc.vala:440
+#: src/webxdc.vala:399
 msgid "Webxdc app error"
-msgstr ""
+msgstr "Webxdc 应用错误"
 
-#: src/webxdc.vala:441
+#: src/webxdc.vala:400
 msgid "This Webxdc app could not start"
-msgstr ""
+msgstr "无法启动此 Webxdc 应用"
 
-#: src/webxdc.vala:457
+#: src/webxdc.vala:416
 msgid "Enable Web developer tools in Settings → Advanced for full diagnostics."
-msgstr ""
+msgstr "如需查看完整诊断信息，请在“设置 → 高级”中启用 Web 开发者工具。"
 
-#: src/webxdc.vala:471
+#: src/webxdc.vala:430
 msgid "This Webxdc app encountered an error"
-msgstr ""
+msgstr "此 Webxdc 应用遇到错误"
 
-#: src/webxdc.vala:472
+#: src/webxdc.vala:431
 msgid "Unknown JavaScript error"
-msgstr ""
+msgstr "未知的 JavaScript 错误"
 
-#: src/webxdc.vala:475
+#: src/webxdc.vala:434
 msgid "Unhandled promise rejection: "
-msgstr ""
+msgstr "未处理的 Promise 拒绝："
 
 #: src/webxdc_bar.vala:118
 msgid "Webxdc app"
-msgstr ""
+msgstr "Webxdc 应用"
 
 #: src/webxdc_bar.vala:132
 msgid "Raise app window"
-msgstr ""
+msgstr "将应用窗口置于前台"
 
 #: src/webxdc_bar.vala:137
 msgid "Minimize or restore app window"
-msgstr ""
+msgstr "最小化或还原应用窗口"
 
 #: src/webxdc_bar.vala:144 src/webxdc_bar.vala:190
 msgid "Stop app"
-msgstr ""
+msgstr "停止应用"
 
 #: src/webxdc_bar.vala:165
 msgid "View in conversation"
-msgstr ""
+msgstr "在聊天中查看"
 
 #: src/webxdc_bar.vala:175
 msgid "Save to disk…"
-msgstr "保存到硬盘…"
+msgstr "保存到磁盘…"
 
 #: src/webxdc_manager_dialog.vala:66
 msgid "Search apps…"
-msgstr "搜索 Apps …"
+msgstr "搜索应用…"
 
 #: src/webxdc_manager_dialog.vala:89
 msgid "No Apps Yet"
-msgstr ""
+msgstr "暂无应用"
 
 #: src/webxdc_manager_dialog.vala:90
 msgid "Webxdc apps shared in any chat of any profile will appear here"
-msgstr ""
+msgstr "所有账号的聊天中分享过的 Webxdc 应用都会显示在这里"
 
 #: src/webxdc_manager_dialog.vala:168
 #, c-format
@@ -4579,35 +4637,35 @@ msgstr "我"
 
 #: src/webxdc_manager_dialog.vala:403
 msgid "Remove from favorites"
-msgstr "从喜欢中移除"
+msgstr "取消收藏"
 
 #: src/webxdc_manager_dialog.vala:403
 msgid "Add to favorites"
-msgstr "添加至喜欢"
+msgstr "添加到收藏"
 
 #: src/webxdc_manager_dialog.vala:433
 msgid "No apps match the search"
-msgstr ""
+msgstr "未找到匹配的应用"
 
 #: src/webxdc_manager_dialog.vala:447
 #, c-format
 msgid "%u chat"
 msgid_plural "%u chats"
-msgstr[0] ""
+msgstr[0] "%u 个聊天"
 
 #: src/webxdc_manager_dialog.vala:522
 #, c-format
 msgid "Shared by %s"
-msgstr ""
+msgstr "由 %s 分享"
 
 #: src/webxdc_manager_dialog.vala:524
 #, c-format
 msgid "First seen %s"
-msgstr ""
+msgstr "首次出现于 %s"
 
 #: src/webxdc_manager_dialog.vala:528
 msgid "Requests internet access"
-msgstr ""
+msgstr "请求访问互联网"
 
 #: src/webxdc_manager_dialog.vala:545
 msgid "Run"
@@ -4619,11 +4677,11 @@ msgstr "新建聊天"
 
 #: src/webxdc_manager_dialog.vala:554
 msgid "Share and start this app in a chat with a contact"
-msgstr ""
+msgstr "在与某位联系人的聊天中分享并启动此应用"
 
 #: src/webxdc_manager_dialog.vala:558
 msgid "Save to Disk…"
-msgstr "保存到硬盘…"
+msgstr "保存到磁盘…"
 
 #: src/webxdc_manager_dialog.vala:569
 msgid "Description"
@@ -4639,741 +4697,1008 @@ msgstr "源代码"
 
 #: src/webxdc_manager_dialog.vala:586
 msgid "Used by"
-msgstr ""
+msgstr "使用此应用的人"
 
 #: src/webxdc_manager_dialog.vala:587
 #, c-format
 msgid "%u person"
 msgid_plural "%u people"
-msgstr[0] ""
+msgstr[0] "%u 人"
 
-#: src/webxdc_manager_dialog.vala:591 src/window.vala:3330
+#: src/webxdc_manager_dialog.vala:591 src/window.vala:3467
 msgid "About"
 msgstr "关于"
 
 #: src/webxdc_manager_dialog.vala:652
 msgid "Running"
-msgstr ""
+msgstr "正在运行"
 
 #: src/webxdc_manager_dialog.vala:663
 msgid "Run in this chat"
-msgstr ""
+msgstr "在此聊天中运行"
 
 #: src/webxdc_manager_dialog.vala:695
 msgid "Start in a new chat…"
-msgstr ""
+msgstr "在新聊天中启动…"
 
 #: src/webxdc_manager_dialog.vala:728 src/webxdc_manager_dialog.vala:739
 msgid "The app file has not been downloaded yet"
-msgstr ""
+msgstr "应用文件尚未下载"
 
 #: src/webxdc_manager_dialog.vala:743
 msgid "Start App With…"
-msgstr ""
+msgstr "选择要一起使用应用的联系人…"
 
 #: src/webxdc_manager_dialog.vala:763
 msgid "Could not share the app"
-msgstr ""
+msgstr "无法分享应用"
 
 #: src/webxdc_manager_dialog.vala:766
 msgid "App shared into the chat"
-msgstr ""
+msgstr "应用已分享到聊天"
 
 #: src/webxdc_manager_dialog.vala:776
 msgid "Could not share the app: "
-msgstr ""
+msgstr "无法分享应用："
 
-#: src/window.vala:18 src/window.vala:30 src/window.vala:52
+#: src/window.vala:19 src/window.vala:31 src/window.vala:53
 msgid "Account storage is busy"
-msgstr ""
+msgstr "账号存储正忙"
 
-#: src/window.vala:54
+#: src/window.vala:55
 msgid ""
 "DC_ACCOUNTS_PATH fixes the active folder for this installation. The restored "
 "copy is saved, but this setting prevents switching to it."
 msgstr ""
+"DC_ACCOUNTS_PATH 指定了此安装所使用的固定文件夹。恢复的副本已保存，但此设置阻"
+"止了切换。"
 
-#: src/window.vala:239
+#: src/window.vala:247
 msgid "RPC not ready"
-msgstr ""
+msgstr "RPC 未就绪"
 
-#: src/window.vala:274 src/window.vala:283 src/window.vala:931
-#: src/window.vala:1634
+#: src/window.vala:282 src/window.vala:291 src/window.vala:993
+#: src/window.vala:1728
 msgid "Select a chat"
 msgstr "选择一个聊天"
 
 #. Reset any error widget left from a previous failed attempt.
-#: src/window.vala:298 src/window.vala:991 src/window.vala:1127
-#: src/window.vala:1421
+#: src/window.vala:306 src/window.vala:1053 src/window.vala:1250
+#: src/window.vala:1530
 msgid "Welcome to Parla"
 msgstr "欢迎使用 Parla"
 
-#: src/window.vala:299
+#: src/window.vala:307
 msgid "Create a profile or bring an existing one to this device."
-msgstr ""
+msgstr "创建账号，或将现有账号导入到此设备。"
 
-#: src/window.vala:301
+#: src/window.vala:309
 msgid "Set Up Profile"
-msgstr "设置用户"
+msgstr "设置账号"
 
-#: src/window.vala:513
+#: src/window.vala:532
 msgid "Wait for the backup operation to finish, or cancel it first"
-msgstr ""
+msgstr "请等待备份操作完成，或先取消该操作"
 
-#: src/window.vala:547
+#: src/window.vala:566
 msgid "Select a chat before dropping a file"
-msgstr ""
+msgstr "请先选择聊天，再拖入文件"
 
-#: src/window.vala:741
+#: src/window.vala:658
+msgid "Failed to change mail sync mode: "
+msgstr "无法切换邮件同步模式："
+
+#: src/window.vala:791
 #, c-format
 msgid "Profile Menu (%s)"
 msgstr "账号菜单 (%s)"
 
-#: src/window.vala:752
+#: src/window.vala:802
 msgid "Main Menu"
 msgstr "主菜单"
 
-#: src/window.vala:763
+#: src/window.vala:813
 msgid "Search chats or messages…"
-msgstr "搜索聊天或消息"
+msgstr "搜索聊天或消息…"
 
-#: src/window.vala:967
+#: src/window.vala:1029
 #, c-format
 msgid "Apps and media (%s)"
-msgstr "App 与媒体 (%s)"
+msgstr "应用和媒体（%s）"
 
-#: src/window.vala:973
+#: src/window.vala:1035
 #, c-format
 msgid "Search in conversation (%s)"
-msgstr ""
+msgstr "在聊天中搜索（%s）"
 
-#: src/window.vala:992 src/window.vala:1128
+#: src/window.vala:1054 src/window.vala:1251
 msgid "Select a chat to start messaging"
-msgstr ""
+msgstr "选择聊天以开始发送消息"
 
-#: src/window.vala:1052
+#: src/window.vala:1114
+msgid "Open Storage Details for the current profile"
+msgstr "打开当前账号的存储详情"
+
+#: src/window.vala:1128
 msgid "Open Parla on GitHub"
-msgstr ""
+msgstr "在 GitHub 上打开 Parla"
 
-#: src/window.vala:1099
+#: src/window.vala:1165
+#, c-format
+msgid "Low disk space · %s free"
+msgstr "磁盘空间不足 · 剩余 %s"
+
+#: src/window.vala:1204
 msgid "Profiles"
-msgstr ""
+msgstr "账号"
 
-#: src/window.vala:1136 src/window.vala:1411
+#: src/window.vala:1217
+msgid "Airplane Mode"
+msgstr "飞行模式"
+
+#: src/window.vala:1218
+msgid "Pause mail sync for all profiles"
+msgstr "暂停所有账号的邮件同步"
+
+#: src/window.vala:1258 src/window.vala:1520 src/core_session.vala:30
 msgid "RPC server not found"
 msgstr "RPC 服务器未找到"
 
-#: src/window.vala:1150
+#: src/window.vala:1264
 msgid "Cannot connect - account store is already in use"
-msgstr ""
+msgstr "无法连接：账号存储已被占用"
 
-#: src/window.vala:1152
+#: src/window.vala:1266
 msgid ""
 "The Delta Chat account store is already in use.\n"
 "\n"
 "Close the other Delta Chat or Parla process, then restart this app."
 msgstr ""
+"Delta Chat 的账号存储已被占用。\n"
+"\n"
+"请关闭另一个正在运行的 Delta Chat 或 Parla，然后重启此应用。"
 
-#: src/window.vala:1154
+#: src/window.vala:1268
 msgid "Account store is already in use"
-msgstr ""
+msgstr "账号存储已被占用"
 
-#: src/window.vala:1156
+#: src/window.vala:1270
 msgid "RPC server error: "
-msgstr ""
+msgstr "RPC 服务器错误："
 
-#: src/window.vala:1157
+#: src/window.vala:1271
 msgid ""
 "Failed to start RPC server:\n"
 "\n"
 msgstr ""
+"无法启动 RPC 服务器：\n"
+"\n"
 
-#: src/window.vala:1158
+#: src/window.vala:1272
 msgid "Cannot reach RPC server"
-msgstr ""
+msgstr "无法连接 RPC 服务器"
 
-#: src/window.vala:1169
+#: src/window.vala:1283
 msgid "Disconnected — "
-msgstr ""
+msgstr "已断开连接："
 
-#: src/window.vala:1190
-msgid "Connection setup error: "
-msgstr ""
-
-#: src/window.vala:1204
+#: src/window.vala:1309
 msgid "Syncing…"
 msgstr "同步中…"
 
-#: src/window.vala:1205
+#: src/window.vala:1310
 msgid "Offline"
 msgstr "离线"
 
-#: src/window.vala:1315
+#: src/window.vala:1424
 msgid "New mention"
-msgstr ""
+msgstr "有人提到了你"
 
-#: src/window.vala:1317
+#: src/window.vala:1426
 msgid "Mentioned you"
-msgstr ""
+msgstr "提到了你"
 
-#: src/window.vala:1416
+#: src/window.vala:1525
 msgid "Configured path is missing or not executable:\n"
-msgstr ""
+msgstr "配置的路径不存在或文件不可执行：\n"
 
-#: src/window.vala:1418
+#: src/window.vala:1527
 msgid ""
 "\n"
 "\n"
 "Download the engine to use it instead."
 msgstr ""
+"\n"
+"\n"
+"也可以下载引擎来替代当前设置。"
 
-#: src/window.vala:1423
+#: src/window.vala:1532
 msgid ""
 "Parla needs the Delta Chat engine to connect.\n"
 "Download it once to get started."
 msgstr ""
+"Parla 需要 Delta Chat 引擎才能连接。\n"
+"初次使用时请先下载。"
 
-#: src/window.vala:1426
+#: src/window.vala:1535
 msgid "Delta Chat engine required"
-msgstr ""
+msgstr "需要 Delta Chat 引擎"
 
-#: src/window.vala:1428
+#: src/window.vala:1537
 msgid ""
 "No prebuilt deltachat-rpc-server is available for this\n"
 "architecture. Install it manually (see docs/rpc-server.md)\n"
 "or choose a binary in Settings."
 msgstr ""
+"此架构没有预编译的 deltachat-rpc-server。\n"
+"请手动安装（参见 docs/rpc-server.md），\n"
+"或在设置中选择可执行文件。"
 
-#: src/window.vala:1438
+#: src/window.vala:1547
 msgid "Download & start"
 msgstr "下载并启动"
 
-#: src/window.vala:1445 src/window.vala:1453
+#: src/window.vala:1554 src/window.vala:1562
 msgid "Open Settings…"
 msgstr "打开设置…"
 
-#: src/window.vala:1459
+#: src/window.vala:1568
 msgid "deltachat-rpc-server not found"
-msgstr "deltachat-rpc-server 未找到"
+msgstr "未找到 deltachat-rpc-server"
 
-#: src/window.vala:1473
+#: src/window.vala:1582
 msgid "Downloading Delta Chat engine…"
-msgstr "下载 Delta Chat 引擎中…"
+msgstr "正在下载 Delta Chat 引擎…"
 
-#: src/window.vala:1477
+#: src/window.vala:1586
 msgid "Setting up Parla"
-msgstr "设置 Parla"
+msgstr "正在设置 Parla"
 
-#: src/window.vala:1485
+#: src/window.vala:1594
 #, c-format
 msgid "Downloading Delta Chat engine… %.0f%% (%.1f MB)"
-msgstr "下载 Delta Chat 引擎中… %.0f%% (%.1f MB)…"
+msgstr "正在下载 Delta Chat 引擎… %.0f%%（%.1f MB）"
 
-#: src/window.vala:1488
+#: src/window.vala:1597
 #, c-format
 msgid "Downloading Delta Chat engine… %.1f MB"
-msgstr "下载 Delta Chat 引擎中… %.1f MB"
+msgstr "正在下载 Delta Chat 引擎… %.1f MB"
 
-#: src/window.vala:1507
+#: src/window.vala:1616
 msgid "Delta Chat engine installed"
 msgstr "Delta Chat 引擎已安装"
 
-#: src/window.vala:1518
+#: src/window.vala:1627
 msgid "Filter list disabled"
-msgstr ""
+msgstr "过滤列表已停用"
 
-#: src/window.vala:1520
+#: src/window.vala:1629
 msgid "No filter list URL configured"
-msgstr ""
+msgstr "尚未配置过滤列表网址"
 
-#: src/window.vala:1522
+#: src/window.vala:1631
 msgid "Not connected: the list is downloaded through the active account"
-msgstr ""
+msgstr "未连接：列表需要通过当前账号下载"
 
-#: src/window.vala:1540
+#: src/window.vala:1649
 msgid "The downloaded file contains no $removeparam rules"
-msgstr ""
+msgstr "下载的文件不包含 $removeparam 规则"
 
-#: src/window.vala:1542
+#: src/window.vala:1651
 msgid "Could not save the filter list"
-msgstr ""
+msgstr "无法保存过滤列表"
 
-#: src/window.vala:1555
+#: src/window.vala:1661
 #, c-format
 msgid "Parla %s available"
-msgstr ""
+msgstr "Parla %s 已发布"
 
-#: src/window.vala:1582
+#: src/window.vala:1679
 #, c-format
 msgid "Delta Chat engine update available: %s"
 msgstr "Delta Chat 引擎有可用更新：%s"
 
-#: src/window.vala:1595
+#: src/window.vala:1687
 msgid "Updating Delta Chat engine…"
-msgstr "更新 Delta Chat 引擎中…"
+msgstr "正在更新 Delta Chat 引擎…"
 
-#: src/window.vala:1599
+#: src/window.vala:1691
 msgid "Update installed"
 msgstr "已安装更新"
 
-#: src/window.vala:1602
+#: src/window.vala:1694
 msgid "Update failed: "
 msgstr "更新失败："
 
-#: src/window.vala:1623
+#: src/window.vala:1717
 msgid "Connecting"
 msgstr "连接中"
 
-#: src/window.vala:1624
+#: src/window.vala:1718
 msgid "Starting Delta Chat engine…"
-msgstr "启动 Delta Chat 引擎中…"
+msgstr "正在启动 Delta Chat 引擎…"
 
-#: src/window.vala:1625
+#: src/window.vala:1719
 msgid "Reconnecting…"
-msgstr ""
+msgstr "正在重新连接…"
 
-#: src/window.vala:1637 src/window.vala:3580
+#: src/window.vala:1731 src/window.vala:3745
 msgid "Select a chat to start messaging."
-msgstr ""
+msgstr "选择聊天以开始发送消息。"
 
-#: src/window.vala:1736 src/window.vala:1737
+#: src/window.vala:1830 src/window.vala:1831
 msgid "Back to Chats"
-msgstr ""
+msgstr "返回聊天列表"
 
-#: src/window.vala:1741
+#: src/window.vala:1835
 #, c-format
 msgid "Archived Chats (%d)"
-msgstr "已存档聊天 (%d)"
+msgstr "已归档的聊天（%d）"
 
-#: src/window.vala:1742
+#: src/window.vala:1836
 msgid "Show Archived Chats"
-msgstr "显示已存档聊天"
+msgstr "显示已归档的聊天"
 
-#: src/window.vala:1901
+#: src/window.vala:2001
 msgid "Failed to load chats: "
-msgstr ""
+msgstr "加载聊天失败："
 
-#: src/window.vala:2025 src/window.vala:2031
+#: src/window.vala:2125 src/window.vala:2131
 msgid "Attach failed: chat is unavailable"
-msgstr ""
+msgstr "无法添加附件：聊天不可用"
 
-#: src/window.vala:2180
-msgid "Chat is no longer available"
-msgstr ""
-
-#: src/window.vala:2185
+#: src/window.vala:2285
 msgid "Cannot open search result: "
-msgstr ""
+msgstr "无法打开搜索结果："
 
-#: src/window.vala:2261
+#: src/window.vala:2358
+msgid "Could not open file: "
+msgstr "无法打开文件："
+
+#: src/window.vala:2371
 msgid "File saved"
 msgstr "文件已保存"
 
-#: src/window.vala:2264
+#: src/window.vala:2374
 msgid "Save failed: "
 msgstr "保存失败："
 
-#: src/window.vala:2283
+#: src/window.vala:2393
 msgid "Cannot Start Webxdc App"
-msgstr ""
+msgstr "无法启动 Webxdc 应用"
 
-#: src/window.vala:2284
+#: src/window.vala:2394
 #, c-format
 msgid ""
 "This version of Parla was built without Webxdc support, so it cannot start "
 "“%s”. You can still download the .xdc file."
-msgstr ""
+msgstr "此版本的 Parla 未包含 Webxdc 支持，无法启动“%s”。仍可下载 .xdc 文件。"
 
-#: src/window.vala:2288
+#: src/window.vala:2398
 msgid "In-Chat Apps Are Disabled"
-msgstr ""
+msgstr "聊天内应用已停用"
 
-#: src/window.vala:2289
+#: src/window.vala:2399
 #, c-format
 msgid ""
 "In-chat apps are turned off in Settings, so Parla cannot start “%s”. You can "
 "still download the .xdc file."
 msgstr ""
+"聊天内应用已在设置中关闭，因此 Parla 无法启动“%s”。仍可下载 .xdc 文件。"
 
-#: src/window.vala:2293
+#: src/window.vala:2403
 msgid "Open Webxdc App?"
-msgstr "打开 Webxdc App"
+msgstr "打开 Webxdc 应用？"
 
-#: src/window.vala:2294
+#: src/window.vala:2404
 #, c-format
 msgid "Start “%s” in Parla, or download its .xdc file without opening it."
-msgstr ""
+msgstr "在 Parla 中启动“%s”，或仅下载 .xdc 文件。"
 
-#: src/window.vala:2300
+#: src/window.vala:2410
 msgid "Download File"
 msgstr "下载文件"
 
-#: src/window.vala:2302
+#: src/window.vala:2412
 msgid "Start App"
-msgstr "启动 App"
+msgstr "启动应用"
 
-#: src/window.vala:2331
+#: src/window.vala:2441
 msgid "This build of Parla has no Webxdc support"
-msgstr ""
+msgstr "此版本的 Parla 不支持 Webxdc"
 
-#: src/window.vala:2335
+#: src/window.vala:2445
 msgid "In-chat apps are disabled in Settings"
-msgstr ""
+msgstr "聊天内应用已在设置中关闭"
 
-#: src/window.vala:2352
+#: src/window.vala:2462
 msgid "The app file is still downloading"
-msgstr ""
+msgstr "正在下载应用文件"
 
-#: src/window.vala:2356
+#: src/window.vala:2466
 msgid "The app file is not available for download"
-msgstr ""
+msgstr "应用文件无法下载"
 
-#: src/window.vala:2361
+#: src/window.vala:2471
 msgid "Downloading app…"
-msgstr ""
+msgstr "正在下载应用…"
 
-#: src/window.vala:2367
+#: src/window.vala:2477
 msgid "The app file has not finished downloading"
-msgstr ""
+msgstr "应用文件尚未下载完成"
 
-#: src/window.vala:2369
+#: src/window.vala:2479
 msgid "App download failed: "
-msgstr ""
+msgstr "下载应用失败："
 
-#: src/window.vala:2451 src/window.vala:2496
+#: src/window.vala:2570 src/window.vala:2615
 #, c-format
 msgid "%d new message"
 msgid_plural "%d new messages"
-msgstr[0] ""
+msgstr[0] "%d 条新消息"
 
-#: src/window.vala:2454
+#: src/window.vala:2573
 #, c-format
 msgid "In %d chat"
 msgid_plural "In %d chats"
-msgstr[0] ""
+msgstr[0] "来自 %d 个聊天"
 
-#: src/window.vala:2493 src/window.vala:2494 src/window.vala:2511
+#: src/window.vala:2612 src/window.vala:2613 src/window.vala:2630
 msgid "New message"
-msgstr ""
+msgstr "新消息"
 
-#: src/window.vala:2494
+#: src/window.vala:2613
 msgid "New reaction"
-msgstr ""
+msgstr "新的表情回应"
 
-#: src/window.vala:2523
+#: src/window.vala:2642
 #, c-format
 msgid "%s reacted %s"
-msgstr ""
+msgstr "%s 用 %s 回应了消息"
 
-#: src/window.vala:2524
+#: src/window.vala:2643
 #, c-format
 msgid "Reacted %s"
-msgstr ""
+msgstr "收到表情回应 %s"
 
-#: src/window.vala:2577
+#: src/window.vala:2696
 #, c-format
 msgid "Disappearing messages: %s"
-msgstr "阅后即焚消息：%s"
+msgstr "阅后即焚：%s"
 
-#: src/window.vala:2621
+#: src/window.vala:2740
 msgid "Open Settings to configure the RPC server"
-msgstr ""
+msgstr "打开设置以配置 RPC 服务器"
 
-#: src/window.vala:2655
+#: src/window.vala:2774
 msgid "No profiles"
-msgstr ""
+msgstr "暂无账号"
 
-#: src/window.vala:2656
+#: src/window.vala:2775
 msgid "Add a profile to get started"
-msgstr ""
+msgstr "添加账号即可开始使用"
 
-#: src/window.vala:2667
+#: src/window.vala:2786
 msgid "Error loading accounts"
-msgstr ""
+msgstr "加载账号时出错"
 
-#: src/window.vala:2707 src/window.vala:2845
+#: src/window.vala:2826 src/window.vala:2964
 msgid "Add Profile"
 msgstr "添加账号"
 
-#: src/window.vala:2755
+#: src/window.vala:2874
 msgid "Unconfigured account"
-msgstr ""
+msgstr "尚未配置的账号"
 
-#: src/window.vala:2789
+#: src/window.vala:2908
 msgid "Edit profile"
 msgstr "编辑账号"
 
-#: src/window.vala:2798
+#: src/window.vala:2917
 msgid "Not configured"
-msgstr ""
+msgstr "尚未配置"
 
-#: src/window.vala:2824
+#: src/window.vala:2943
 msgid "Create new profile"
 msgstr "创建新账号"
 
-#: src/window.vala:2824
+#: src/window.vala:2943
 msgid "Pick a chatmail relay and create a new account"
-msgstr ""
+msgstr "选择 Chatmail 中继服务器并创建新账号"
 
-#: src/window.vala:2825
+#: src/window.vala:2944
 msgid "Import from another device"
 msgstr "从其他设备导入"
 
-#: src/window.vivala:2825
+#: src/window.vala:2944
 msgid "Link to an existing profile on the same network"
-msgstr ""
+msgstr "在同一网络中连接到另一台设备上的现有账号"
 
-#: src/window.vala:2826
+#: src/window.vala:2945
 msgid "Use classic email address"
-msgstr "使用传统邮箱地址"
+msgstr "使用现有电子邮箱地址"
 
-#: src/window.vala:2826
+#: src/window.vala:2945
 msgid "Sign in with an existing email account"
-msgstr ""
+msgstr "使用现有电子邮箱账号登录"
 
-#: src/window.vala:2827
+#: src/window.vala:2946
 msgid "Use invitation code"
-msgstr ""
+msgstr "使用邀请码"
 
-#: src/window.vala:2827
+#: src/window.vala:2946
 msgid "Join via a dcaccount: link or QR code"
-msgstr ""
+msgstr "通过 dcaccount: 链接或二维码加入"
 
-#: src/window.vala:2847
+#: src/window.vala:2966
 msgid "Choose how you want to add a profile."
-msgstr ""
+msgstr "选择添加账号的方式。"
 
-#: src/window.vala:2924 src/window.vala:2946
+#: src/window.vala:3043 src/window.vala:3065
 msgid "Profile created"
 msgstr "账号已创建"
 
-#: src/window.vala:2945
+#: src/window.vala:3064
 msgid "Profile created and invitation accepted"
-msgstr ""
+msgstr "已创建账号并接受邀请"
 
-#: src/window.vala:2961
+#: src/window.vala:3080
 msgid "Profile imported"
 msgstr "账号已导入"
 
-#: src/window.vala:2980
+#: src/window.vala:3099
 msgid "Unable to update attachment downloads: "
-msgstr ""
+msgstr "无法更新附件下载状态："
 
-#: src/window.vala:3050
+#: src/window.vala:3154
 msgid "Profile deleted; switched profile"
-msgstr ""
+msgstr "已移除账号，并切换到另一个账号"
 
-#: src/window.vala:3051
+#: src/window.vala:3155
 msgid "Profile deleted"
-msgstr ""
+msgstr "已移除账号"
 
-#: src/window.vala:3076
+#: src/window.vala:3180
 msgid "Failed to select another profile: "
-msgstr ""
+msgstr "无法切换到另一个账号："
 
-#: src/window.vala:3172
+#: src/window.vala:3278
 msgid "Chat created with "
-msgstr ""
+msgstr "已创建聊天，对方为："
 
-#: src/window.vala:3174
+#: src/window.vala:3280
 msgid "Failed to create chat: "
-msgstr ""
+msgstr "创建聊天失败："
 
-#: src/window.vala:3320
+#: src/window.vala:3457
 msgid "New Chat"
 msgstr "新建聊天"
 
-#: src/window.vala:3323 src/window.vala:3398
+#: src/window.vala:3460 src/window.vala:3562
 msgid "Use Invite Link"
 msgstr "使用邀请链接"
 
-#: src/window.vala:3329 src/window.vala:4130
+#: src/window.vala:3466 src/window.vala:4297
 msgid "Shortcuts"
-msgstr ""
+msgstr "快捷键"
 
-#: src/window.vala:3384
+#: src/window.vala:3521
 msgid "Invite link will open once a profile is ready"
-msgstr ""
+msgstr "账号准备就绪后将打开邀请链接"
 
-#: src/window.vala:3406
+#: src/window.vala:3531
+msgid "Contact file will open once a profile is ready"
+msgstr "账号准备就绪后将打开联系人文件"
+
+#: src/window.vala:3539
+msgid "Open Contact File"
+msgstr "打开联系人文件"
+
+#: src/window.vala:3541
+msgid "vCard files"
+msgstr "vCard 文件"
+
+#: src/window.vala:3570
 msgid "Paste a Delta Chat invite link."
-msgstr ""
+msgstr "粘贴 Delta Chat 邀请链接。"
 
-#: src/window.vala:3414
+#: src/window.vala:3578
 msgid "https://i.delta.chat/#..."
-msgstr ""
+msgstr "https://i.delta.chat/#..."
 
-#: src/window.vala:3477
+#: src/window.vala:3641
 msgid "Checking invite link…"
-msgstr ""
+msgstr "正在检查邀请链接…"
 
-#: src/window.vala:3482
+#: src/window.vala:3646
 msgid "This is not a valid invite link."
-msgstr ""
+msgstr "这不是有效的邀请链接。"
 
-#: src/window.vala:3499
+#: src/window.vala:3663
 msgid "Accepting invite link…"
-msgstr ""
+msgstr "正在接受邀请…"
 
-#: src/window.vala:3504
+#: src/window.vala:3668
 msgid "Invite link accepted"
-msgstr ""
+msgstr "已接受邀请"
 
 #. Our own link, currently inactive — activate it so others
 #. can join.
-#: src/window.vala:3513
+#: src/window.vala:3677
 msgid "Activating your invite link…"
-msgstr ""
+msgstr "正在启用你的邀请链接…"
 
-#: src/window.vala:3515
+#: src/window.vala:3679
 msgid ""
 "This is your own invite link. It is now active — share it with others so "
 "they can join."
-msgstr ""
+msgstr "这是你的邀请链接，现已启用。将链接分享给他人即可邀请对方加入。"
 
 #. Our own link, already active. Nothing to join — just tell
 #. the user it is ready to share.
-#: src/window.vala:3524
+#: src/window.vala:3688
 msgid ""
 "This is your own invite link and it is active. Share it with others so they "
 "can join."
-msgstr ""
+msgstr "这是你已启用的邀请链接，可分享给他人以邀请对方加入。"
 
-#: src/window.vala:3529
+#: src/window.vala:3693
 msgid "This is not a contact, group, or channel invite link."
-msgstr ""
+msgstr "此链接无法用于添加联系人、加入群组或加入频道。"
 
-#: src/window.vala:3533
+#: src/window.vala:3697
 msgid "Invite link failed: "
-msgstr ""
+msgstr "使用邀请链接失败："
 
-#: src/window.vala:3706
+#: src/window.vala:3873
 #, c-format
 msgid "Back to Chats (%s)"
-msgstr ""
+msgstr "返回聊天列表（%s）"
 
-#: src/window.vala:3707
+#: src/window.vala:3874
 #, c-format
 msgid "Show Sidebar (%s)"
-msgstr ""
+msgstr "显示侧边栏（%s）"
 
-#: src/window.vala:3707
+#: src/window.vala:3874
 #, c-format
 msgid "Hide Sidebar (%s)"
-msgstr ""
+msgstr "隐藏侧边栏（%s）"
 
-#: src/window.vala:4081
+#: src/window.vala:4248
 msgid "New chat"
 msgstr "新建聊天"
 
-#: src/window.vala:4082
+#: src/window.vala:4249
 msgid "New group"
 msgstr "新建群组"
 
-#: src/window.vala:4083
+#: src/window.vala:4250
 msgid "New channel"
 msgstr "新建频道"
 
-#: src/window.vala:4084
+#: src/window.vala:4251
 msgid "Open settings"
 msgstr "打开设置"
 
-#: src/window.vala:4085
+#: src/window.vala:4252
 msgid "Increase font size"
-msgstr ""
+msgstr "放大字体"
 
-#: src/window.vala:4086
+#: src/window.vala:4253
 msgid "Decrease font size"
-msgstr ""
+msgstr "缩小字体"
 
-#: src/window.vala:4087
+#: src/window.vala:4254
 msgid "Reset font size"
 msgstr "重置字体大小"
 
-#: src/window.vala:4088
+#: src/window.vala:4255
 msgid "Open chat info"
-msgstr ""
+msgstr "打开聊天详情"
 
-#: src/window.vala:4089
+#: src/window.vala:4256
 msgid "Apps and media gallery"
-msgstr ""
+msgstr "应用和媒体库"
 
-#: src/window.vala:4090
+#: src/window.vala:4257
 msgid "Search in conversation"
-msgstr ""
+msgstr "在聊天中搜索"
 
-#: src/window.vala:4091
+#: src/window.vala:4258
 msgid "Search chats and messages"
 msgstr "搜索聊天和消息"
 
-#: src/window.vala:4092
+#: src/window.vala:4259
 msgid "Quick switch chat"
-msgstr ""
+msgstr "快速切换聊天"
 
-#: src/window.vala:4093 src/window.vala:4102
+#: src/window.vala:4260 src/window.vala:4269
 msgid "Focus message entry"
-msgstr ""
+msgstr "将焦点移至消息输入框"
 
-#: src/window.vala:4094
+#: src/window.vala:4261
 msgid "Message action (from Settings)"
-msgstr ""
+msgstr "执行消息操作（按设置）"
 
-#: src/window.vala:4095
+#: src/window.vala:4262
 msgid "Menu for focused message"
-msgstr ""
+msgstr "打开当前聚焦消息的菜单"
 
-#: src/window.vala:4096
+#: src/window.vala:4263
 msgid "Account menu"
 msgstr "账号菜单"
 
-#: src/window.vala:4097
+#: src/window.vala:4264
 msgid "Focus next chat"
-msgstr ""
+msgstr "将焦点移至下一个聊天"
 
-#: src/window.vala:4098
+#: src/window.vala:4265
 msgid "Focus previous chat"
-msgstr ""
+msgstr "将焦点移至上一个聊天"
 
-#: src/window.vala:4099
+#: src/window.vala:4266
 msgid "Refresh messages"
 msgstr "刷新消息"
 
-#: src/window.vala:4100
+#: src/window.vala:4267
 msgid "Toggle sidebar"
-msgstr ""
+msgstr "显示或隐藏侧边栏"
 
-#: src/window.vala:4101
+#: src/window.vala:4268
 msgid "Compact sidebar"
-msgstr ""
+msgstr "切换紧凑侧边栏"
 
-#: src/window.vala:4103
+#: src/window.vala:4270
 msgid "Select or deselect focused message"
-msgstr ""
+msgstr "选中或取消选中当前聚焦的消息"
 
-#: src/window.vala:4104
+#: src/window.vala:4271
 msgid "Focus message selection actions"
-msgstr ""
+msgstr "将焦点移至消息选择操作"
 
-#: src/window.vala:4105
+#: src/window.vala:4272
 msgid "Cancel reply/edit/image/selection"
-msgstr ""
+msgstr "取消回复、编辑、图片查看或选择"
 
-#: src/window.vala:4106
+#: src/window.vala:4273
 msgid "Close window"
 msgstr "关闭窗口"
 
-#: src/window.vala:4107
+#: src/window.vala:4274
 msgid "Quit application"
-msgstr ""
+msgstr "退出应用"
 
-#: src/window.vala:4156
+#: src/window.vala:4323
 msgid "Change font size"
 msgstr "更改字体大小"
 
-#: src/window.vala:4158
+#: src/window.vala:4325
 msgid "Mouse Wheel"
-msgstr ""
+msgstr "鼠标滚轮"
 
-#: src/window.vala:4167
+#: src/window.vala:4334
 msgid "Emoji picker"
+msgstr "表情选择器"
+
+#: src/core_session.vala:48
+msgid "Connection setup error: "
+msgstr "设置连接时出错："
+
+#: src/core_session.vala:82
+msgid "An I/O change is already in progress"
+msgstr "已在切换收发消息状态"
+
+#: src/ui_helpers.vala:11
+msgid ""
+"Messages and their attachments, including in-chat apps, are removed from "
+"this history. Deletion is also requested on the server and linked devices "
+"using this profile. Other participants keep their copies."
 msgstr ""
+"消息和附件（包括聊天内应用）会从你的聊天记录中移除。Parla 也会请求服务器及使"
+"用此账号的已关联设备删除这些内容。其他参与者的副本会保留。"
+
+#: src/ui_helpers.vala:13
+msgid ""
+"Files saved elsewhere, forwarded copies and backups are not removed. This "
+"cannot be undone."
+msgstr "保存在其他位置的文件、已转发的副本和备份不会被删除。此操作无法撤销。"
+
+#: src/ui_helpers.vala:148
+msgid "Could not check message deletion options: "
+msgstr "无法检查消息删除选项："
+
+#: src/ui_helpers.vala:152
+msgid "Delete Message?"
+msgstr "删除消息？"
+
+#: src/ui_helpers.vala:153
+#, c-format
+msgid "Delete %d Messages?"
+msgstr "删除 %d 条消息？"
+
+#: src/ui_helpers.vala:154
+msgid "Delete for Me: "
+msgstr "为我删除："
+
+#: src/ui_helpers.vala:156
+msgid ""
+"Delete for Everyone also asks other participants’ apps to delete these "
+"messages. Saved or forwarded copies may remain."
+msgstr ""
+"选择“为所有人删除”还会请求其他参与者的应用删除这些消息。已保存或已转发的副本"
+"可能仍然存在。"
+
+#: src/ui_helpers.vala:161
+msgid "Delete for Me"
+msgstr "为我删除"
+
+#: src/ui_helpers.vala:164 src/ui_helpers.vala:204
+msgid "Delete for Everyone"
+msgstr "为所有人删除"
+
+#: src/ui_helpers.vala:184
+msgid "Delete Chat?"
+msgstr "删除聊天？"
+
+#: src/ui_helpers.vala:185
+#, c-format
+msgid ""
+"Delete “%s” and its messages?\n"
+"\n"
+msgstr ""
+"要删除“%s”及其消息吗？\n"
+"\n"
+
+#: src/ui_helpers.vala:187
+msgid ""
+"Any draft in this chat is also deleted. This does not leave a group or "
+"channel, unsubscribe from a mailing list, or block a contact. New messages "
+"may make the chat appear again."
+msgstr ""
+"此聊天中的草稿也会被删除。你仍然会留在群组或频道中、继续订阅邮件列表，联系人"
+"也不会被屏蔽。收到新消息后，此聊天可能会再次显示。"
+
+#: src/ui_helpers.vala:189
+msgid "Delete Chat"
+msgstr "删除聊天"
+
+#: src/ui_helpers.vala:195
+#, c-format
+msgid "Delete 1 message in “%s”?"
+msgstr "删除“%s”中的 1 条消息？"
+
+#: src/ui_helpers.vala:196
+#, c-format
+msgid "Delete %d messages in “%s”?"
+msgstr "删除“%2$s”中的 %1$d 条消息？"
+
+#: src/ui_helpers.vala:198
+msgid ""
+"Only encrypted messages sent by this profile are selected. They and their "
+"attachments, including in-chat apps, are removed from this history, and "
+"deletion is requested on the server, linked devices and other participants’ "
+"apps. Messages from other people, unencrypted messages and status messages "
+"are kept."
+msgstr ""
+"仅选中此账号发出的加密消息。这些消息和附件（包括聊天内应用）会从你的聊天记录"
+"中移除。Parla 也会请求服务器、已关联设备和其他参与者的应用删除这些内容。其他"
+"人发送的消息、未加密的消息及状态消息会保留。"
+
+#: src/ui_helpers.vala:201
+msgid "Delete Sent Messages for Everyone?"
+msgstr "为所有人删除已发送的消息？"
+
+#: src/ui_helpers.vala:202
+msgid ""
+"The chat, its draft and messages arriving after this confirmation opens are "
+"kept."
+msgstr "聊天、其中的草稿，以及打开此确认窗口后收到的消息会保留。"
+
+#: src/ui_helpers.vala:204
+msgid "Clear for Me"
+msgstr "为我清空"
+
+#: src/ui_helpers.vala:222
+msgid "Could not check group membership: "
+msgstr "无法检查群组成员身份："
+
+#: src/ui_helpers.vala:227
+msgid "This group or channel can no longer be left."
+msgstr "已无法退出此群组或频道。"
+
+#: src/ui_helpers.vala:231
+msgid "Leave Channel"
+msgstr "退出频道"
+
+#: src/ui_helpers.vala:231
+msgid "Leave Group"
+msgstr "退出群组"
+
+#: src/ui_helpers.vala:232
+#, c-format
+msgid "Leave “%s” and stop receiving new messages?"
+msgstr "要退出“%s”并停止接收新消息吗？"
+
+#: src/ui_helpers.vala:235
+msgid " Other members will be notified."
+msgstr "其他成员会收到通知。"
+
+#: src/ui_helpers.vala:236
+#, c-format
+msgid ""
+"%s keeps the chat history. Leave and Delete also deletes the chat, its "
+"draft, messages and attachments for this profile. Deletion is requested on "
+"the server and linked devices. Other participants keep their history."
+msgstr ""
+"选择“%s”会保留聊天记录。选择“退出并删除”还会删除此账号中的聊天、草稿、消息和"
+"附件，并请求服务器和已关联设备删除这些内容。其他参与者的聊天记录会保留。"
+
+#: src/ui_helpers.vala:238
+msgid "Leave Channel?"
+msgstr "退出频道？"
+
+#: src/ui_helpers.vala:238
+msgid "Leave Group?"
+msgstr "退出群组？"
+
+#: src/ui_helpers.vala:241
+msgid "Leave and Delete"
+msgstr "退出并删除"
+
+#: src/ui_helpers.vala:256
+msgid "Block Contact?"
+msgstr "屏蔽联系人？"
+
+#: src/ui_helpers.vala:256
+msgid "Block Chat?"
+msgstr "屏蔽聊天？"
+
+#: src/ui_helpers.vala:257
+#, c-format
+msgid ""
+"Block “%s”? The chat is hidden and its history is kept. Blocking syncs to "
+"linked devices using this profile."
+msgstr ""
+"要屏蔽“%s”吗？此聊天会隐藏，聊天记录会保留。屏蔽状态会同步到使用此账号的已关"
+"联设备。"
+
+#: src/ui_helpers.vala:260
+msgid ""
+"Direct messages from this contact will be blocked. Their messages in shared "
+"groups can still appear. The contact is not notified."
+msgstr ""
+"此联系人的私聊消息会被屏蔽。对方在共同群组中发送的消息仍可能显示，对方也不会"
+"收到通知。"
+
+#: src/ui_helpers.vala:261
+msgid ""
+"New messages in this chat will be hidden. This does not leave a channel or "
+"unsubscribe from a mailing list."
+msgstr "此聊天中的新消息会隐藏。你仍然会留在频道中，并继续订阅邮件列表。"
+
+#: src/ui_helpers.vala:262
+msgid "Unblock it later from Profile → Blocked Contacts."
+msgstr "之后可在“账号 → 已屏蔽的联系人”中解除屏蔽。"
+
+#: src/ui_helpers.vala:263
+msgid "Block Contact"
+msgstr "屏蔽联系人"
+
+#: src/ui_helpers.vala:263
+msgid "Block Chat"
+msgstr "屏蔽聊天"
+
+#: src/ui_helpers.vala:442
+msgid "Could not load messages to clear"
+msgstr "无法加载待清空的消息"
+
+#: src/vcard_preview.vala:48
+#, c-format
+msgid "%u contact"
+msgid_plural "%u contacts"
+msgstr[0] "%u 位联系人"
+
+#: src/vcard_preview.vala:61
+msgid "Could not preview contact"
+msgstr "无法预览联系人名片"

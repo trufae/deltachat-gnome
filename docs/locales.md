@@ -4,8 +4,8 @@ Parla uses the standard GNU gettext stack that is already shipped with GLib,
 GTK and libadwaita. The build system is Meson and the translation domain is
 `parla`.
 
-The UI ships **Catalan** (`ca`), **Dutch** (`nl`), and a partial
-**Simplified Chinese** (`zh_CN`) translation. Untranslated messages use English.
+The UI ships **Catalan** (`ca`), **Dutch** (`nl`), and
+**Simplified Chinese** (`zh_CN`) translations. Untranslated messages use English.
 Coverage grows by wrapping more strings with `_()` and adding the source file
 to `po/POTFILES`; no architecture change is needed for that.
 
