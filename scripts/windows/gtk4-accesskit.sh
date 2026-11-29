@@ -126,21 +126,15 @@ else
     }
 fi
 
-# Rebuild gtk4 with the backend. Both seds are verified so drift in
-# the upstream PKGBUILD fails loudly instead of silently shipping an
-# inaccessible GTK again.
+# Verify the Meson option was added so a change in the upstream recipe
+# cannot silently disable the backend.
 sed -i 's|-Dwin32-backend=true \\|-Dwin32-backend=true \\\n    -Daccesskit=enabled \\|' \
     "$GTK_PKGDIR/PKGBUILD"
 grep -q -- '-Daccesskit=enabled' "$GTK_PKGDIR/PKGBUILD" || {
     echo "error: failed to add -Daccesskit=enabled to the gtk4 PKGBUILD" >&2
     exit 1
 }
-sed -i 's|-shared-mime-info")|-shared-mime-info"\n         "${MINGW_PACKAGE_PREFIX}-accesskit-c")|' \
-    "$GTK_PKGDIR/PKGBUILD"
-grep -q -- '-accesskit-c")' "$GTK_PKGDIR/PKGBUILD" || {
-    echo "error: failed to add accesskit-c to the gtk4 depends" >&2
-    exit 1
-}
+printf '\ndepends+=("${MINGW_PACKAGE_PREFIX}-accesskit-c")\n' >> "$GTK_PKGDIR/PKGBUILD"
 
 echo "gtk4-accesskit: building gtk4 $gtk_fullver with -Daccesskit=enabled"
 # Parallel GIR scanners can race on their shared cache on Windows and
