@@ -50,7 +50,7 @@ void parla_tty_free (ParlaTty *tty) {
     resize_writer = -1;
     sigaction (SIGWINCH, &tty->winch, NULL);
     tcsetattr (STDIN_FILENO, TCSANOW, &tty->saved);
-    write_all ("\033[0m\033[?7h\033[?25h\033[?1000l\033[?1006l\033[?2004l\033[?1049l");
+    write_all ("\033[0m\033[?7h\033[?25h\033[?1002l\033[?1006l\033[?2004l\033[?1049l");
     close (tty->pipefd[0]);
     close (tty->pipefd[1]);
     active = NULL;
@@ -88,7 +88,7 @@ ParlaTty *parla_tty_open (GError **error) {
     resize_writer = tty->pipefd[1];
     static gboolean registered;
     if (!registered) { atexit (restore_at_exit); registered = TRUE; }
-    if (!write_all ("\033[?1049h\033[?2004h\033[?1000h\033[?1006h\033[?7l")) {
+    if (!write_all ("\033[?1049h\033[?2004h\033[?1002h\033[?1006h\033[?7l")) {
         int saved_errno = errno;
         parla_tty_free (tty);
         g_set_error (error, G_IO_ERROR, g_io_error_from_errno (saved_errno), "%s", g_strerror (saved_errno));

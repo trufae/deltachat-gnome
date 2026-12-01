@@ -207,6 +207,15 @@ with tempfile.TemporaryDirectory(prefix="parla-commands-") as folder:
         assert terminal.lines[-1].startswith("› /reply ")
         terminal.send("selected reply\r")
         assert requests("send_msg")[-1]["params"][2]["quotedMessageId"] == 42
+        terminal.command("/select")
+        terminal.send("K\r")
+        assert terminal.lines[-1].rstrip() == "›"
+        terminal.until("Selected #42 (2 messages)")
+        terminal.command("/reply range reply")
+        assert requests("send_msg")[-1]["params"][2]["quotedMessageId"] == 42
+        assert "Selected #42 (2 messages)" in terminal.lines[-2]
+        terminal.send("\x1b")
+        assert "Selected #" not in terminal.lines[-2]
         terminal.command("/react #44 👍")
         assert requests("send_reaction")[-1]["params"] == [1, 44, ["❤", "👍"]]
         terminal.command("/react #44 😃")

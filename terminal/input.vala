@@ -3,21 +3,22 @@ namespace Parla.Terminal {
         TEXT, ENTER, NEWLINE, LEFT, RIGHT, UP, DOWN, HOME, END, BACKSPACE,
         DELETE, PAGE_UP, PAGE_DOWN, NEXT_TAB, PREVIOUS_TAB, FOCUS, QUIT,
         REDRAW, ESCAPE, CLOSE_TAB, COMPLETE, COMPLETE_PREVIOUS,
-        HISTORY_PREVIOUS, HISTORY_NEXT, CLEAR_INPUT, DELETE_WORD, SELECT_TAB
+        HISTORY_PREVIOUS, HISTORY_NEXT, CLEAR_INPUT, DELETE_WORD, SELECT_TAB, SHIFT_UP, SHIFT_DOWN
     }
 
     public enum MouseButton { LEFT, MIDDLE, RIGHT, WHEEL_UP, WHEEL_DOWN }
 
-    /** Zero-based terminal coordinates. Only button/wheel reports are tracked. */
+    /** Zero-based terminal coordinates. Motion is reported while a button is held. */
     public class MouseEvent : Object {
         public MouseButton button { get; construct; }
         public int x { get; construct; }
         public int y { get; construct; }
         public bool pressed { get; construct; }
         public bool motion { get; construct; }
+        public bool shift { get; construct; }
 
-        public MouseEvent (MouseButton button, int x, int y, bool pressed = true, bool motion = false) {
-            Object (button: button, x: x, y: y, pressed: pressed, motion: motion);
+        public MouseEvent (MouseButton button, int x, int y, bool pressed = true, bool motion = false, bool shift = false) {
+            Object (button: button, x: x, y: y, pressed: pressed, motion: motion, shift: shift);
         }
     }
 
@@ -59,7 +60,7 @@ namespace Parla.Terminal {
             case 65: code = MouseButton.WHEEL_DOWN; break;
             default: return;
             }
-            mouse (new MouseEvent (code, x - 1, y - 1, final == 'M', (button & 32) != 0));
+            mouse (new MouseEvent (code, x - 1, y - 1, final == 'M', (button & 32) != 0, (button & 4) != 0));
         }
 
         private void decode () {
@@ -106,6 +107,8 @@ namespace Parla.Terminal {
                         case "200~": pasting = true; break;
                         case "A": key (Key.UP, ""); break;
                         case "B": key (Key.DOWN, ""); break;
+                        case "1;2A": key (Key.SHIFT_UP, ""); break;
+                        case "1;2B": key (Key.SHIFT_DOWN, ""); break;
                         case "C": key (Key.RIGHT, ""); break;
                         case "D": key (Key.LEFT, ""); break;
                         case "H": case "1~": case "7~": key (Key.HOME, ""); break;

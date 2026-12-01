@@ -100,6 +100,10 @@ private void input_test () {
     input.feed ("\033[<0;20;5M\033[<32;30;5M\033[<0;30;5m".data);
     assert (mouse.length == 7 && mouse[5].motion && mouse[5].x == 29 && !mouse[6].pressed);
     int count = keys.length;
+    input.feed ("\033[<4;12;3M\033[1;2A\033[1;2B".data);
+    assert (mouse.length == 8 && mouse[7].shift && !mouse[7].motion);
+    assert (keys.length == count + 2 && keys[count] == Key.SHIFT_UP && keys[count + 1] == Key.SHIFT_DOWN);
+    count = keys.length;
     input.feed ("\017\022\027".data);
     assert (keys.length == count + 1 && keys[count] == Key.DELETE_WORD);
     count = keys.length;
@@ -502,6 +506,50 @@ private void message_selection_test () {
     view.handle_key (Key.ESCAPE); assert (chat.selected_message_id == "");
     view.begin_message_selection ("/reply"); view.handle_key (Key.UP); view.handle_key (Key.ESCAPE);
     assert (!view.selecting_messages && chat.selected_message_id == "");
+
+    view.scroll (-int.MAX);
+    view.draw (50, 12);
+    view.handle_mouse (new MouseEvent (MouseButton.LEFT, 20, 9));
+    view.handle_mouse (new MouseEvent (MouseButton.LEFT, 20, 5, true, true));
+    assert (string.joinv (",", chat.get_selected_message_ids ()) == "23,24,25");
+    var frame = view.draw (50, 12);
+    var renderer = new Renderer ();
+    var theme = new Theme ("mono");
+    renderer.use_theme (theme);
+    var row_frame = new Frame (50, 1);
+    for (int y = 3; y <= 9; y++) {
+        row_frame.set_row (0, frame.get_row (y));
+        renderer.invalidate ();
+        assert (renderer.render (row_frame).contains (";7m") == (y >= 4));
+    }
+    view.handle_mouse (new MouseEvent (MouseButton.LEFT, 20, 7, false));
+    assert (string.joinv (",", chat.get_selected_message_ids ()) == "24,25");
+    view.handle_mouse (new MouseEvent (MouseButton.LEFT, 20, 3, true, true));
+    assert (chat.selected_message_count == 2);
+    view.handle_mouse (new MouseEvent (MouseButton.LEFT, 20, 3, true, false, true));
+    assert (string.joinv (",", chat.get_selected_message_ids ()) == "22,23,24,25");
+
+    assert (view.begin_message_selection ("/select", true));
+    view.handle_key (Key.TEXT, "k");
+    assert (chat.selected_message_id == "21" && chat.selected_message_count == 1);
+    view.handle_key (Key.TEXT, "J");
+    view.handle_key (Key.SHIFT_DOWN);
+    assert (string.joinv (",", chat.get_selected_message_ids ()) == "21,22,23");
+    view.handle_key (Key.ESCAPE);
+    assert (string.joinv (",", chat.get_selected_message_ids ()) == "22,23,24,25");
+    assert (chat.selected_message_id == "22");
+    assert (view.begin_message_selection ("/select", true));
+    view.handle_key (Key.TEXT, "K");
+    view.handle_key (Key.ENTER);
+    assert (confirmed == "/select21" && !view.selecting_messages);
+
+    var selection = chat.message_selection;
+    chat.clear ();
+    for (int i = 24; i <= 26; i++)
+        chat.append_message ("12:00", "Alice", "replacement", "", "", false, true, true, true, i.to_string ());
+    chat.restore_message_selection (selection);
+    assert (string.joinv (",", chat.get_selected_message_ids ()) == "24,25");
+    assert (chat.selected_message_id == "25");
 }
 
 private void hyperlink_test () {

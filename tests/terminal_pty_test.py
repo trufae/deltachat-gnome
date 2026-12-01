@@ -46,6 +46,7 @@ with tempfile.TemporaryDirectory(prefix="parla-terminal-") as folder:
                     initial += read_until_quiet(master)
                 assert b"\x1b[?1049h" in initial and b"Contacts" in initial, initial
                 assert b"Contacts (2)" in initial and b"\x1b[?1006h" in initial, initial
+                assert b"\x1b[?1002h" in initial, initial
                 # Populate scrollback through the normal command path.
                 os.write(master, b"/help\r/help\r/help\r")
                 read_until_quiet(master, 0.2)
@@ -73,7 +74,7 @@ with tempfile.TemporaryDirectory(prefix="parla-terminal-") as folder:
                 assert process.wait(timeout=5) == 0
                 tail = read_until_quiet(master)
                 assert b"\x1b[?1049l" in tail and b"\x1b[?2004l" in tail, tail
-                assert b"\x1b[?1000l" in tail and b"\x1b[?1006l" in tail, tail
+                assert b"\x1b[?1002l" in tail and b"\x1b[?1006l" in tail, tail
                 after = termios.tcgetattr(slave)
                 # macOS sets this kernel-managed bit when switching back to
                 # canonical input, including a plain tty.setraw round trip.

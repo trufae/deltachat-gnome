@@ -30,7 +30,8 @@ internal class CliTerminal : Object {
         public AccountState (int id) { this.id = id; }
     }
     private const string[] COMMANDS = { "account", "accounts", "bottom", "clear", "close", "color", "edit", "help",
-        "info", "invite", "join", "list", "msg", "part", "qr", "query", "quit", "react", "refresh", "reply", "set", "theme", "unreact", "version", "window" };
+        "info", "invite", "join", "list", "msg", "part", "qr", "query", "quit", "react", "refresh", "reply", "select",
+        "set", "theme", "unreact", "version", "window" };
     private const string HELP_TEXT = """# Parla commands
 /help [COMMAND]             Show help
 /account [ID|next|prev]      List or switch accounts; /accounts also lists them
@@ -38,6 +39,7 @@ internal class CliTerminal : Object {
 /query [NAME|ADDRESS|ID]    Open/start a chat; no argument closes this tab
 /join CHAT                  Open an existing conversation by ID or name
 /msg CHAT_ID TEXT           Send to a conversation in this account
+/select                     Move with j/k, extend with J/K, confirm with Enter
 /edit                      Edit selected/last editable own message; Enter updates, Escape cancels
 /reply [TEXT]               Reply to selected/latest incoming message; no text selects with j/k then Enter
 /reply @USER TEXT           Reply to that user's latest message; #ID targets a message explicitly
@@ -66,7 +68,8 @@ Use //text to send a literal leading slash.
 /theme ocean selects a palette; /color status=cyan customizes it.
 /theme reset removes colors.ini and restores the default theme without overrides.
 Command output goes to the Parla tab.
-Click a message to select it; Escape clears the selection. Image/file links use terminal hyperlinks.
+Click a message to select it. Drag or Shift-click to select a range. Escape clears the selection.
+Image/file links use terminal hyperlinks.
 """;
     private CoreSession core = new CoreSession ();
     private CliOptions options = new CliOptions ();
@@ -121,8 +124,10 @@ Click a message to select it; Escape clears the selection. Image/file links use 
             update_status (state);
         });
         state.view.message_selection_confirmed.connect ((buffer, action) => {
-            buffer.editor.clear ();
-            buffer.editor.insert (action + " ");
+            if (action != "/select") {
+                buffer.editor.clear ();
+                buffer.editor.insert (action + " ");
+            }
             update_status (state);
         });
         state.view.tab_changed.connect ((buffer) => {
@@ -216,8 +221,12 @@ Click a message to select it; Escape clears the selection. Image/file links use 
         foreach (var item in state.chats) unread += item.unread_count;
         string chat = buffer == null || !state.histories.contains (buffer.id) ? ("%d conversation%s · %" + int64.FORMAT + " unread").printf (state.chats.length, state.chats.length == 1 ? "" : "s", unread) :
             "%s (#%s) · %d unread".printf (buffer.title, buffer.id, buffer.unread_count);
-        if (buffer != null && buffer.selected_message_id != "") chat +=
-            (state.view.selecting_messages ? " · Selecting #" : " · Selected #") + buffer.selected_message_id;
+        if (buffer != null && buffer.selected_message_count > 1) {
+            chat = "%s #%s (%u messages) · %s".printf (state.view.selecting_messages ? "Selecting" : "Selected",
+                buffer.selected_message_id, buffer.selected_message_count, chat);
+        } else if (buffer != null && buffer.selected_message_id != "") {
+            chat += (state.view.selecting_messages ? " · Selecting #" : " · Selected #") + buffer.selected_message_id;
+        }
         var history = buffer == null ? null : state.histories[buffer.id];
         if (history != null && history.edit != null) {
             var edit = history.edit;
@@ -386,7 +395,7 @@ Click a message to select it; Escape clears the selection. Image/file links use 
             if (history.signatures[i] != signatures[i]) prefix = false;
         var buffer = history.buffer;
         int offset = buffer.scroll_offset;
-        string selection = buffer.selected_message_id;
+        var selection = buffer.message_selection;
         int start = prefix ? history.signatures.length : 0;
         if (!prefix) buffer.clear ();
         for (int i = start; i < messages.length; i++) {
@@ -411,9 +420,10 @@ Click a message to select it; Escape clears the selection. Image/file links use 
             if (message.reactions != null && message.reactions != "") suffix += " [" + message.reactions.replace (",", " ") + "]";
             buffer.append_message (time, nick, body, suffix,
                 message.sender_address ?? nick, message.is_outgoing, options.enabled ("markdown"),
-                options.enabled ("nick_colors"), options.value ("message_layout") == "compact", message.id.to_string (), label, uri);
+                options.enabled ("nick_colors"), options.value ("message_layout") == "compact",
+                message.is_info ? "" : message.id.to_string (), label, uri);
         }
-        if (!prefix && selection != "") buffer.select_message (selection);
+        if (!prefix) buffer.restore_message_selection (selection);
         if (!prefix && offset > 0 && state.view.active_buffer == buffer) state.view.scroll (offset);
         history.signatures = signatures;
         history.messages = messages;
@@ -804,7 +814,8 @@ Click a message to select it; Escape clears the selection. Image/file links use 
             yield core.rpc.send_edit_request_for (state.id, edit.id, text);
             history.edit = null;
             if (!running) return;
-            if (history.buffer.selected_message_id == edit.id.to_string ()) history.buffer.select_message ("");
+            if (history.buffer.selected_message_count == 1 && history.buffer.selected_message_id == edit.id.to_string ())
+                history.buffer.select_message ("");
             reply (state, "Updated #%d".printf (edit.id));
             if (state == current) schedule_refresh ();
         } finally {
@@ -826,7 +837,8 @@ Click a message to select it; Escape clears the selection. Image/file links use 
             if (text == "") throw new IOError.INVALID_ARGUMENT ("Usage: /reply [@USER|#ID] TEXT");
             yield core.rpc.send_msg_for (state.id, int.parse (buffer.id), text, null, null, message.id);
             if (!running) return;
-            if (buffer.selected_message_id == message.id.to_string ()) buffer.select_message ("");
+            if (buffer.selected_message_count == 1 && buffer.selected_message_id == message.id.to_string ())
+                buffer.select_message ("");
             reply (state, "Replied to #%d".printf (message.id));
             update_status (state);
         } else {
@@ -1004,6 +1016,11 @@ Click a message to select it; Escape clears the selection. Image/file links use 
                 case "/color": color (state, buffer, arg); return;
                 case "/theme": theme (state, buffer, arg); return;
                 case "/info": reply (state, yield load_info (state, buffer)); return;
+                case "/select":
+                    if (arg != "") throw new IOError.INVALID_ARGUMENT ("Usage: /select");
+                    if (!state.histories.contains (buffer.id) || !state.view.begin_message_selection (command, true))
+                        throw new IOError.NOT_FOUND ("No messages to select in this chat");
+                    return;
                 case "/edit": yield begin_edit (state, buffer, arg); return;
                 case "/invite": case "/qr": yield invite (state, buffer, arg); return;
                 case "/reply": case "/react": case "/unreact": yield message_action (state, buffer, command, arg); return;

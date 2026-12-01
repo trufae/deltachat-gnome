@@ -60,13 +60,19 @@ prefix; `#NAME` and numeric IDs refer to existing chats. Ambiguous contact
 names require an address. `/join ID|NAME` opens existing conversations only.
 New accounts are still configured in the GUI.
 
-Click a message to select it; its ID appears in the status line. `/reply TEXT`
-quotes the selected message, or the latest incoming message if none is selected.
+Click a message to select it. Drag across messages, or Shift-click a second
+message to select the range if your terminal passes Shift-click through.
+In `/select`, `j`/`k` or the arrows move to a single message; `J`/`K` or
+Shift-Up/Down extend the range. Enter confirms the selection and Escape
+restores the previous one. The status line shows the focused message ID
+and the count for a range. Escape outside the picker clears the selection.
+
+`/reply TEXT` quotes the focused message, or the latest incoming message
+if there is no selection. Edits and reactions also use the focused message.
 `/reply` alone enters selection mode: j/k or arrows move between messages,
 Enter selects one and prepares `/reply ` in the input, and Escape cancels.
 `/reply @USER TEXT` targets that user's latest message; `/reply #ID TEXT`
-targets an explicit message in the current chat. Escape outside selection
-mode clears a clicked selection. Default/sender lookup searches older history
+targets an explicit message in the current chat. Default/sender lookup searches older history
 in batches if the target is outside the visible 100-message scrollback.
 
 `/edit` loads the selected message into the input, or your latest editable
@@ -219,7 +225,9 @@ preserves selection by ID and synchronizes tab unread counts from each
 does not fetch per-message data to populate previews. `set_status()` ignores unchanged values.
 Supply `message_id` to `append_message()` for click/keyboard selection.
 `begin_message_selection()` emits `message_selected` and
-`message_selection_confirmed`. `Text.link()` and optional message attachment
+`message_selection_confirmed`. Pass `multiple: true` to allow extending a
+range. `Buffer.get_selected_message_ids()` returns the selection in message
+order. `Text.link()` and optional message attachment
 arguments provide sanitized OSC 8 links, including during incremental redraws.
 `input_cancelled` reports Escape outside message selection so applications can
 cancel their current input action.
@@ -237,10 +245,10 @@ replace changed rows. `Renderer.render(frame)` returns a single ANSI batch
 or an empty string. Set `cursor_x`/`cursor_y` and `cursor_visible` on the frame; `invalidate()`
 forces a repaint if external output has disturbed the screen. `View.draw()`
 and `Input.feed()` work without a terminal, making them usable in tests.
-`Input.mouse` emits `MouseEvent` objects with zero-based coordinates, a button
-and press/release/motion state. `View.handle_mouse()` routes clicks and wheel events
-using the rendered layout. Mouse reporting is disabled when the session closes;
-mouse motion is not requested and stray motion events do not cause redraws.
+`Input.mouse` emits `MouseEvent` objects with zero-based coordinates, a button,
+Shift state and press/release/motion state. `View.handle_mouse()` routes
+clicks, drags and wheel events using the rendered layout. Motion is reported
+while a button is held. Mouse reporting is disabled when the session closes.
 
 ## Interaction
 
@@ -253,7 +261,8 @@ mouse motion is not requested and stray motion events do not cause redraws.
 | Ctrl-W / Ctrl-U | Delete the previous word / clear input |
 | Click a contact / tab | Open the conversation / select the tab |
 | Click the input | Focus input and place the caret |
-| Click a message | Select it for replies, edits and reactions |
+| Click / drag / Shift-click messages | Select one message or a range |
+| j/k / J/K in `/select` | Move to a message / extend the range |
 | Wheel over history / contacts / tabs | Scroll one row / move one contact / switch one tab |
 | Tab / Shift-Tab | Complete `/commands`, settings, or `@members`; cycle forwards/backwards |
 | Ctrl-P / Ctrl-N or Up / Down | Recall previous / next submitted input across tabs and accounts |

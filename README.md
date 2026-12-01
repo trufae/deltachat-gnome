@@ -189,10 +189,11 @@ Ctrl-P/N recalls shared input history. Tab completes `/commands` and `@members`.
 Command output goes to the Parla tab. `/account` switches profiles,
 `/query name|address` opens or starts a direct chat; `/query` alone closes the current tab.
 `/invite` displays a QR/link.
-Click a message for `/reply`, `/react` or `/unreact`; `/reply` alone opens a
-keyboard selector. `/reply text` defaults to the latest incoming message,
-and `/reply @user text` chooses that user's latest message. Image/file
-attachments provide clickable terminal hyperlinks to local files.
+Click a message to select it. Drag across messages or Shift-click to select
+a range. With `/select`, move with `j`/`k`, extend with `J`/`K`, and confirm
+with Enter. `/reply text` quotes the focused message or defaults to the last
+incoming message. `/reply` alone opens a single-message picker. Image/file
+attachments link to local files.
 `/theme` lists `default`, `ocean`, `forest`, `ember`, `ansi`, and `mono`;
 `/theme ocean` selects one. `/color ROLE=COLOR` saves an override, and
 `/color ROLE=inherit` clears it. `/theme reset` removes saved colors and restores

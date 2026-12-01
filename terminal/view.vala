@@ -1,4 +1,15 @@
 namespace Parla.Terminal {
+    public class MessageSelection : Object {
+        internal GenericSet<string> ids = new GenericSet<string> (str_hash, str_equal);
+        internal string anchor;
+        internal string focus;
+
+        internal MessageSelection (string anchor = "", string focus = "") {
+            this.anchor = anchor;
+            this.focus = focus;
+        }
+    }
+
     /** One tab, including its independent draft and scroll position. */
     public class Buffer : Object {
         private class Entry : Object {
@@ -18,7 +29,9 @@ namespace Parla.Terminal {
         public bool closable { get; set; default = true; }
         public int scroll_offset { get; internal set; default = 0; }
         public int unread_count { get; private set; default = 0; }
-        public string selected_message_id { get; private set; default = ""; }
+        public MessageSelection message_selection { get; private set; default = new MessageSelection (); }
+        public string selected_message_id { get { return message_selection.focus; } }
+        public uint selected_message_count { get { return message_selection.ids.length; } }
         public signal void changed ();
         public signal void activity_changed ();
         private GenericArray<Entry> entries = new GenericArray<Entry> ();
@@ -111,8 +124,9 @@ namespace Parla.Terminal {
                     rows.remove_range (0, uint.min (count - skipped, rows.length));
                 }
                 retained_bytes -= removed.bytes;
-                if (selected_message_id == removed.message_id) selected_message_id = "";
+                bool selected = message_selection.ids.contains (removed.message_id);
                 entries.remove_index (0);
+                if (selected) restore_message_selection (message_selection);
             }
             trim ();
             changed ();
@@ -133,7 +147,7 @@ namespace Parla.Terminal {
             retained_bytes = 0;
             skipped_rows = 0;
             scroll_offset = 0;
-            selected_message_id = "";
+            message_selection = new MessageSelection ();
             changed ();
         }
 
@@ -159,17 +173,50 @@ namespace Parla.Terminal {
             return rows;
         }
 
-        public bool select_message (string id) {
-            if (id != "") {
-                bool found = false;
-                foreach (var entry in entries) if (entry.message_id == id) found = true;
-                if (!found) return false;
+        public string[] get_selected_message_ids () {
+            string[] ids = {};
+            foreach (var entry in entries)
+                if (message_selection.ids.contains (entry.message_id)) ids += entry.message_id;
+            return ids;
+        }
+
+        public void restore_message_selection (MessageSelection previous) {
+            var selection = new MessageSelection (previous.anchor, previous.focus);
+            string last = "";
+            foreach (var entry in entries) {
+                if (!previous.ids.contains (entry.message_id)) continue;
+                last = entry.message_id;
+                selection.ids.add (last);
             }
-            if (selected_message_id != id) { selected_message_id = id; changed (); }
+            if (!selection.ids.contains (selection.focus)) selection.focus = last;
+            if (!selection.ids.contains (selection.anchor)) selection.anchor = selection.focus;
+            message_selection = selection;
+            changed ();
+        }
+
+        private int message_index (string id) {
+            if (id != "") for (int i = 0; i < entries.length; i++)
+                if (entries.get (i).message_id == id) return i;
+            return -1;
+        }
+
+        public bool select_message (string id, bool extend = false) {
+            if (id == selected_message_id && (extend || selected_message_count <= 1)) return true;
+            int end = message_index (id);
+            if (id != "" && end < 0) return false;
+            int start = extend && end >= 0 ? message_index (message_selection.anchor) : -1;
+            if (start < 0) start = end;
+            var selection = new MessageSelection (start < 0 ? "" : entries.get (start).message_id, id);
+            for (int i = int.max (0, int.min (start, end)); i <= int.max (start, end); i++) {
+                string message_id = entries.get (i).message_id;
+                if (message_id != "") selection.ids.add (message_id);
+            }
+            message_selection = selection;
+            changed ();
             return true;
         }
 
-        internal bool move_message_selection (int step) {
+        internal bool move_message_selection (int step, bool extend = false) {
             string[] ids = {};
             int selected = -1;
             foreach (var entry in entries) if (entry.message_id != "") {
@@ -177,7 +224,7 @@ namespace Parla.Terminal {
                 ids += entry.message_id;
             }
             if (ids.length == 0) return false;
-            return select_message (ids[selected < 0 ? ids.length - 1 : (selected + step).clamp (0, ids.length - 1)]);
+            return select_message (ids[selected < 0 ? ids.length - 1 : (selected + step).clamp (0, ids.length - 1)], extend);
         }
 
         internal void reveal_selected_message (int height) {
@@ -264,7 +311,10 @@ Esc+1..9 (0 for 10): switch tab · Alt-Left/Right: previous/next
         private bool contacts_help_visible = false;
         private bool escape_pending = false;
         private string selection_action = "";
-        private string previous_message_selection = "";
+        private MessageSelection? previous_message_selection;
+        private bool selection_allows_range;
+        private bool dragging_messages;
+        private Buffer? painted_buffer;
         private string[] message_hits = {};
         public bool selecting_messages { get { return selection_action != ""; } }
         private string status = "";
@@ -334,12 +384,13 @@ Esc+1..9 (0 for 10): switch tab · Alt-Left/Right: previous/next
                 if (buffer.id != id) continue;
                 if (!buffer.closable) return false;
                 bool active = i == selected_tab;
+                if (active) cancel_message_selection (buffer);
                 closed_tabs.insert (id, buffer);
                 tabs.remove_index (i);
                 update_contacts_badge ();
                 if (i < selected_tab) selected_tab--;
                 selected_tab = int.min (selected_tab, (int) tabs.length - 1);
-                if (active) { contacts_focus = contacts_tab_active; input_history.reset (); selection_action = ""; }
+                if (active) { contacts_focus = contacts_tab_active; input_history.reset (); }
                 tabs_dirty = body_dirty = footer_dirty = true;
                 invalidated ();
                 if (active) tab_changed (active_buffer);
@@ -386,8 +437,8 @@ Esc+1..9 (0 for 10): switch tab · Alt-Left/Right: previous/next
             for (int i = 0; i < tabs.length; i++) {
                 if (tabs.get (i).id != id) continue;
                 if (selected_tab == i) return;
+                cancel_message_selection (active_buffer);
                 selected_tab = i;
-                selection_action = "";
                 contacts_focus = contacts_tab_active;
                 input_history.reset ();
                 set_completion_hint ("");
@@ -506,6 +557,7 @@ Esc+1..9 (0 for 10): switch tab · Alt-Left/Right: previous/next
 
         public void handle_key (Key key, string text = "") {
             var buffer = active_buffer;
+            dragging_messages = false;
             // Also accept a deliberate Esc then digit, after the input timeout.
             bool escaped = escape_pending;
             escape_pending = false;
@@ -514,29 +566,34 @@ Esc+1..9 (0 for 10): switch tab · Alt-Left/Right: previous/next
                 else if (text == "x") key = Key.CLOSE_TAB;
             }
             if (key != Key.COMPLETE && key != Key.COMPLETE_PREVIOUS) set_completion_hint ("");
-            if (selection_action != "" && buffer != null) {
-                if (key == Key.UP || key == Key.DOWN || (key == Key.TEXT && (text == "j" || text == "k"))) {
-                    buffer.move_message_selection (key == Key.UP || text == "k" ? -1 : 1);
+            if (selecting_messages && buffer != null) {
+                bool extend = key == Key.SHIFT_UP || key == Key.SHIFT_DOWN || (key == Key.TEXT && (text == "J" || text == "K"));
+                bool up = key == Key.UP || key == Key.SHIFT_UP || (key == Key.TEXT && (text == "k" || text == "K"));
+                if ((extend && selection_allows_range) || key == Key.UP || key == Key.DOWN ||
+                    (key == Key.TEXT && (text == "j" || text == "k"))) {
+                    buffer.move_message_selection (up ? -1 : 1, extend);
                     reveal_message_selection (buffer);
                     return;
                 }
                 if (key == Key.ENTER) {
                     string action = selection_action;
                     selection_action = "";
+                    previous_message_selection = null;
                     body_dirty = footer_dirty = true;
                     message_selection_confirmed (buffer, action);
                     invalidated ();
                     return;
                 }
                 if (key == Key.ESCAPE) {
-                    selection_action = "";
-                    buffer.select_message (previous_message_selection);
+                    cancel_message_selection (buffer);
                     message_selected (buffer);
                     body_dirty = footer_dirty = true;
                     invalidated ();
                     return;
                 }
-                if (key == Key.TEXT || key == Key.NEWLINE || key == Key.HISTORY_PREVIOUS || key == Key.HISTORY_NEXT) return;
+                if (key != Key.QUIT && key != Key.REDRAW && key != Key.CLOSE_TAB && key != Key.SELECT_TAB &&
+                    key != Key.NEXT_TAB && key != Key.PREVIOUS_TAB && key != Key.FOCUS &&
+                    key != Key.PAGE_UP && key != Key.PAGE_DOWN) return;
             }
             switch (key) {
             case Key.COMPLETE: case Key.COMPLETE_PREVIOUS:
@@ -632,15 +689,27 @@ Esc+1..9 (0 for 10): switch tab · Alt-Left/Right: previous/next
             invalidated ();
         }
 
-        public bool begin_message_selection (string action) {
+        public bool begin_message_selection (string action, bool multiple = false) {
             var buffer = active_buffer;
             if (buffer == null) return false;
-            previous_message_selection = buffer.selected_message_id;
-            if (!buffer.move_message_selection (0)) return false;
+            var previous = buffer.message_selection;
+            if (!buffer.move_message_selection (0, multiple)) return false;
+            previous_message_selection = previous;
             contacts_focus = false;
+            dragging_messages = false;
             selection_action = action;
+            selection_allows_range = multiple;
             reveal_message_selection (buffer);
             return true;
+        }
+
+        private void cancel_message_selection (Buffer buffer) {
+            dragging_messages = false;
+            selection_action = "";
+            if (previous_message_selection != null) {
+                buffer.restore_message_selection (previous_message_selection);
+                previous_message_selection = null;
+            }
         }
 
         private void reveal_message_selection (Buffer buffer) {
@@ -653,8 +722,17 @@ Esc+1..9 (0 for 10): switch tab · Alt-Left/Right: previous/next
 
         public void handle_mouse (MouseEvent event) {
             if (frame == null) return;
-            if (!event.pressed || event.motion || event.x < 0 || event.y < 0 ||
-                event.x >= frame.width || event.y >= frame.height) return;
+            bool in_frame = event.x >= 0 && event.y >= 0 && event.x < frame.width && event.y < frame.height;
+            var buffer = active_buffer;
+            string hit = in_frame && buffer != null && buffer == painted_buffer && event.y >= 1 && event.y <= body_height &&
+                event.x < frame.width - info_width ? message_hits[event.y] : "";
+            if (event.button == MouseButton.LEFT && (event.motion || !event.pressed)) {
+                if (dragging_messages && hit != "" && hit != buffer.selected_message_id &&
+                    buffer.select_message (hit, true)) message_selected (buffer);
+                if (!event.pressed) dragging_messages = false;
+                return;
+            }
+            if (!in_frame || !event.pressed || event.motion) return;
             if (event.button == MouseButton.WHEEL_UP || event.button == MouseButton.WHEEL_DOWN) {
                 int step = event.button == MouseButton.WHEEL_UP ? -1 : 1;
                 if (event.y == 0 && tabs.length > 0) {
@@ -676,6 +754,7 @@ Esc+1..9 (0 for 10): switch tab · Alt-Left/Right: previous/next
                 return;
             }
             if (event.button != MouseButton.LEFT) return;
+            dragging_messages = false;
             if (event.y == 0 && event.x < tab_hits.length && tab_hits[event.x] >= 0) {
                 contacts_focus = false;
                 body_dirty = footer_dirty = true;
@@ -689,18 +768,19 @@ Esc+1..9 (0 for 10): switch tab · Alt-Left/Right: previous/next
                     contact_activated (contacts[index]);
                 }
                 body_dirty = footer_dirty = true;
-            } else if (event.y >= frame.height - input_height && active_buffer != null) {
-                selection_action = "";
+            } else if (event.y >= frame.height - input_height && buffer != null) {
+                cancel_message_selection (buffer);
+                message_selected (buffer);
                 contacts_focus = false;
-                var editor = active_buffer.editor;
+                var editor = buffer.editor;
                 editor.place_cursor (int.max (1, frame.width - 2), int.max (0, event.x - 2),
                     event.y - (frame.height - input_height) + editor.first_visible_row);
                 body_dirty = footer_dirty = true;
-            } else if (event.y <= body_height && active_buffer != null && event.y < message_hits.length &&
-                       (info_width == 0 || event.x < frame.width - info_width) && message_hits[event.y] != "") {
+            } else if (hit != "") {
                 contacts_focus = false;
-                active_buffer.select_message (message_hits[event.y]);
-                message_selected (active_buffer);
+                dragging_messages = !selecting_messages || selection_allows_range;
+                buffer.select_message (hit, dragging_messages && event.shift);
+                message_selected (buffer);
                 body_dirty = footer_dirty = true;
             } else return;
             invalidated ();
@@ -755,6 +835,7 @@ Esc+1..9 (0 for 10): switch tab · Alt-Left/Right: previous/next
                 tabs_dirty = false;
             }
             if (body_dirty) {
+                painted_buffer = buffer;
                 for (int i = 0; i < message_hits.length; i++) message_hits[i] = "";
                 for (int i = 0; i < contact_hits.length; i++) contact_hits[i] = -1;
                 unowned GenericArray<Row>? messages = buffer == null ? null : buffer.layout (width - info_width);
@@ -766,9 +847,10 @@ Esc+1..9 (0 for 10): switch tab · Alt-Left/Right: previous/next
                     if (messages != null && start + y < count) {
                         var message = messages.get (start + y);
                         message_hits[y + 1] = message.message_id;
+                        bool selected = buffer.message_selection.ids.contains (message.message_id);
                         for (int x = 0; x < message.width; x++) {
                             var cell = message.cells[x];
-                            if (message.message_id != "" && message.message_id == buffer.selected_message_id) cell.style |= Style.SELECTED | Style.MESSAGE;
+                            if (selected) cell.style |= Style.SELECTED | Style.MESSAGE;
                             row.put (x, cell);
                         }
                     }
@@ -814,6 +896,12 @@ Esc+1..9 (0 for 10): switch tab · Alt-Left/Right: previous/next
                 int input_start = int.max (0, cy - input_height + 1);
                 for (int y = 0; y < input_height; y++) {
                     row = new Row (width, Style.INPUT);
+                    if (selecting_messages) {
+                        if (y == 0) row.text (0, selection_allows_range ? "j/k move · J/K extend · Enter confirm · Esc cancel" :
+                            "j/k move · Enter confirm · Esc cancel", Style.INPUT | Style.DIM);
+                        frame.set_row (height - input_height + y, row);
+                        continue;
+                    }
                     row.text (0,
                         contacts_focus ? (y == 0 ? "[input inactive] · j/k move · Enter open · ? keys" : "") : (y == 0 ? "› " : "  "),
                         contacts_focus ? Style.INPUT | Style.DIM : Style.INPUT | Style.BOLD);
