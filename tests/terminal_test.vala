@@ -246,9 +246,12 @@ private void message_format_test () {
     var message = new Text.message ("12:34", "Alice", "one\ntwo and a longer message", "", "Alice");
     var rows = message.wrap (25);
     assert (rows.get (0).plain_text ().strip () == "12:34 <Alice> one");
-    assert (rows.get (1).plain_text ().has_prefix ("              two"));
-    assert (rows.get (2).plain_text ().has_prefix ("              "));
+    assert (rows.get (1).plain_text () == "       two and a longer m");
+    assert (rows.get (2).plain_text ().has_prefix ("       essage"));
     for (int width = 1; width < 60; width++) assert (message.wrap (width).length == message.line_count (width));
+    rows = new Text.message ("", "猫", "abcdef").wrap (9);
+    assert (rows.get (0).plain_text () == "<猫> abcd");
+    assert (rows.get (1).plain_text ().has_prefix (" ef"));
     var block = new Text.block ("▄▄\n▀▀", 2, Style.QR);
     assert (block.wrap (1).get (0).plain_text () == "[");
     assert (block.wrap (3).get (0).plain_text ().has_prefix ("▄▄"));

@@ -145,7 +145,7 @@ with tempfile.TemporaryDirectory(prefix="parla-commands-") as folder:
         terminal.until("My own text")
         assert "--:-- <Me> My own text" in terminal.screen
         assert "[pending]" not in terminal.screen
-        assert any(line.startswith("              second line") for line in terminal.lines)
+        assert any(line.startswith("       second line") for line in terminal.lines)
         assert requests("markseen_msgs")[-1]["params"] == [1, [42]]
         assert requests("marknoticed_chat")[-1]["params"] == [1, 10]
         assert "0 unread" in terminal.lines[-2]

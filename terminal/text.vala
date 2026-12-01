@@ -120,10 +120,10 @@ namespace Parla.Terminal {
             Style color = outgoing ? Style.OWN_NICK : nick_colors ?
                 colors[str_hash (color_key == "" ? nick : color_key) % colors.length] : Style.NICK1;
             append ((time == "" ? "" : time.replace ("\n", " ") + " ") + "<", Style.DIM | Style.TIME);
+            if (compact) foreach (var cell in glyphs) continuation_indent += cell.width;
             append (nick.replace ("\n", " "), color | Style.BOLD);
             append (compact ? "> " : ">\n", Style.DIM | Style.TIME);
             body_start = glyphs.length;
-            if (compact) foreach (var cell in glyphs) continuation_indent += cell.width;
             var body = render_markdown ? new Text.markdown (markdown) : new Text.plain (markdown);
             foreach (var original in body.glyphs) {
                 var cell = original;

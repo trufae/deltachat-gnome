@@ -32,9 +32,10 @@ refresh the conversation list and active tab; switching tabs refreshes that
 tab. Group/channel labels have a `#` prefix and direct chats an `@` prefix
 in the contacts list, tabs and `/list`; commands accept prefixed or plain names.
 Messages use `HH:MM <nick> text`, with a stable color for each sender
-and Markdown in the body. Continuation lines align with the body after the
-nick. Own nicks use a separate color from remote senders. Pending messages
-show `--:--` until Core reports delivery, when the timestamp updates in place.
+and Markdown in the body. In the compact layout, continuation lines align
+just after the opening `<` of the nick. Own nicks use a separate color from
+remote senders. Pending messages show `--:--` until Core reports delivery,
+when the timestamp updates in place.
 Unread contacts have a `●` marker and bold names; pinned chats have 📌 in a separate
 column. Both marker columns reserve their space so every name, time and
 grey message preview stays aligned. Open conversations are cyan and the
