@@ -55,6 +55,16 @@ private int fake_core (string mode) throws Error {
         case "is_configured": result = args.get_int_element (0) <= 2 ? "true" : "false"; break;
         case "list_transports":
             result = ("[{\"addr\":\"user%" + int64.FORMAT + "@example.org\"}]").printf (args.get_int_element (0)); break;
+        case "get_config":
+            if (mode == "terminal" && args.get_string_element (1) == "displayname") {
+                string name = "";
+                string? name_file = Environment.get_variable ("PARLA_TEST_NAME_FILE");
+                if (args.get_int_element (0) == 1 && name_file != null) FileUtils.get_contents (name_file, out name);
+                var name_node = new Json.Node (Json.NodeType.VALUE);
+                name_node.set_string (name);
+                result = Json.to_string (name_node, false);
+            }
+            break;
         case "get_chatlist_entries": result = "[10]"; break;
         case "get_chatlist_items_by_entries":
             result = "{\"10\":{\"name\":\"%s\",\"chatType\":\"%s\",\"freshMessageCounter\":%d,\"isPinned\":%s,\"lastUpdated\":1700000000000,\"summaryText2\":\"Latest message preview\"}}".printf (

@@ -32,6 +32,7 @@ internal class CliTerminal : Object {
     private class AccountState : Object {
         public int id;
         public string address = "";
+        public string self_name = "me";
         public string connection = "Checking connection";
         public bool unread_loaded;
         public HashTable<int, int> unread = new HashTable<int, int> (direct_hash, direct_equal);
@@ -223,7 +224,10 @@ Image/file links use terminal hyperlinks.
             yield core.prepare_accounts (out description, out notice);
             if (!running) return;
             current = state_for (core.rpc.account_id);
-            if (current.id > 0) current.address = (yield core.rpc.get_account_address (current.id)) ?? "";
+            if (current.id > 0) {
+                current.address = (yield core.rpc.get_account_address (current.id)) ?? "";
+                yield load_self_name (current);
+            }
             if (!running) return;
             terminal.set_view (current.view);
             activity (current, "Core", "Chatmail Core is ready.");
@@ -268,6 +272,23 @@ Image/file links use terminal hyperlinks.
             chat = editing + " · " + chat;
         }
         state.view.set_status ("%s · Account %d %s · %s".printf (state.connection, state.id, state.address, chat));
+    }
+
+    private async void load_self_name (AccountState state) {
+        if (state.id <= 0) return;
+        try {
+            string name = ((yield core.rpc.get_config ("displayname", state.id)) ?? "").strip ();
+            if (name == "") name = "me";
+            if (!running || name == state.self_name) return;
+            state.self_name = name;
+            foreach (var history in state.histories.get_values ()) history.members = null;
+            if (state == current) {
+                completion.reset ();
+                state.view.set_completion_hint ("");
+            }
+        } catch (Error e) {
+            // A profile lookup failure should not prevent using the account.
+        }
     }
 
     private void activity (AccountState state, string label, string text, Style style = Style.INFO, bool notify = false) {
@@ -413,11 +434,15 @@ Image/file links use terminal hyperlinks.
         report_unread (state);
     }
 
+    private static string sender_nick (AccountState state, Message message) {
+        return message.is_outgoing ? state.self_name : (message.sender_name ?? message.sender_address ?? "?");
+    }
+
     private void render_history (AccountState state, History history, Message[] messages, bool force = false) {
         string[] signatures = {};
         foreach (var message in messages)
             signatures += ("%d:%" + int64.FORMAT + ":%d:%s:%s:%s:%s:%s:%s:%s:%d:%s:%s:%s:%s").printf (message.id, message.timestamp, message.state,
-                message.is_outgoing.to_string (), message.sender_name ?? "", message.sender_address ?? "",
+                message.is_outgoing.to_string (), sender_nick (state, message), message.sender_address ?? "",
                 message.text ?? "", message.file_name ?? "", message.file_path ?? "", message.reactions ?? "",
                 message.quote_msg_id, message.quote_text ?? "", message.quote_sender_name ?? "",
                 message.file_mime ?? "", message.has_local_file.to_string ());
@@ -444,7 +469,7 @@ Image/file links use terminal hyperlinks.
             string time = "";
             if (options.enabled ("timestamps"))
                 time = !message.is_pending && date != null ? date.format (options.value ("time_format")) : "--:--";
-            string nick = message.sender_name ?? message.sender_address ?? "?";
+            string nick = sender_nick (state, message);
             string label = "", uri = "";
             if (message.has_file) {
                 label = message.is_image_file () ? "[Image]" : "[File: %s]".printf (message.display_file_name ());
@@ -525,6 +550,7 @@ Image/file links use terminal hyperlinks.
                 case "ContactsChanged":
                     state.contact_names.remove_all ();
                     foreach (var history in state.histories.get_values ()) history.members = null;
+                    yield load_self_name (state);
                     break;
                 case "ChatModified":
                     foreach (var history in state.histories.get_values ()) history.members = null;
@@ -611,7 +637,7 @@ Image/file links use terminal hyperlinks.
             text.append_printf ("\nMembers (%u)\n", ids.get_length ());
             for (uint i = 0; i < uint.min (ids.get_length (), 200); i++) {
                 int id = (int) ids.get_int_element (i);
-                string? name = state.contact_names[id];
+                string? name = id == 1 ? state.self_name : state.contact_names[id];
                 if (name == null) {
                     var contact = yield core.rpc.get_contact_for (state.id, id);
                     if (!running) return "";
@@ -659,11 +685,13 @@ Image/file links use terminal hyperlinks.
             if (!found) throw new IOError.NOT_FOUND ("Account is not configured");
             if (id == current.id) return;
             string address = (yield core.rpc.get_account_address (id)) ?? "";
+            var target = state_for (id);
+            yield load_self_name (target);
             yield core.rpc.select_account (id);
             if (!running) return;
             core.rpc.account_id = id;
             core.rpc.self_email = null;
-            current = state_for (id);
+            current = target;
             applying_options = true;
             options.apply (current.view);
             applying_options = false;
@@ -790,12 +818,17 @@ Image/file links use terminal hyperlinks.
             // A member's display name can contain spaces: choose the longest match.
             var history = state.histories[buffer.id];
             string rest = arg.substring (1);
-            foreach (var message in history.messages) {
-                string name = message.sender_name ?? "";
-                if (name.length > sender.length && rest.casefold ().has_prefix (name.casefold () + " ")) {
-                    sender = name;
-                    text = rest.substring (name.length).strip ();
-                }
+            string folded_rest = rest.casefold ();
+            string[] names = { state.self_name };
+            foreach (var message in history.messages)
+                if (message.sender_name != null) names += message.sender_name;
+            foreach (var name in names) {
+                if (!folded_rest.has_prefix (name.casefold () + " ")) continue;
+                string[] words = rest.split (" ", name.split (" ").length + 1);
+                string candidate = string.joinv (" ", words[0:words.length - 1]);
+                if (candidate.length <= sender.length) continue;
+                sender = candidate;
+                text = words[words.length - 1].strip ();
             }
             if (sender == "") throw new IOError.INVALID_ARGUMENT ("Specify a sender after @");
             id = 0;
@@ -808,6 +841,8 @@ Image/file links use terminal hyperlinks.
                 throw new IOError.NOT_FOUND ("Selected message is not available in this chat");
             return message;
         }
+        string sender_key = sender.casefold ();
+        string self_key = state.self_name.casefold ();
         var ids = yield core.rpc.get_message_ids_for (state.id, chat_id);
         // Search newest first in bounded batches, including older messages not in scrollback.
         for (int end = ids == null ? 0 : (int) ids.get_length (); end > 0;) {
@@ -822,9 +857,13 @@ Image/file links use terminal hyperlinks.
                     if (message.can_edit_text) return message;
                     continue;
                 }
-                if (sender == "" ? !message.is_outgoing :
-                    (message.sender_name ?? "").casefold () == sender.casefold () ||
-                    (message.sender_address ?? "").casefold () == sender.casefold ()) return message;
+                if (sender_key == "") {
+                    if (!message.is_outgoing) return message;
+                } else if (sender_key == "me") {
+                    if (message.is_outgoing) return message;
+                } else if ((message.is_outgoing && sender_key == self_key) ||
+                    (message.sender_name ?? "").casefold () == sender_key ||
+                    (message.sender_address ?? "").casefold () == sender_key) return message;
             }
             end = begin;
         }
@@ -1259,7 +1298,10 @@ Image/file links use terminal hyperlinks.
                 case "/account":
                     if (arg == "") yield list_accounts (state, buffer); else yield switch_account (arg);
                     return;
-                case "/refresh": schedule_refresh (); return;
+                case "/refresh":
+                    yield load_self_name (state);
+                    if (running && state == current) schedule_refresh ();
+                    return;
                 case "/bottom": state.view.scroll (-int.MAX); return;
                 case "/clear": buffer.clear (); return;
                 case "/close": case "/part": state.view.close_tab (buffer.id); return;

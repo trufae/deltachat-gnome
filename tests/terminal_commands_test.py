@@ -124,6 +124,9 @@ with tempfile.TemporaryDirectory(prefix="parla-commands-") as folder:
     attachment = Path(folder) / "test image.png"
     attachment.write_bytes(b"\x89PNG\r\n\x1a\n")
     env["PARLA_TEST_ATTACHMENT"] = str(attachment)
+    profile_name = Path(folder) / "profile-name"
+    profile_name.write_text("Ada Lovelace")
+    env["PARLA_TEST_NAME_FILE"] = str(profile_name)
 
     def requests(method):
         return [call for line in log.read_text().splitlines() if line.startswith("{")
@@ -163,7 +166,7 @@ with tempfile.TemporaryDirectory(prefix="parla-commands-") as folder:
         assert re.fullmatch(r"─+ 14 November 2023 ─+", date_rows[1])
         assert "Earlier own text" in terminal.lines[terminal.lines.index(date_rows[0]) + 1]
         assert "My own text" in terminal.lines[terminal.lines.index(date_rows[1]) + 1]
-        assert "--:-- <Me> My own text" in terminal.screen
+        assert "--:-- <Ada Lovelace> My own text" in terminal.screen
         assert "[pending]" not in terminal.screen
         assert any(line.startswith("       second line") for line in terminal.lines)
         assert requests("markseen_msgs")[-1]["params"] == [1, [42]]
@@ -180,7 +183,7 @@ with tempfile.TemporaryDirectory(prefix="parla-commands-") as folder:
         terminal.until("My own text")
 
         terminal.command("/refresh")
-        terminal.until("22:13 <Me> My own text")
+        terminal.until("22:13 <Ada Lovelace> My own text")
         assert [line for line in terminal.lines if line.startswith("─")] == date_rows
         terminal.command("/version")
         assert "Parla 0." not in "\n".join(terminal.lines[1:-2])
@@ -202,9 +205,9 @@ with tempfile.TemporaryDirectory(prefix="parla-commands-") as folder:
         terminal.send("\x15hello @al\t")
         assert terminal.lines[-1].startswith("› hello @Alice ")
         terminal.send("\x15@\t")
-        assert "@Alice" in terminal.screen and "@Me" in terminal.screen
+        assert "@Alice" in terminal.screen and "@Ada Lovelace" in terminal.screen
         terminal.send("\t")
-        assert terminal.lines[-1].startswith("› @Me ")
+        assert terminal.lines[-1].startswith("› @Ada Lovelace ")
 
         assert (b"\x1b]8;;" + attachment.as_uri().encode() + b"\x1b\\") in terminal.raw
         stored_attachment = attachment.with_suffix(".stored")
@@ -264,6 +267,9 @@ with tempfile.TemporaryDirectory(prefix="parla-commands-") as folder:
         assert requests("send_msg")[-1]["params"][2]["quotedMessageId"] == 42
         terminal.command("/reply @Me own reply")
         assert requests("send_msg")[-1]["params"][2]["quotedMessageId"] == 44
+        terminal.command("/reply @Ada Lovelace profile name reply")
+        assert requests("send_msg")[-1]["params"][2]["quotedMessageId"] == 44
+        assert requests("send_msg")[-1]["params"][2]["text"] == "profile name reply"
         terminal.command("/reply @Alice named reply")
         assert requests("send_msg")[-1]["params"][2]["quotedMessageId"] == 42
         terminal.command("/reply")
@@ -305,7 +311,7 @@ with tempfile.TemporaryDirectory(prefix="parla-commands-") as folder:
         assert requests("send_edit_request")[-1]["params"] == [1, 44, "/quit\nsecond line"]
         assert len(requests("send_msg")) == sent
         assert "Editing #" not in terminal.lines[-2]
-        terminal.until("<Me> /quit")
+        terminal.until("<Ada Lovelace> /quit")
 
         # Clicking an older own message edits that target, even after tab switches.
         row = next(i for i, line in enumerate(terminal.lines) if "Earlier own text" in line)
@@ -322,7 +328,7 @@ with tempfile.TemporaryDirectory(prefix="parla-commands-") as folder:
         assert terminal.lines[-1].rstrip() == "› Earlier own text revised"
         terminal.send("\r")
         assert requests("send_edit_request")[-1]["params"] == [1, 41, "Earlier own text revised"]
-        terminal.until("<Me> Earlier own text revised")
+        terminal.until("<Ada Lovelace> Earlier own text revised")
 
         # Failed updates retain edit mode and the draft for a corrected retry.
         terminal.command("/edit")
@@ -331,7 +337,7 @@ with tempfile.TemporaryDirectory(prefix="parla-commands-") as folder:
         assert terminal.lines[-1].rstrip() == "› Rejected edit"
         terminal.send("\x15Retried edit\r")
         assert requests("send_edit_request")[-1]["params"] == [1, 44, "Retried edit"]
-        terminal.until("<Me> Retried edit")
+        terminal.until("<Ada Lovelace> Retried edit")
 
         edits = len(requests("send_edit_request"))
         terminal.command("/edit")
@@ -386,6 +392,7 @@ with tempfile.TemporaryDirectory(prefix="parla-commands-") as folder:
         assert terminal.lines[-1].startswith("› /account 2")
         terminal.command("/query 10")
         terminal.until("Account 2 history")
+        terminal.until("<me> My own text")
         assert "Account 1 history" not in terminal.screen
         sent = len(requests("send_msg"))
         attachment.rename(stored_attachment)
@@ -419,6 +426,9 @@ with tempfile.TemporaryDirectory(prefix="parla-commands-") as folder:
         assert requests("send_edit_request")[-1]["params"] == [2, 44, "Account two edit"]
         terminal.command("/account 1")
         terminal.until("Account 1 history")
+        profile_name.write_text("Ada Byron")
+        terminal.command("/refresh")
+        terminal.until("<Ada Byron> Retried edit")
         terminal.command("/query Alice")
         assert requests("get_chat_id_by_contact_id")[-1]["params"] == [1, 2]
         terminal.command("/query @Alice")

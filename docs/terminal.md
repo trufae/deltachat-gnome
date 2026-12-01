@@ -33,8 +33,10 @@ tab. Group/channel labels have a `#` prefix and direct chats an `@` prefix
 in the contacts list, tabs and `/list`; commands accept prefixed or plain names.
 Messages use `HH:MM <nick> text`, with a stable color for each sender
 and Markdown in the body. In the compact layout, continuation lines align
-just after the opening `<` of the nick. Own nicks use a separate color from
-remote senders. Pending messages show `--:--` until Core reports delivery,
+just after the opening `<` of the nick. Your messages use your profile's
+Name or `me` when the field is empty. Edit it under **Profile → Name** in GTK
+and run `/refresh` in the terminal to reload it. Your nick uses a separate
+color from remote senders. Pending messages show `--:--` until Core reports delivery,
 when the timestamp updates in place.
 Unicode dividers mark the start of each local calendar day. They use the
 same date labels as GTK, such as `3 June` or `3 June 2023`.
@@ -86,7 +88,8 @@ forward or paste them.
 if there is no selection. Edits and reactions also use the focused message.
 `/reply` alone enters selection mode: j/k or arrows move between messages,
 Enter selects one and prepares `/reply ` in the input, and Escape cancels.
-`/reply @USER TEXT` targets that user's latest message; `/reply #ID TEXT`
+`/reply @USER TEXT` targets that user's latest message. Use your profile name
+or `@me` for your own messages. `/reply #ID TEXT`
 targets an explicit message in the current chat. Default/sender lookup
 searches older history in batches if the target is outside the visible
 100-message scrollback.
