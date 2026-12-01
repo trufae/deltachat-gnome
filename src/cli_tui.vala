@@ -63,7 +63,7 @@ internal class CliTerminal : Object {
 /copy                       Copy selected messages to the session clipboard
 /paste                      Forward copied messages to this chat
 /forward [CHAT]             Pick messages, then enter CHAT or ACCOUNT_ID:CHAT
-/edit                      Edit selected/last editable own message; Enter updates, Escape cancels
+/edit                      Pick a message to edit. Enter updates, Escape cancels
 /reply [TEXT]               Reply to selected/latest incoming message; no text selects with j/k then Enter
 /reply @USER TEXT           Reply to that user's latest message; #ID targets a message explicitly
 /react [#ID] EMOJI          Add your reaction to selected/latest incoming message
@@ -160,7 +160,9 @@ Image/file links use terminal hyperlinks.
             update_status (state);
         });
         state.view.message_selection_confirmed.connect ((buffer, action) => {
-            if (action != "/select") {
+            if (action == "/edit") {
+                begin_edit.begin (state, buffer);
+            } else if (action != "/select") {
                 buffer.editor.clear ();
                 buffer.editor.insert (action + " ");
             }
@@ -837,7 +839,7 @@ Image/file links use terminal hyperlinks.
         if (state.view.active_buffer.id == "home") state.view.scroll (-int.MAX);
     }
 
-    private async Message message_target (AccountState state, Buffer buffer, string arg, bool editable,
+    private async Message message_target (AccountState state, Buffer buffer, string arg,
                                          out string text) throws Error {
         text = arg;
         if (state.id <= 0 || !state.histories.contains (buffer.id))
@@ -888,10 +890,6 @@ Image/file links use terminal hyperlinks.
             for (int i = messages.length - 1; i >= 0; i--) {
                 var message = messages[i];
                 if (message.chat_id != chat_id || message.is_info) continue;
-                if (editable) {
-                    if (message.can_edit_text) return message;
-                    continue;
-                }
                 if (sender_key == "") {
                     if (!message.is_outgoing) return message;
                 } else if (sender_key == "me") {
@@ -902,22 +900,23 @@ Image/file links use terminal hyperlinks.
             }
             end = begin;
         }
-        throw new IOError.NOT_FOUND (editable ? "No editable message in this chat" :
+        throw new IOError.NOT_FOUND (
             sender == "" ? "No incoming message in this chat" : "No message from @" + sender);
     }
 
-    private async void begin_edit (AccountState state, Buffer buffer, string arg) throws Error {
-        if (arg != "") throw new IOError.INVALID_ARGUMENT ("Usage: /edit");
+    private async void begin_edit (AccountState state, Buffer buffer) {
         var history = state.histories[buffer.id];
-        if (state.id <= 0 || history == null) throw new IOError.NOT_INITIALIZED ("Open a conversation first");
+        int id = int.parse (buffer.selected_message_id);
+        if (history == null || id <= 0) return;
         var edit = new MessageEdit ();
         history.edit = edit;
         update_image_label (history);
         update_status (state);
         try {
-            string unused;
-            var message = yield message_target (state, buffer, "", true, out unused);
+            var message = yield core.rpc.fetch_message_for (state.id, id);
             if (!running || history.edit != edit) return;
+            if (message == null || message.id != id || message.chat_id != int.parse (buffer.id))
+                throw new IOError.NOT_FOUND ("Selected message is not available in this chat");
             if (!message.can_edit_text) throw new IOError.INVALID_ARGUMENT ("Selected message cannot be edited");
             if (buffer.editor.text != "") throw new IOError.PENDING ("Input changed while loading the message; run /edit again");
             edit.id = message.id;
@@ -925,7 +924,7 @@ Image/file links use terminal hyperlinks.
         } catch (Error e) {
             if (history.edit != edit) return;
             history.edit = null;
-            throw e;
+            if (running) reply (state, "Error: " + e.message);
         } finally {
             update_image_label (history);
             update_status (state);
@@ -959,7 +958,7 @@ Image/file links use terminal hyperlinks.
             return;
         }
         string text;
-        var message = yield message_target (state, buffer, arg, false, out text);
+        var message = yield message_target (state, buffer, arg, out text);
         if (!running) return;
         if (command == "/reply") {
             if (text == "") throw new IOError.INVALID_ARGUMENT ("Usage: /reply [@USER|#ID] TEXT");
@@ -1331,7 +1330,13 @@ Image/file links use terminal hyperlinks.
                     if (copied_messages == null) throw new IOError.NOT_FOUND ("Use /copy to copy messages first");
                     yield forward (state, copied_messages, int.parse (buffer.id));
                     return;
-                case "/edit": yield begin_edit (state, buffer, arg); return;
+                case "/edit":
+                    if (arg != "") throw new IOError.INVALID_ARGUMENT ("Usage: /edit");
+                    if (!state.histories.contains (buffer.id))
+                        throw new IOError.NOT_INITIALIZED ("Open a conversation first");
+                    if (!state.view.begin_message_selection (command))
+                        throw new IOError.NOT_FOUND ("No messages to select in this chat");
+                    return;
                 case "/invite": case "/qr": yield invite (state, buffer, arg); return;
                 case "/reply": case "/react": case "/unreact": yield message_action (state, buffer, command, arg); return;
                 case "/accounts": yield list_accounts (state, buffer); return;

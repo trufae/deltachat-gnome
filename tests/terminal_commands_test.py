@@ -307,10 +307,13 @@ with tempfile.TemporaryDirectory(prefix="parla-commands-") as folder:
         terminal.send("\r")
         assert requests("send_msg")[-1]["params"][2]["text"] == "First line\nsecond line"
 
-        # Enter updates the latest own message, preserving literal slashes/newlines.
+        # Pick an editable message, then update it with literal slashes/newlines.
         sent = len(requests("send_msg"))
         terminal.send("/ed\t")
         assert terminal.lines[-1].startswith("› /edit ")
+        terminal.send("\r")
+        terminal.until("Selecting #44")
+        assert len(requests("send_edit_request")) == 0
         terminal.send("\r")
         terminal.until("Editing #44")
         assert terminal.lines[-1].rstrip() == "› My own text"
@@ -323,7 +326,7 @@ with tempfile.TemporaryDirectory(prefix="parla-commands-") as folder:
         # Clicking an older own message edits that target, even after tab switches.
         row = next(i for i, line in enumerate(terminal.lines) if "Earlier own text" in line)
         terminal.send(f"\x1b[<0;20;{row + 1}M")
-        terminal.command("/edit")
+        terminal.send("/edit\r\r")
         assert terminal.lines[-1].rstrip() == "› Earlier own text"
         terminal.send(" revised\x1b1")
         terminal.command("/account 2")
@@ -338,7 +341,7 @@ with tempfile.TemporaryDirectory(prefix="parla-commands-") as folder:
         terminal.until("<Ada Lovelace> Earlier own text revised")
 
         # Failed updates retain edit mode and the draft for a corrected retry.
-        terminal.command("/edit")
+        terminal.send("/edit\r\r")
         terminal.send("\x15Rejected edit\r")
         assert "Editing #44" in terminal.lines[-2]
         assert terminal.lines[-1].rstrip() == "› Rejected edit"
@@ -348,6 +351,9 @@ with tempfile.TemporaryDirectory(prefix="parla-commands-") as folder:
 
         edits = len(requests("send_edit_request"))
         terminal.command("/edit")
+        terminal.send("\x1b")
+        assert terminal.lines[-1].rstrip() == "›"
+        terminal.send("/edit\r\r")
         terminal.send(" abandoned\x1b")
         assert "Editing #" not in terminal.lines[-2]
         assert terminal.lines[-1].rstrip() == "›"
@@ -356,7 +362,7 @@ with tempfile.TemporaryDirectory(prefix="parla-commands-") as folder:
         # An incoming selection is rejected instead of silently editing our last message.
         row = next(i for i, line in enumerate(terminal.lines) if "Account 1 history" in line)
         terminal.send(f"\x1b[<0;20;{row + 1}M")
-        terminal.command("/edit")
+        terminal.send("/edit\r\r")
         assert "Editing #" not in terminal.lines[-2]
         terminal.send("\x1b1")
         terminal.until("Selected message cannot be edited")
@@ -429,7 +435,7 @@ with tempfile.TemporaryDirectory(prefix="parla-commands-") as folder:
         terminal.send("\x1b")
         terminal.command("/msg 10 from account two")
         assert requests("send_msg")[-1]["params"][0:2] == [2, 10]
-        terminal.command("/edit")
+        terminal.send("/edit\r\r")
         assert terminal.lines[-1].rstrip() == "› My own text"
         terminal.send("\x15Account two edit\r")
         assert requests("send_edit_request")[-1]["params"] == [2, 44, "Account two edit"]
@@ -467,7 +473,7 @@ with tempfile.TemporaryDirectory(prefix="parla-commands-") as folder:
         terminal.command("/edit")
         assert "Editing #" not in terminal.lines[-2]
         terminal.send("\x1b1")
-        terminal.until("No editable message in this chat")
+        terminal.until("No messages to select in this chat")
         terminal.command("/edit")
         terminal.until("Open a conversation first")
         assert len(requests("send_edit_request")) == edits

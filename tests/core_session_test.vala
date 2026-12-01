@@ -80,7 +80,9 @@ private int fake_core (string mode) throws Error {
                 unread.contains ((int) args.get_int_element (0)) ? unread[(int) args.get_int_element (0)] : 2,
                 pinned[(int) args.get_int_element (0)] ? "true" : "false"); break;
         case "set_chat_visibility": pinned[(int) args.get_int_element (0)] = args.get_string_element (2) == "Pinned"; break;
-        case "get_message_ids": result = mode == "terminal" ? "[41,42,44]" : "[42]"; break;
+        case "get_message_ids":
+            result = mode == "terminal" ? (args.get_int_element (1) == 10 ? "[41,42,44]" : "[]") : "[42]";
+            break;
         case "get_messages":
             if (mode == "terminal") {
                 int account = (int) args.get_int_element (0);

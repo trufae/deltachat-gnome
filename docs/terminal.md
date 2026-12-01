@@ -88,7 +88,7 @@ and local attachments. The originals must still be available when you
 forward or paste them.
 
 `/reply TEXT` quotes the focused message, or the latest incoming message
-if there is no selection. Edits and reactions also use the focused message.
+if there is no selection. Reactions also use the focused message.
 `/reply` alone enters selection mode: j/k or arrows move between messages,
 Enter selects one and prepares `/reply ` in the input, and Escape cancels.
 `/reply @USER TEXT` targets that user's latest message. Use your profile name
@@ -97,8 +97,8 @@ targets an explicit message in the current chat. Default/sender lookup
 searches older history in batches if the target is outside the visible
 100-message scrollback.
 
-`/edit` loads the selected message into the input, or your latest editable
-message when none is selected. Change the text and press Enter to update it;
+`/edit` opens the single-message picker. Confirm a message with Enter to
+load it into the input. Change the text and press Enter to update it.
 Escape cancels. The status line shows which message is being edited. Edits
 stay with their chat and account when switching tabs, and failed updates keep
 the text for retrying. While editing, leading slashes are literal text.
