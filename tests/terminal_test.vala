@@ -284,6 +284,22 @@ private void message_format_test () {
     assert (ocean.codes (Style.OWN_NICK) == ";38;2;74;222;128;48;2;171;205;239");
 }
 
+private void separator_test () {
+    var view = new View ();
+    var buffer = view.add_tab ("chat", "Chat");
+    buffer.append_separator ("3 June 2023");
+    buffer.append_message ("12:34", "Alice", "Hello", "", "", false, true, true, true, "42");
+    var frame = view.draw (24, 10);
+    assert (frame.get_row (1).plain_text () == "───── 3 June 2023 ──────");
+    view.handle_mouse (new MouseEvent (MouseButton.LEFT, 5, 1));
+    assert (buffer.selected_message_count == 0);
+    view.handle_mouse (new MouseEvent (MouseButton.LEFT, 5, 2));
+    assert (buffer.selected_message_id == "42");
+    frame = view.draw (11, 10);
+    assert (frame.get_row (1).plain_text () == "3 June 2023");
+    assert (frame.get_row (2).plain_text ().has_prefix ("12:34"));
+}
+
 private void theme_test () {
     var shipped = new Theme ();
     foreach (var preset in Theme.PRESETS) {
@@ -665,6 +681,7 @@ int main (string[] args) {
     Test.add_func ("/terminal/contacts-tab", contacts_tab_test);
     Test.add_func ("/terminal/contacts-filter", contacts_filter_test);
     Test.add_func ("/terminal/message-format", message_format_test);
+    Test.add_func ("/terminal/separator", separator_test);
     Test.add_func ("/terminal/themes", theme_test);
     Test.add_func ("/terminal/contact-order", contacts_order_test);
     Test.add_func ("/terminal/message-selection", message_selection_test);

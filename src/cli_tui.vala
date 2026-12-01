@@ -22,6 +22,7 @@ internal class CliTerminal : Object {
         public Buffer buffer;
         public string[] signatures = {};
         public Message[] messages = {};
+        public int date_label_year;
         public string[]? members;
         public MessageEdit? edit;
         public string[] images = {};
@@ -420,7 +421,8 @@ Image/file links use terminal hyperlinks.
                 message.text ?? "", message.file_name ?? "", message.file_path ?? "", message.reactions ?? "",
                 message.quote_msg_id, message.quote_text ?? "", message.quote_sender_name ?? "",
                 message.file_mime ?? "", message.has_local_file.to_string ());
-        bool prefix = !force && history.signatures.length <= signatures.length;
+        int year = new DateTime.now_local ().get_year ();
+        bool prefix = !force && history.date_label_year == year && history.signatures.length <= signatures.length;
         for (int i = 0; prefix && i < history.signatures.length; i++)
             if (history.signatures[i] != signatures[i]) prefix = false;
         var buffer = history.buffer;
@@ -428,12 +430,20 @@ Image/file links use terminal hyperlinks.
         var selection = buffer.message_selection;
         int start = prefix ? history.signatures.length : 0;
         if (!prefix) buffer.clear ();
+        DateTime? previous_date = null;
+        for (int i = start - 1; i >= 0 && previous_date == null; i--) {
+            if (messages[i].timestamp > 0) previous_date = new DateTime.from_unix_local (messages[i].timestamp);
+        }
         for (int i = start; i < messages.length; i++) {
             var message = messages[i];
+            var date = message.timestamp > 0 ? new DateTime.from_unix_local (message.timestamp) : null;
+            if (date != null && !same_day (date, previous_date)) {
+                buffer.append_separator (format_date_label (message.timestamp));
+                previous_date = date;
+            }
             string time = "";
             if (options.enabled ("timestamps"))
-                time = !message.is_pending && message.timestamp > 0 ?
-                    new DateTime.from_unix_local (message.timestamp).format (options.value ("time_format")) : "--:--";
+                time = !message.is_pending && date != null ? date.format (options.value ("time_format")) : "--:--";
             string nick = message.sender_name ?? message.sender_address ?? "?";
             string label = "", uri = "";
             if (message.has_file) {
@@ -456,6 +466,7 @@ Image/file links use terminal hyperlinks.
         if (!prefix && offset > 0 && state.view.active_buffer == buffer) state.view.scroll (offset);
         history.signatures = signatures;
         history.messages = messages;
+        history.date_label_year = year;
     }
 
     private async void refresh () {

@@ -2351,7 +2351,7 @@ namespace Dc {
 
             loading_more_spinner.spinning = false;
             loading_more_spinner.visible = false;
-            loading_pill_label.label = MessageRow.format_date_label (msg.timestamp);
+            loading_pill_label.label = format_date_label (msg.timestamp);
             loading_more_revealer.reveal_child = true;
         }
 

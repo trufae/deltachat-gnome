@@ -113,13 +113,14 @@ class Terminal:
 
 with tempfile.TemporaryDirectory(prefix="parla-commands-") as folder:
     log = Path(folder) / "rpc.log"
-    env = dict(os.environ, TERM="xterm-256color", TZ="UTC", G_DEBUG="fatal-warnings",
+    env = dict(os.environ, TERM="xterm-256color", TZ="UTC", LC_TIME="C", G_DEBUG="fatal-warnings",
                XDG_CONFIG_HOME=folder, XDG_DATA_HOME=folder + "/data",
                XDG_CACHE_HOME=folder + "/cache", PARLA_CHECK_UPDATES="0",
                PARLA_RPC_SERVER=backend, PARLA_TEST_SERVER="terminal",
                PARLA_TEST_LOG=str(log),
                PARLA_TEST_QR_SVG=str(Path(__file__).parent / "fixtures/terminal-qr.svg"))
     env.pop("DC_ACCOUNTS_PATH", None)
+    env.pop("LC_ALL", None)
     attachment = Path(folder) / "test image.png"
     attachment.write_bytes(b"\x89PNG\r\n\x1a\n")
     env["PARLA_TEST_ATTACHMENT"] = str(attachment)
@@ -156,6 +157,12 @@ with tempfile.TemporaryDirectory(prefix="parla-commands-") as folder:
         terminal.until("Latest message preview")
         terminal.send("/PrOf\r")
         terminal.until("My own text")
+        date_rows = [line for line in terminal.lines if line.startswith("─")]
+        assert len(date_rows) == 2, date_rows
+        assert re.fullmatch(r"─+ 13 November 2023 ─+", date_rows[0])
+        assert re.fullmatch(r"─+ 14 November 2023 ─+", date_rows[1])
+        assert "Earlier own text" in terminal.lines[terminal.lines.index(date_rows[0]) + 1]
+        assert "My own text" in terminal.lines[terminal.lines.index(date_rows[1]) + 1]
         assert "--:-- <Me> My own text" in terminal.screen
         assert "[pending]" not in terminal.screen
         assert any(line.startswith("       second line") for line in terminal.lines)
@@ -174,6 +181,7 @@ with tempfile.TemporaryDirectory(prefix="parla-commands-") as folder:
 
         terminal.command("/refresh")
         terminal.until("22:13 <Me> My own text")
+        assert [line for line in terminal.lines if line.startswith("─")] == date_rows
         terminal.command("/version")
         assert "Parla 0." not in "\n".join(terminal.lines[1:-2])
         assert "1:Parla (1)" in terminal.lines[0]

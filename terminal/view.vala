@@ -77,6 +77,11 @@ namespace Parla.Terminal {
             add_text (new Text.block (value, minimum_columns, style), value.length);
         }
 
+        public void append_separator (string label) {
+            string value = limited (label, 1024);
+            add_text (new Text.separator (value), value.length);
+        }
+
         public void set_unread (int count) {
             count = int.max (0, count);
             if (unread_count == count) return;

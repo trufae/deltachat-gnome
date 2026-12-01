@@ -68,7 +68,7 @@ private int fake_core (string mode) throws Error {
             if (mode == "terminal") {
                 int account = (int) args.get_int_element (0);
                 history_reads[account] = history_reads[account] + 1;
-                result = "{\"42\":{\"kind\":\"message\",\"id\":42,\"chatId\":10,\"state\":%d,\"text\":\"Account %d history\\nsecond line\",\"sender\":{\"id\":2,\"displayName\":\"Alice\"}},\"44\":{\"kind\":\"message\",\"id\":44,\"chatId\":10,\"timestamp\":1700000000,\"state\":%d,\"text\":\"My own text\",\"sender\":{\"id\":1,\"displayName\":\"Me\"}}}".printf (seen[account] ? 16 : 10, account, history_reads[account] == 1 ? 20 : 26);
+                result = "{\"42\":{\"kind\":\"message\",\"id\":42,\"chatId\":10,\"timestamp\":1699917200,\"state\":%d,\"text\":\"Account %d history\\nsecond line\",\"sender\":{\"id\":2,\"displayName\":\"Alice\"}},\"44\":{\"kind\":\"message\",\"id\":44,\"chatId\":10,\"timestamp\":1700000000,\"state\":%d,\"text\":\"My own text\",\"sender\":{\"id\":1,\"displayName\":\"Me\"}}}".printf (seen[account] ? 16 : 10, account, history_reads[account] == 1 ? 20 : 26);
             }
             else result = "{\"42\":{\"kind\":\"message\",\"id\":42,\"chatId\":10,\"text\":\"Shared history\",\"sender\":{\"displayName\":\"Alice\"}}}";
             var parsed_messages = new Json.Parser ();
@@ -76,7 +76,7 @@ private int fake_core (string mode) throws Error {
             var map = parsed_messages.get_root ().get_object ();
             if (mode == "terminal") {
                 var older = new Json.Parser ();
-                older.load_from_data ("{\"kind\":\"message\",\"id\":41,\"chatId\":10,\"state\":26,\"text\":\"Earlier own text\",\"sender\":{\"id\":1,\"displayName\":\"Me\"}}");
+                older.load_from_data ("{\"kind\":\"message\",\"id\":41,\"chatId\":10,\"timestamp\":1699913600,\"state\":26,\"text\":\"Earlier own text\",\"sender\":{\"id\":1,\"displayName\":\"Me\"}}");
                 map.set_member ("41", older.get_root ().copy ());
                 foreach (string id in map.get_members ()) {
                     string key = ("%" + int64.FORMAT + ":%s").printf (args.get_int_element (0), id);
@@ -158,6 +158,11 @@ int main (string[] args) {
         assert (RpcParsers.parse_chat_item (10, chat).timestamp == 0);
         chat.set_int_member ("lastUpdated", 1700000000123);
         assert (RpcParsers.parse_chat_item (10, chat).timestamp == 1700000000);
+        var june = new DateTime.local (new DateTime.now_local ().get_year (), 6, 3, 12, 0, 0);
+        var last_year = june.add_years (-1);
+        assert (format_date_label (june.to_unix ()) == "3 June");
+        assert (format_date_label (last_year.to_unix ()) == "3 June %d".printf (last_year.get_year ()));
+        assert (format_date_label (0) == "");
         var core = new CoreSession ();
         assert (!core.rpc.is_connected);
         var settings = core.settings;

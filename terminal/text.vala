@@ -73,6 +73,7 @@ namespace Parla.Terminal {
         private int body_start = int.MAX;
         private int continuation_indent = 0;
         private int minimum_columns = 0;
+        private bool is_separator = false;
 
         /** Preserve diagrams such as QR codes instead of wrapping their rows. */
         public Text.block (string value, int minimum_columns, Style style = Style.NORMAL) {
@@ -86,6 +87,29 @@ namespace Parla.Terminal {
 
         public Text.plain (string value, Style style = Style.NORMAL) {
             append (value, style);
+        }
+
+        internal Text.separator (string label) {
+            is_separator = true;
+            append (label.replace ("\n", " "), Style.TIME | Style.DIM);
+        }
+
+        private Row separator_row (int columns) {
+            var row = new Row (columns);
+            int label_width = 0;
+            foreach (var cell in glyphs) label_width += cell.width;
+            int start = int.max (0, (columns - label_width) / 2);
+            if (columns >= label_width + 4) {
+                var line = Cell () { text = "─", style = Style.SEPARATOR, width = 1 };
+                for (int x = 0; x < start - 1; x++) row.put (x, line);
+                for (int x = start + label_width + 1; x < columns; x++) row.put (x, line);
+            }
+            foreach (var cell in glyphs) {
+                if (start + cell.width > columns) break;
+                row.put (start, cell);
+                start += cell.width;
+            }
+            return row;
         }
 
         public Text.link (string label, string uri, Style style = Style.UNDERLINE) {
@@ -229,6 +253,7 @@ namespace Parla.Terminal {
         }
 
         public int line_count (int columns) {
+            if (is_separator) return 1;
             if (columns < minimum_columns) return narrow_notice ().line_count (columns);
             columns = int.max (1, columns);
             int lines = 1, x = 0;
@@ -251,6 +276,10 @@ namespace Parla.Terminal {
             first_row = int.max (0, first_row);
             max_rows = int.max (1, max_rows);
             var rows = new GenericArray<Row> ();
+            if (is_separator) {
+                if (first_row == 0) rows.add (separator_row (columns));
+                return rows;
+            }
             Row? row = first_row == 0 ? new Row (columns) : null;
             int x = 0, y = 0;
             for (int i = 0; i < glyphs.length; i++) {

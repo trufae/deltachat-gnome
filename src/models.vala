@@ -6,6 +6,24 @@ namespace Dc {
         return new DateTime.from_unix_local (ts).format ("%x · %H:%M");
     }
 
+    /** A local date label, with the year included for dates outside this year. */
+    public static string format_date_label (int64 ts) {
+        if (ts <= 0) return "";
+        var date = new DateTime.from_unix_local (ts);
+        if (date == null) return "";
+        int day = date.get_day_of_month ();
+        string month = date.format ("%B");
+        int year = date.get_year ();
+        if (year == new DateTime.now_local ().get_year ()) return "%d %s".printf (day, month);
+        return "%d %s %d".printf (day, month, year);
+    }
+
+    /** True when both dates fall on the same local calendar day. */
+    public static bool same_day (DateTime? first, DateTime? second) {
+        return first != null && second != null && first.get_year () == second.get_year () &&
+            first.get_day_of_year () == second.get_day_of_year ();
+    }
+
     /* ---- JSON helpers ---- */
 
     public static string? json_str (Json.Object obj, string key) {

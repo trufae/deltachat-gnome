@@ -36,6 +36,8 @@ and Markdown in the body. In the compact layout, continuation lines align
 just after the opening `<` of the nick. Own nicks use a separate color from
 remote senders. Pending messages show `--:--` until Core reports delivery,
 when the timestamp updates in place.
+Unicode dividers mark the start of each local calendar day. They use the
+same date labels as GTK, such as `3 June` or `3 June 2023`.
 Unread contacts have a `●` marker and bold names; pinned chats have 📌 in a separate
 column. Both marker columns reserve their space so every name, time and
 grey message preview stays aligned. Open conversations are cyan and the
