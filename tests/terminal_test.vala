@@ -200,7 +200,7 @@ private void shared_history_test () {
     var home = first.add_tab ("home", "Parla"); home.closable = false;
     first.add_tab ("a", "Alice");
     first.handle_key (Key.TEXT, "first command"); first.handle_key (Key.ENTER);
-    first.handle_key (Key.SELECT_TAB, "1");
+    first.handle_key (Key.SELECT_TAB, "2");
     first.handle_key (Key.TEXT, "second message"); first.handle_key (Key.ENTER);
     first.select_tab ("home"); first.handle_key (Key.TEXT, "draft");
     first.handle_key (Key.HISTORY_PREVIOUS); assert (home.editor.text == "second message");
@@ -210,7 +210,7 @@ private void shared_history_test () {
     var second = new View (); second.input_history = history;
     var other_account = second.add_tab ("home", "Parla");
     second.handle_key (Key.UP); assert (other_account.editor.text == "second message");
-    first.handle_key (Key.ESCAPE); first.handle_key (Key.TEXT, "1");
+    first.handle_key (Key.ESCAPE); first.handle_key (Key.TEXT, "2");
     assert (first.active_buffer.id == "a");
     first.handle_key (Key.ESCAPE); first.handle_key (Key.TEXT, "x");
     assert (first.active_buffer == home && !first.close_tab ("home"));
@@ -222,15 +222,15 @@ private void contacts_tab_test () {
     view.set_contacts ({ new Contact ("a", "Alice"), new Contact ("b", "Bob", "", 2) });
     string selected = "";
     view.contact_activated.connect ((contact) => { selected = contact.id; view.add_tab (contact.id, contact.name); view.select_tab (contact.id); });
-    view.handle_key (Key.SELECT_TAB, "1");
+    view.handle_key (Key.SELECT_TAB, "2");
     var frame = view.draw (80, 24);
-    assert (frame.get_row (0).plain_text ().contains ("0:Parla"));
-    assert (frame.get_row (0).plain_text ().contains ("1:Contacts"));
+    assert (frame.get_row (0).plain_text ().contains ("1:Parla"));
+    assert (frame.get_row (0).plain_text ().contains ("2:Contacts"));
     assert (frame.get_row (3).plain_text ().has_prefix ("●    Bob"));
     assert (!frame.get_row (3).plain_text ().contains ("│"));
     view.handle_key (Key.TEXT, "j"); view.handle_key (Key.ENTER);
     assert (selected == "b" && view.active_buffer.id == "b");
-    view.handle_key (Key.SELECT_TAB, "1"); view.draw (80, 24);
+    view.handle_key (Key.SELECT_TAB, "2"); view.draw (80, 24);
     view.handle_mouse (new MouseEvent (MouseButton.LEFT, 40, 2));
     assert (selected == "a");
     assert (!view.close_tab (View.CONTACTS_TAB));
@@ -409,12 +409,12 @@ private void irc_layout_test () {
     var theme = new Theme ();
     assert (ansi.contains ("mAlice"));
     assert (theme.codes (Style.ACTIVE_TAB | Style.UNREAD_TAB) == theme.codes (Style.ACTIVE_TAB));
-    assert (ansi.contains ("\033[0;1" + theme.codes (Style.ACTIVE_TAB) + "m 0:Alice (2) "));
+    assert (ansi.contains ("\033[0;1" + theme.codes (Style.ACTIVE_TAB) + "m 1:Alice (2) "));
     Row history = frame.get_row (1);
     bob.set_unread (3);
     frame = view.draw (80, 24);
     assert (frame.get_row (1) == history);
-    assert (renderer.render (frame).contains ("\033[0;1" + theme.codes (Style.UNREAD_TAB) + "m 1:Bob (3) "));
+    assert (renderer.render (frame).contains ("\033[0;1" + theme.codes (Style.UNREAD_TAB) + "m 2:Bob (3) "));
     bob.set_unread (0);
     alice.editor.insert ("saved draft");
     view.handle_key (Key.FOCUS);
@@ -491,24 +491,24 @@ private void tab_overflow_test () {
     view.add_tab ("c", "Carol");
 
     string strip = view.draw (11, 12).get_row (0).plain_text ();
-    assert (strip.contains ("0:Parla") && !strip.has_prefix ("«") && strip.has_suffix ("»"));
+    assert (strip.contains ("1:Parla") && !strip.has_prefix ("«") && strip.has_suffix ("»"));
     view.handle_key (Key.NEXT_TAB);
     strip = view.draw (11, 12).get_row (0).plain_text ();
-    assert (strip == "« 1:Alice »");
+    assert (strip == "« 2:Alice »");
     assert (view.draw (2, 12).get_row (0).plain_text () == "«»");
 
     view.handle_key (Key.PREVIOUS_TAB);
     view.handle_key (Key.PREVIOUS_TAB);
     strip = view.draw (11, 12).get_row (0).plain_text ();
-    assert (strip.contains ("3:Carol") && strip.has_prefix ("«") && !strip.has_suffix ("»"));
+    assert (strip.contains ("4:Carol") && strip.has_prefix ("«") && !strip.has_suffix ("»"));
     strip = view.draw (38, 12).get_row (0).plain_text ();
-    assert (strip.contains ("2:朋友") && !strip.contains ("«") && !strip.contains ("»"));
+    assert (strip.contains ("3:朋友") && !strip.contains ("«") && !strip.contains ("»"));
 
     var wide = new View ();
     wide.add_tab ("a", "猫");
     wide.add_tab ("b", "X");
     assert (wide.draw (11, 12).get_row (0).plain_text ().has_suffix ("»"));
-    assert (wide.draw (12, 12).get_row (0).plain_text ().has_suffix (" 1:X "));
+    assert (wide.draw (12, 12).get_row (0).plain_text ().has_suffix (" 2:X "));
 }
 
 private int column_of (string line, string text) {

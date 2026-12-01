@@ -280,7 +280,7 @@ g: group private/group chats · a: A–Z/recent
 p: pin/unpin · Mouse wheel: move one row
 Ctrl-B/F or Page Up/Down: page through contacts
 /: start command · Esc: edit input · Ctrl-G: focus list
-Esc+0..9: switch tab · Ctrl-P/N or Alt-Left/Right: previous/next
+Esc+1..9 (0 for 10): switch tab · Ctrl-P/N or Alt-Left/Right: previous/next
 """;
         public InputHistory input_history { get; set; default = new InputHistory (); }
         public signal void invalidated ();
@@ -624,8 +624,10 @@ Esc+0..9: switch tab · Ctrl-P/N or Alt-Left/Right: previous/next
                 }
                 contacts_focus = false; body_dirty = footer_dirty = true; break;
             case Key.SELECT_TAB:
-                int index;
-                if (int.try_parse (text, out index) && index >= 0 && index < tabs.length)
+                int number;
+                if (!int.try_parse (text, out number)) return;
+                int index = number == 0 ? 9 : number - 1;
+                if (index >= 0 && index < tabs.length)
                     select_tab (tabs.get (index).id);
                 return;
             case Key.NEXT_TAB: case Key.PREVIOUS_TAB:
@@ -916,7 +918,7 @@ Esc+0..9: switch tab · Ctrl-P/N or Alt-Left/Right: previous/next
                 string badge = tab.unread_count > 0 ? " (%d)".printf (tab.unread_count) : "";
                 Style style = tab.unread_count > 0 ? Style.UNREAD_TAB | Style.BOLD : Style.TAB;
                 if (i == selected_tab) style |= Style.ACTIVE_TAB | Style.BOLD;
-                labels[i] = new Text.plain (" %d:%s%s ".printf (i, tab.title.replace ("\n", " "), badge), style);
+                labels[i] = new Text.plain (" %d:%s%s ".printf (i + 1, tab.title.replace ("\n", " "), badge), style);
                 foreach (var cell in labels[i].glyphs) widths[i] += cell.width;
             }
 
