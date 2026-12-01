@@ -176,6 +176,7 @@ meson compile -C builddir-cli
 
 This build does not require GTK, libadwaita or WebKit. On macOS it also uses
 the system Foundation framework. Use `-Dcli=false` for a GUI-only build.
+On Linux, install `shared-mime-info` so the terminal can recognize dropped images.
 Interactive terminals open the TUI with a welcome in the Parla tab, connection
 activity, notifications, and a summary of unread conversations. Type `/help`
 for commands and keyboard shortcuts. Click contacts or tabs to

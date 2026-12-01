@@ -1327,12 +1327,22 @@ Image/file links use terminal hyperlinks.
         int count = history.images.length;
         var deletion = history.deletion;
         history.buffer.input_mode = deletion != null ? "delete" : history.edit != null ? "edit" : "";
-        history.buffer.input_hint = deletion == null ? "" :
-            deletion.checking ? "Checking deletion options… · Esc cancels" :
-            deletion.saving ? "Deleting…" :
-            (deletion.allow_everyone ? "Type me or everyone" : "Type me to delete locally") + " · Enter confirms · Esc cancels";
-        history.buffer.input_attachment = history.buffer.input_mode != "" || count == 0 ? "" :
-            (count == 1 ? "[Image]" : "[Image] ×%d".printf (count));
+        // Keep generated strings alive through the property setters on older valac releases.
+        string hint = "";
+        if (deletion != null) {
+            if (deletion.checking) hint = "Checking deletion options… · Esc cancels";
+            else if (deletion.saving) hint = "Deleting…";
+            else {
+                string choice = deletion.allow_everyone ? "Type me or everyone" : "Type me to delete locally";
+                hint = choice + " · Enter confirms · Esc cancels";
+            }
+        }
+        history.buffer.input_hint = hint;
+
+        string attachment = "";
+        if (history.buffer.input_mode == "" && count > 0)
+            attachment = count == 1 ? "[Image]" : "[Image] ×%d".printf (count);
+        history.buffer.input_attachment = attachment;
     }
 
     private async void send_images (AccountState state, History history, string caption) throws Error {
