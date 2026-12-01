@@ -395,6 +395,10 @@ with tempfile.TemporaryDirectory(prefix="parla-commands-") as folder:
         terminal.send(f"\x1b[<0;20;{last_row}M\x1b[<32;20;{first_row}M\x1b[<0;20;{first_row}m")
         terminal.until("Selected #42 (2 messages)")
         terminal.command("/copy")
+        terminal.until("Selecting #42 (2 messages)")
+        assert terminal.lines[-1].startswith("copy› j/k move")
+        terminal.send("\r")
+        assert terminal.lines[-1].strip() == chat_prompt
         forwards = len(requests("forward_messages"))
         terminal.command("/forward #Profile 1 chat")
         assert [request["params"] for request in requests("forward_messages")[forwards:]] == [[1, [42, 44], 10]]

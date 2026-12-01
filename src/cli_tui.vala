@@ -68,7 +68,7 @@ internal class CliTerminal : Object {
 /join CHAT                  Open an existing conversation by ID or name
 /msg CHAT_ID TEXT           Send to a conversation in this account
 /select                     Move with j/k, extend with J/K, confirm with Enter
-/copy                       Copy selected messages to the session clipboard
+/copy                       Pick messages to copy to the session clipboard
 /paste                      Forward copied messages to this chat
 /forward [CHAT]             Pick messages, then enter CHAT or ACCOUNT_ID:CHAT
 /delete                    Pick messages, then choose who to delete them for
@@ -177,6 +177,8 @@ Image/file links use terminal hyperlinks.
                 begin_edit.begin (state, buffer);
             } else if (action == "/delete") {
                 begin_delete.begin (state, buffer);
+            } else if (action == "/copy") {
+                copy_messages (state, buffer);
             } else if (action != "/select") {
                 buffer.editor.clear ();
                 buffer.editor.insert (action + " ");
@@ -1015,6 +1017,17 @@ Image/file links use terminal hyperlinks.
         return new MessageBatch (state.id, int.parse (buffer.id), (owned) ids);
     }
 
+    private void copy_messages (AccountState state, Buffer buffer) {
+        try {
+            var batch = selected_messages (state, buffer);
+            copied_messages = batch;
+            reply (state, "Copied %d message%s. Open a destination chat and use /paste to forward.".printf (
+                batch.ids.length, batch.ids.length == 1 ? "" : "s"));
+        } catch (Error e) {
+            reply (state, "Error: " + e.message);
+        }
+    }
+
     private async void begin_delete (AccountState state, Buffer buffer) {
         var history = state.histories[buffer.id];
         if (history == null) return;
@@ -1383,8 +1396,8 @@ Image/file links use terminal hyperlinks.
                     if (arg != "") throw new IOError.INVALID_ARGUMENT ("Usage: /contacts");
                     state.view.focus_contacts ();
                     return;
-                case "/select":
-                    if (arg != "") throw new IOError.INVALID_ARGUMENT ("Usage: /select");
+                case "/select": case "/copy": case "/delete":
+                    if (arg != "") throw new IOError.INVALID_ARGUMENT ("Usage: " + command);
                     if (!state.histories.contains (buffer.id) || !state.view.begin_message_selection (command, true))
                         throw new IOError.NOT_FOUND ("No messages to select in this chat");
                     return;
@@ -1396,23 +1409,12 @@ Image/file links use terminal hyperlinks.
                         yield forward (state, selected_messages (state, buffer), 0, arg);
                     }
                     return;
-                case "/copy":
-                    if (arg != "") throw new IOError.INVALID_ARGUMENT ("Usage: /copy");
-                    copied_messages = selected_messages (state, buffer);
-                    reply (state, "Copied %d message%s. Open a destination chat and use /paste to forward.".printf (
-                        copied_messages.ids.length, copied_messages.ids.length == 1 ? "" : "s"));
-                    return;
                 case "/paste":
                     if (arg != "") throw new IOError.INVALID_ARGUMENT ("Usage: /paste");
                     if (!state.histories.contains (buffer.id))
                         throw new IOError.NOT_INITIALIZED ("Open the destination conversation first");
                     if (copied_messages == null) throw new IOError.NOT_FOUND ("Use /copy to copy messages first");
                     yield forward (state, copied_messages, int.parse (buffer.id));
-                    return;
-                case "/delete":
-                    if (arg != "") throw new IOError.INVALID_ARGUMENT ("Usage: /delete");
-                    if (!state.histories.contains (buffer.id) || !state.view.begin_message_selection (command, true))
-                        throw new IOError.NOT_FOUND ("No messages to select in this chat");
                     return;
                 case "/edit":
                     if (arg != "") throw new IOError.INVALID_ARGUMENT ("Usage: /edit");

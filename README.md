@@ -201,8 +201,8 @@ incoming message. `/reply` alone opens a single-message picker. Drop a local
 picture into an open conversation to attach it as `[Image]`. Type a caption
 if you want one, then press Enter to send. Image and file attachments link
 to local files.
-Use `/copy`, open the destination chat on either account, and run `/paste`
-to forward the messages. `/forward` opens the message picker and prompts for
+Use `/copy` to pick messages, confirm with Enter, then run `/paste` in the
+destination chat. `/forward` opens the message picker and prompts for
 a destination chat. Use `/forward CHAT` or `/forward ACCOUNT_ID:CHAT` to send
 the current selection directly.
 `/theme` lists `default`, `ocean`, `forest`, `ember`, `ansi`, and `mono`;

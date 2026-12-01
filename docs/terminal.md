@@ -79,9 +79,11 @@ Shift-Up/Down extend the range. Enter confirms the selection and Escape
 restores the previous one. The status line shows the focused message ID
 and the count for a range. Escape outside the picker clears the selection.
 
-`/copy` saves the selection in Parla's session clipboard. Open a destination
-chat, switching accounts with `/account ID` if needed, and run `/paste` to
-forward it. A bare `/forward` opens the same picker as `/select`. After
+`/copy` opens the picker. Press Enter to save the selection in Parla's
+session clipboard. Open the destination chat, switching accounts with
+`/account ID` if needed, and run `/paste` to forward the messages.
+
+A bare `/forward` opens the same picker as `/select`. After
 confirming the selection, enter a chat name or ID, or use `ACCOUNT_ID:CHAT`
 to choose a chat on another account. `/forward CHAT` can also send a current
 selection directly. Messages are sent in
