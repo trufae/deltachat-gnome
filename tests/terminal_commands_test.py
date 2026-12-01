@@ -228,7 +228,7 @@ with tempfile.TemporaryDirectory(prefix="parla-commands-") as folder:
         dropped_path = str(attachment).replace(" ", "\\ ")
         sent = len(requests("send_msg"))
         terminal.send(dropped_path)
-        assert terminal.lines[-1].strip() == f"{chat_prompt} [Image]"
+        assert terminal.lines[-1].strip() == f"{chat_prompt} [Image]", terminal.lines[-1]
         assert len(requests("send_msg")) == sent
         terminal.send("\r")
         image = requests("send_msg")[-1]["params"]
