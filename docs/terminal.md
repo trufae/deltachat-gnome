@@ -304,14 +304,16 @@ while a button is held. Mouse reporting is disabled when the session closes.
 | Ctrl-N / Ctrl-P or Alt-Right / Alt-Left | Next / previous tab |
 | Ctrl-B / Ctrl-F or Page Up / Page Down | Page up / down through message history |
 | Enter | Submit the draft or update the message being edited |
-| Alt-Enter / Ctrl-J | Insert a newline |
+| Shift-Enter / Alt-Enter / Ctrl-J | Insert a newline |
 | Left / Right, Home / End, Backspace / Delete | Edit the draft |
 | Escape | Return focus to input, cancel an edit or message selection, or clear its target |
 | Ctrl-L | Force a redraw |
 | Ctrl-C / Ctrl-D | Request exit |
 
-The input grows to five visible rows and scrolls around the caret. Bracketed
-paste inserts literal text in one event; embedded newlines never submit it.
+Shift-Enter works in terminals that distinguish it from Enter. Alt-Enter
+and Ctrl-J also insert newlines. The input grows to five visible rows and
+scrolls around the caret. Bracketed paste inserts literal text in one event.
+Embedded newlines never submit the draft.
 Contact time/preview columns hide below 48 columns, leaving room for names.
 No function keys are bound. The status line shows account, chat, unread count,
 connection state and scroll offset; binding help is in `/help`. Input recall

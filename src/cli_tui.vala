@@ -87,7 +87,7 @@ Esc+1..9 selects a tab. Esc+0 selects tab 10. Esc+x or middle-click closes a tab
 Ctrl-N/P or Alt-Right/Left switch tabs. Ctrl-W deletes the word before the caret.
 Ctrl-B/F or Page Up/Down scroll history; the wheel scrolls one row.
 Up/Down recall shared input history. Ctrl-U clears the draft.
-Enter sends; Alt-Enter/Ctrl-J inserts a newline. Ctrl-L redraws.
+Enter sends. Shift-Enter, Alt-Enter, or Ctrl-J inserts a newline. Ctrl-L redraws.
 Drop local images into a conversation to attach them. Escape removes queued images.
 Use //text to send a literal leading slash.
 /set chat_info=on shows members and disappearing message settings.

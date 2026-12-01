@@ -113,6 +113,19 @@ private void input_test () {
     assert (keys[count + 1] == Key.CLOSE_TAB && keys[count + 2] == Key.PAGE_UP && keys[count + 3] == Key.PAGE_DOWN);
     assert (keys[count + 4] == Key.FOCUS && keys[count + 5] == Key.COMPLETE);
     assert (keys[count + 6] == Key.PREVIOUS_TAB && keys[count + 7] == Key.NEXT_TAB);
+    count = keys.length;
+    input.feed ("\033[13;".data);
+    assert (keys.length == count);
+    input.feed ("2u\033[27;2;13~\033[13u\033[13;2:3u\033[57414;130u".data);
+    assert (keys.length == count + 4);
+    assert (keys[count] == Key.NEWLINE && keys[count + 1] == Key.NEWLINE);
+    assert (keys[count + 2] == Key.ENTER && keys[count + 3] == Key.NEWLINE);
+    count = keys.length;
+    input.feed ("\033[106;5u\033[112;5u\033[110;5u\033[50;3u\033[120;3u\033[27u\033[9;2u\033[1;129A\033[?1u".data);
+    assert (keys.length == count + 8);
+    assert (keys[count] == Key.NEWLINE && keys[count + 1] == Key.PREVIOUS_TAB && keys[count + 2] == Key.NEXT_TAB);
+    assert (keys[count + 3] == Key.SELECT_TAB && values[count + 3] == "2" && keys[count + 4] == Key.CLOSE_TAB);
+    assert (keys[count + 5] == Key.ESCAPE && keys[count + 6] == Key.COMPLETE_PREVIOUS && keys[count + 7] == Key.UP);
 }
 
 private void editor_test () {

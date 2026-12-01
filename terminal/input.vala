@@ -25,6 +25,9 @@ namespace Parla.Terminal {
     /** Incremental UTF-8 / VT input decoder. Paste is one text event, never a
      * sequence of commands, even when it contains newlines or control bytes. */
     public class Input : Object {
+        private const int SHIFT = 1;
+        private const int ALT = 2;
+        private const int CTRL = 4;
         public signal void key (Key code, string text);
         public signal void mouse (MouseEvent event);
         /** Return true to consume a paste or an unframed burst of printable text. */
@@ -70,6 +73,126 @@ namespace Parla.Terminal {
             mouse (new MouseEvent (code, x - 1, y - 1, final == 'M', (button & 32) != 0, (button & 4) != 0));
         }
 
+        private static int keyboard_modifiers (string value) {
+            if (value == "") return 0;
+            string[] fields = value.split (":", 2);
+            int encoded = 1;
+            if (fields[0] != "" && (!int.try_parse (fields[0], out encoded) || encoded < 1)) return -1;
+            if (fields.length == 2 && fields[1] != "1" && fields[1] != "2") return -1;
+            return (encoded - 1) & ~(64 | 128); // Num Lock and Caps Lock.
+        }
+
+        private void modified_key (string sequence) {
+            string[] fields = sequence.substring (0, sequence.length - 1).split (";");
+            int code = 0, modifiers = 0;
+            if (sequence.has_suffix ("u")) {
+                if (fields.length == 0) return;
+                string[] codes = fields[0].split (":", 2);
+                if (codes.length == 0 || !int.try_parse (codes[0], out code)) return;
+                if (fields.length > 1) modifiers = keyboard_modifiers (fields[1]);
+            } else {
+                // xterm modifyOtherKeys.
+                if (fields.length != 3 || !int.try_parse (fields[2], out code)) return;
+                modifiers = keyboard_modifiers (fields[1]);
+            }
+            if (modifiers < 0) return;
+
+            if (code == 13 || code == 57414) { // Return or keypad Enter.
+                if (modifiers == 0) key (Key.ENTER, "");
+                else if ((modifiers & ~(SHIFT | ALT)) == 0) key (Key.NEWLINE, "");
+                return;
+            }
+            if (code == 9 && modifiers == SHIFT) { key (Key.COMPLETE_PREVIOUS, ""); return; }
+            if ((code == 8 || code == 127) && (modifiers & ~(SHIFT | CTRL)) == 0) {
+                key (Key.BACKSPACE, "");
+                return;
+            }
+
+            if (code >= 57417 && code <= 57426) {
+                string[] keypad = { "D", "C", "A", "B", "5~", "6~", "H", "F", "2~", "3~" };
+                string motion = keypad[code - 57417];
+                if (modifiers == 0) control_sequence (motion);
+                else if (motion.length == 1) control_sequence ("1;%d%s".printf (modifiers + 1, motion));
+                return;
+            }
+            if (modifiers == ALT) {
+                if (code >= '0' && code <= '9') key (Key.SELECT_TAB, ((unichar) code).to_string ());
+                else if (code == 'x') key (Key.CLOSE_TAB, "");
+                return;
+            }
+            if ((modifiers & ~SHIFT) == CTRL) {
+                if (code >= 'a' && code <= 'z') code -= 'a' - 'A';
+                if (code >= '@' && code <= '_') emit_character ((unichar) (code & 31));
+                return;
+            }
+            if (modifiers != 0 || code <= 0 || code > 0x10ffff) return;
+            const string KEYPAD_TEXT = "0123456789./*-+=,";
+            if (code >= 57399 && code <= 57416 && code != 57414) {
+                int index = code - 57399 - (code > 57414 ? 1 : 0);
+                code = KEYPAD_TEXT[index];
+            }
+            // Unhandled Kitty functional keys are private-use code points.
+            if ((code < 57344 || code > 63743) && ((unichar) code).validate ())
+                emit_character ((unichar) code);
+        }
+
+        private void control_sequence (owned string sequence) {
+            if (sequence.has_prefix ("<")) { mouse_sequence (sequence); return; }
+            if (sequence.has_suffix ("u") || (sequence.has_prefix ("27;") && sequence.has_suffix ("~"))) {
+                modified_key (sequence);
+                return;
+            }
+            int separator = sequence.index_of_char (';');
+            if (separator >= 0) {
+                char final = sequence[sequence.length - 1];
+                string number = sequence.substring (0, separator);
+                int modifiers = keyboard_modifiers (sequence.substring (separator + 1, sequence.length - separator - 2));
+                if (modifiers < 0) return;
+                if (modifiers != 0) sequence = "%s;%d%c".printf (number, modifiers + 1, final);
+                else if (final != '~' && number == "1") sequence = final.to_string ();
+                else sequence = number + final.to_string ();
+            }
+            switch (sequence) {
+            case "200~": pasting = true; break;
+            case "A": key (Key.UP, ""); break;
+            case "B": key (Key.DOWN, ""); break;
+            case "1;2A": key (Key.SHIFT_UP, ""); break;
+            case "1;2B": key (Key.SHIFT_DOWN, ""); break;
+            case "C": key (Key.RIGHT, ""); break;
+            case "D": key (Key.LEFT, ""); break;
+            case "H": case "1~": case "7~": key (Key.HOME, ""); break;
+            case "F": case "4~": case "8~": key (Key.END, ""); break;
+            case "3~": key (Key.DELETE, ""); break;
+            case "5~": key (Key.PAGE_UP, ""); break;
+            case "6~": key (Key.PAGE_DOWN, ""); break;
+            case "Z": key (Key.COMPLETE_PREVIOUS, ""); break;
+            case "1;3D": key (Key.PREVIOUS_TAB, ""); break;
+            case "1;3C": key (Key.NEXT_TAB, ""); break;
+            }
+        }
+
+        private void emit_character (unichar c) {
+            switch (c) {
+            case 3: case 4: key (Key.QUIT, ""); break;
+            case 2: key (Key.PAGE_UP, ""); break;
+            case 6: key (Key.PAGE_DOWN, ""); break;
+            case 7: key (Key.FOCUS, ""); break;
+            case 23: key (Key.DELETE_WORD, ""); break;
+            case 9: key (Key.COMPLETE, ""); break;
+            case 14: key (Key.NEXT_TAB, ""); break;
+            case 16: key (Key.PREVIOUS_TAB, ""); break;
+            case 21: key (Key.CLEAR_INPUT, ""); break;
+            case 10: key (Key.NEWLINE, ""); break;
+            case 13: key (Key.ENTER, ""); break;
+            case 1: key (Key.HOME, ""); break;
+            case 5: key (Key.END, ""); break;
+            case 12: key (Key.REDRAW, ""); break;
+            case 8: case 127: key (Key.BACKSPACE, ""); break;
+            case 27: key (Key.ESCAPE, ""); break;
+            default: if (!c.iscntrl ()) key (Key.TEXT, c.to_string ()); break;
+            }
+        }
+
         private void decode () {
             while (pending.length > 0) {
                 if (pasting) {
@@ -107,27 +230,7 @@ namespace Parla.Terminal {
                         }
                         string sequence = pending.substring (2, end - 1);
                         pending = pending.substring (end + 1);
-                        if (sequence.has_prefix ("<")) {
-                            mouse_sequence (sequence);
-                            continue;
-                        }
-                        switch (sequence) {
-                        case "200~": pasting = true; break;
-                        case "A": key (Key.UP, ""); break;
-                        case "B": key (Key.DOWN, ""); break;
-                        case "1;2A": key (Key.SHIFT_UP, ""); break;
-                        case "1;2B": key (Key.SHIFT_DOWN, ""); break;
-                        case "C": key (Key.RIGHT, ""); break;
-                        case "D": key (Key.LEFT, ""); break;
-                        case "H": case "1~": case "7~": key (Key.HOME, ""); break;
-                        case "F": case "4~": case "8~": key (Key.END, ""); break;
-                        case "3~": key (Key.DELETE, ""); break;
-                        case "5~": key (Key.PAGE_UP, ""); break;
-                        case "6~": key (Key.PAGE_DOWN, ""); break;
-                        case "Z": key (Key.COMPLETE_PREVIOUS, ""); break;
-                        case "1;3D": key (Key.PREVIOUS_TAB, ""); break;
-                        case "1;3C": key (Key.NEXT_TAB, ""); break;
-                        }
+                        control_sequence (sequence);
                         continue;
                     }
                     pending = pending.substring (1); key (Key.ESCAPE, ""); continue;
@@ -136,24 +239,7 @@ namespace Parla.Terminal {
                 if (c == (unichar) (-2)) return;
                 if (c == (unichar) (-1)) { pending = pending.substring (1); continue; }
                 pending = pending.substring (c.to_string ().length);
-                switch (c) {
-                case 3: case 4: key (Key.QUIT, ""); break;
-                case 2: key (Key.PAGE_UP, ""); break;
-                case 6: key (Key.PAGE_DOWN, ""); break;
-                case 7: key (Key.FOCUS, ""); break;
-                case 23: key (Key.DELETE_WORD, ""); break;
-                case 9: key (Key.COMPLETE, ""); break;
-                case 14: key (Key.NEXT_TAB, ""); break;
-                case 16: key (Key.PREVIOUS_TAB, ""); break;
-                case 21: key (Key.CLEAR_INPUT, ""); break;
-                case 10: key (Key.NEWLINE, ""); break;
-                case 13: key (Key.ENTER, ""); break;
-                case 1: key (Key.HOME, ""); break;
-                case 5: key (Key.END, ""); break;
-                case 12: key (Key.REDRAW, ""); break;
-                case 8: case 127: key (Key.BACKSPACE, ""); break;
-                default: if (!c.iscntrl ()) key (Key.TEXT, c.to_string ()); break;
-                }
+                emit_character (c);
             }
         }
     }

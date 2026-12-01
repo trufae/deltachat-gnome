@@ -54,7 +54,7 @@ class Terminal:
                 self.pending = self.pending[end + 2:]
                 continue
             if self.pending.startswith("\x1b"):
-                match = re.match(r"\x1b\[([0-9;?]*)([A-Za-z~])", self.pending)
+                match = re.match(r"\x1b\[([0-9;?<>]*)([A-Za-z~])", self.pending)
                 if not match:
                     break
                 args, command = match.groups()
@@ -299,6 +299,13 @@ with tempfile.TemporaryDirectory(prefix="parla-commands-") as folder:
         terminal.command("/reply #999 unavailable")
         assert len(requests("send_msg")) == sent
         terminal.send("\x15")
+
+        terminal.send("First line\x1b[13;2usecond line")
+        assert terminal.lines[-2].rstrip() == "› First line"
+        assert terminal.lines[-1].strip() == "second line"
+        assert len(requests("send_msg")) == sent
+        terminal.send("\r")
+        assert requests("send_msg")[-1]["params"][2]["text"] == "First line\nsecond line"
 
         # Enter updates the latest own message, preserving literal slashes/newlines.
         sent = len(requests("send_msg"))
