@@ -32,7 +32,10 @@ internal class CliTerminal : Object {
     private class AccountState : Object {
         public int id;
         public string address = "";
-        public string self_name = "me";
+        public string display_name = "";
+        public string self_name { get { return display_name == "" ? "me" : display_name; } }
+        public bool name_command_pending;
+        public uint name_generation;
         public string connection = "Checking connection";
         public bool unread_loaded;
         public HashTable<int, int> unread = new HashTable<int, int> (direct_hash, direct_equal);
@@ -45,11 +48,12 @@ internal class CliTerminal : Object {
         public AccountState (int id) { this.id = id; }
     }
     private const string[] COMMANDS = { "account", "accounts", "bottom", "clear", "close", "color", "contacts", "copy", "edit", "forward", "help",
-        "info", "invite", "join", "list", "msg", "part", "paste", "qr", "query", "quit", "react", "refresh", "reply", "select",
+        "info", "invite", "join", "list", "msg", "name", "part", "paste", "qr", "query", "quit", "react", "refresh", "reply", "select",
         "set", "theme", "unreact", "version", "window" };
     private const string HELP_TEXT = """# Parla commands
 /help [COMMAND]             Show help
 /account [ID|next|prev]      List or switch accounts; /accounts also lists them
+/name [NAME]                Show or change the current profile name. /name "" clears it
 /contacts                   Open or focus the Contacts tab
 /list [FILTER]              List conversations in this account
 /query [NAME|ADDRESS|ID]    Open/start a chat; no argument closes this tab
@@ -274,21 +278,52 @@ Image/file links use terminal hyperlinks.
         state.view.set_status ("%s · Account %d %s · %s".printf (state.connection, state.id, state.address, chat));
     }
 
+    private void update_display_name (AccountState state, string value) {
+        string name = value.replace ("\n", " ").strip ();
+        if (state.display_name == name) return;
+        state.display_name = name;
+        foreach (var history in state.histories.get_values ()) history.members = null;
+        if (state == current) {
+            completion.reset ();
+            state.view.set_completion_hint ("");
+        }
+    }
+
     private async void load_self_name (AccountState state) {
-        if (state.id <= 0) return;
+        if (state.id <= 0 || state.name_command_pending) return;
+        uint generation = ++state.name_generation;
         try {
-            string name = ((yield core.rpc.get_config ("displayname", state.id)) ?? "").strip ();
-            if (name == "") name = "me";
-            if (!running || name == state.self_name) return;
-            state.self_name = name;
-            foreach (var history in state.histories.get_values ()) history.members = null;
-            if (state == current) {
-                completion.reset ();
-                state.view.set_completion_hint ("");
-            }
+            string name = (yield core.rpc.get_config ("displayname", state.id)) ?? "";
+            if (running && generation == state.name_generation) update_display_name (state, name);
         } catch (Error e) {
             // A profile lookup failure should not prevent using the account.
         }
+    }
+
+    private async void name_command (AccountState state, string arg) throws Error {
+        if (state.id <= 0) throw new IOError.NOT_INITIALIZED ("Select an account first");
+        if (state.name_command_pending) throw new IOError.PENDING ("A profile name request is already in progress");
+        state.name_command_pending = true;
+        // An earlier refresh must not overwrite the result of this command.
+        state.name_generation++;
+        try {
+            string name;
+            if (arg == "") {
+                name = (yield core.rpc.get_config ("displayname", state.id)) ?? "";
+            } else {
+                name = arg == "\"\"" ? "" : arg.replace ("\n", " ").strip ();
+                yield core.rpc.batch_set_config ("displayname", name, state.id);
+            }
+            if (!running) return;
+            update_display_name (state, name);
+            if (state.display_name == "") {
+                reply (state, arg == "" ? "Profile name is empty. Your messages show <me>." :
+                    "Cleared the profile name. Your messages show <me>.");
+            } else {
+                reply (state, (arg == "" ? "Profile name = " : "Changed profile name to ") + state.display_name);
+            }
+            if (state == current) schedule_refresh ();
+        } finally { state.name_command_pending = false; }
     }
 
     private void activity (AccountState state, string label, string text, Style style = Style.INFO, bool notify = false) {
@@ -1265,6 +1300,7 @@ Image/file links use terminal hyperlinks.
                 case "/color": color (state, buffer, arg); return;
                 case "/theme": theme (state, buffer, arg); return;
                 case "/info": reply (state, yield load_info (state, buffer)); return;
+                case "/name": yield name_command (state, arg); return;
                 case "/contacts":
                     if (arg != "") throw new IOError.INVALID_ARGUMENT ("Usage: /contacts");
                     state.view.focus_contacts ();

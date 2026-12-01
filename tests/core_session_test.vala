@@ -65,6 +65,13 @@ private int fake_core (string mode) throws Error {
                 result = Json.to_string (name_node, false);
             }
             break;
+        case "batch_set_config":
+            if (mode == "terminal" && args.get_int_element (0) == 1) {
+                string? name = json_str (args.get_object_element (1), "displayname");
+                string? name_file = Environment.get_variable ("PARLA_TEST_NAME_FILE");
+                if (name != null && name_file != null) FileUtils.set_contents (name_file, name);
+            }
+            break;
         case "get_chatlist_entries": result = "[10]"; break;
         case "get_chatlist_items_by_entries":
             result = "{\"10\":{\"name\":\"%s\",\"chatType\":\"%s\",\"freshMessageCounter\":%d,\"isPinned\":%s,\"lastUpdated\":1700000000000,\"summaryText2\":\"Latest message preview\"}}".printf (

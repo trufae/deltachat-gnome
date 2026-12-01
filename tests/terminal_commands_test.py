@@ -429,6 +429,17 @@ with tempfile.TemporaryDirectory(prefix="parla-commands-") as folder:
         profile_name.write_text("Ada Byron")
         terminal.command("/refresh")
         terminal.until("<Ada Byron> Retried edit")
+        terminal.command("/name")
+        terminal.send("\x1b1")
+        terminal.until("Profile name = Ada Byron")
+        terminal.send("\x1b3")
+        terminal.command("/name Grace Hopper")
+        assert requests("batch_set_config")[-1]["params"] == [1, {"displayname": "Grace Hopper"}]
+        terminal.until("<Grace Hopper> Retried edit")
+        terminal.command('/name ""')
+        assert requests("batch_set_config")[-1]["params"] == [1, {"displayname": ""}]
+        assert profile_name.read_text() == ""
+        terminal.until("<me> Retried edit")
         terminal.command("/query Alice")
         assert requests("get_chat_id_by_contact_id")[-1]["params"] == [1, 2]
         terminal.command("/query @Alice")
