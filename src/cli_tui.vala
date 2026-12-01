@@ -72,7 +72,7 @@ internal class CliTerminal : Object {
 Tab completes /commands, options and @members; Shift-Tab cycles backwards.
 Ctrl-G focuses contacts; j/k or arrows select, Enter opens.
 In contacts: ? shows keys, g groups private/group chats, a toggles A–Z/recent, p pins/unpins.
-Esc+x or middle-click closes a tab; Esc+1..9 (0 for 10) selects a tab.
+Esc+0..9 selects a tab. Parla is tab 0. Esc+x or middle-click closes a tab.
 Alt-Left/Right switch tabs. Ctrl-W deletes the word before the caret.
 Ctrl-B/F or Page Up/Down scroll history; the wheel scrolls one row.
 Ctrl-P/N or Up/Down recall shared input history; Ctrl-U clears the draft.

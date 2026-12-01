@@ -137,7 +137,7 @@ with tempfile.TemporaryDirectory(prefix="parla-commands-") as folder:
         assert "#Profile 1 chat · 2 unread · /join 10" in terminal.screen
         assert "Your conversations are up to date." in terminal.screen
         assert "Parla commands" not in terminal.screen
-        terminal.send("\x1b2")
+        terminal.send("\x1b1")
         terminal.until("Profile 1 chat")
         assert "[focus]" not in terminal.screen
         assert "22:13" in terminal.lines[2] and "Latest message preview" in terminal.lines[2]
@@ -151,7 +151,7 @@ with tempfile.TemporaryDirectory(prefix="parla-commands-") as folder:
         assert "0 unread" in terminal.lines[-2]
         # A bare /query closes the current chat tab instead of opening the picker.
         terminal.command("/query 10")
-        terminal.until("3:#Profile 1 chat")
+        terminal.until("2:#Profile 1 chat")
         terminal.command("/query")
         assert "#Profile 1 chat" not in terminal.lines[0]
         assert "My own text" not in terminal.screen
@@ -162,14 +162,14 @@ with tempfile.TemporaryDirectory(prefix="parla-commands-") as folder:
         terminal.until("22:13 <Me> My own text")
         terminal.command("/version")
         assert "Parla 0." not in "\n".join(terminal.lines[1:-2])
-        assert "1:Parla (1)" in terminal.lines[0]
-        terminal.send("\x1b1")
+        assert "0:Parla (1)" in terminal.lines[0]
+        terminal.send("\x1b0")
         terminal.until("Parla 0.")
-        terminal.send("\x1b3\x10")
+        terminal.send("\x1b2\x10")
         assert terminal.lines[-1].startswith("› /version")  # Shared recall.
         terminal.send("\x15hello world\x17")
         assert terminal.lines[-1].rstrip() == "› hello"
-        assert "3:#Profile 1 chat" in terminal.lines[0]
+        assert "2:#Profile 1 chat" in terminal.lines[0]
         terminal.send("\x15/vers\t")
         assert terminal.lines[-1].startswith("› /version ")
         terminal.send("\x15hello @al\t")
@@ -247,12 +247,12 @@ with tempfile.TemporaryDirectory(prefix="parla-commands-") as folder:
         terminal.send(f"\x1b[<0;20;{row + 1}M")
         terminal.command("/edit")
         assert terminal.lines[-1].rstrip() == "› Earlier own text"
-        terminal.send(" revised\x1b1")
+        terminal.send(" revised\x1b0")
         terminal.command("/account 2")
         terminal.command("/query 10")
         assert "Editing #" not in terminal.lines[-2]
         terminal.command("/account 1")
-        terminal.send("\x1b3")
+        terminal.send("\x1b2")
         terminal.until("Editing #41")
         assert terminal.lines[-1].rstrip() == "› Earlier own text revised"
         terminal.send("\r")
@@ -280,14 +280,14 @@ with tempfile.TemporaryDirectory(prefix="parla-commands-") as folder:
         terminal.send(f"\x1b[<0;20;{row + 1}M")
         terminal.command("/edit")
         assert "Editing #" not in terminal.lines[-2]
-        terminal.send("\x1b1")
+        terminal.send("\x1b0")
         terminal.until("Selected message cannot be edited")
-        terminal.send("\x1b3\x15\x1b")
+        terminal.send("\x1b2\x15\x1b")
         assert len(requests("send_edit_request")) == edits
         assert len(requests("send_msg")) == sent
 
-        terminal.send("\x1b2")
-        assert "2:Contacts" in terminal.lines[0]
+        terminal.send("\x1b1")
+        assert "1:Contacts" in terminal.lines[0]
         assert "[focus]" not in terminal.lines[1]
         terminal.send("gap")
         assert "Pinned" in terminal.screen
@@ -326,10 +326,10 @@ with tempfile.TemporaryDirectory(prefix="parla-commands-") as folder:
         attachment.rename(stored_attachment)
         terminal.command("/paste")
         assert len(requests("send_msg")) == sent, "pasted part of a range with a missing attachment"
-        terminal.send("\x1b1")
+        terminal.send("\x1b0")
         terminal.until("Download the attachment for #44")
         stored_attachment.rename(attachment)
-        terminal.send("\x1b3")
+        terminal.send("\x1b2")
         terminal.command("/paste")
         copied = [request["params"] for request in requests("send_msg")[sent:]]
         assert [message[:2] for message in copied] == [[2, 10], [2, 10]]
@@ -367,22 +367,22 @@ with tempfile.TemporaryDirectory(prefix="parla-commands-") as folder:
         terminal.command("/query new@example.org")
         assert requests("create_contact")[-1]["params"][:2] == [1, "new@example.org"]
         assert requests("create_chat_by_contact_id")[-1]["params"] == [1, 3]
-        assert "4:@Alice" in terminal.lines[0]
+        assert "3:@Alice" in terminal.lines[0]
         edits = len(requests("send_edit_request"))
         terminal.command("/edit")
         assert "Editing #" not in terminal.lines[-2]
-        terminal.send("\x1b1")
+        terminal.send("\x1b0")
         terminal.until("No editable message in this chat")
         terminal.command("/edit")
         terminal.until("Open a conversation first")
         assert len(requests("send_edit_request")) == edits
-        terminal.send("\x15\x1b4")
+        terminal.send("\x15\x1b3")
         terminal.send("\x1bx")
-        assert "4:@Alice" not in terminal.lines[0]
-        terminal.send("\x1b3")
+        assert "3:@Alice" not in terminal.lines[0]
+        terminal.send("\x1b2")
         terminal.command("/invite")
         assert requests("get_chat_securejoin_qr_code")[-1]["params"] == [1, 10]
-        terminal.send("\x1b1")
+        terminal.send("\x1b0")
         terminal.until("https://i.delta.chat/#example")
         assert "QR code (37 columns × 19 rows" in terminal.screen
         assert "▄" in terminal.screen and "▀" in terminal.screen
@@ -400,10 +400,10 @@ with tempfile.TemporaryDirectory(prefix="parla-commands-") as folder:
         assert actual == expected, (actual ^ expected)
         terminal.command("/invite self")
         assert requests("get_chat_securejoin_qr_code")[-1]["params"] == [1, None]
-        terminal.send("\x1b3")
+        terminal.send("\x1b2")
         terminal.command("/part")
         assert "Profile 1 chat" not in terminal.lines[0]
-        terminal.send("\x1b1")
+        terminal.send("\x1b0")
         terminal.send("\x02")
         assert "[scroll " in terminal.lines[-2]
         terminal.send("\x06")
@@ -420,15 +420,15 @@ with tempfile.TemporaryDirectory(prefix="parla-commands-") as folder:
     assert "theme=ocean" in saved and "color_status=#123456:#abcdef" in saved, saved
     terminal = Terminal(env)
     try:
-        terminal.until("2:Contacts")
+        terminal.until("1:Contacts")
         terminal.until("Account 1 user1@example.org")
         assert "Contacts" not in terminal.lines[1]  # Contacts only appears in its own tab.
         assert b"38;2;18;52;86;48;2;171;205;239" in terminal.raw
         terminal.command("/query 10")
         terminal.until("Disappearing messages")
-        terminal.send("\x1b2")
-        assert "Group chats" in terminal.screen and "A–Z" in terminal.lines[1]
         terminal.send("\x1b1")
+        assert "Group chats" in terminal.screen and "A–Z" in terminal.lines[1]
+        terminal.send("\x1b0")
         terminal.command("/theme")
         terminal.until("Themes: default, ocean, forest, ember, ansi, mono")
         terminal.send("\x15/theme fo\t")
@@ -485,11 +485,11 @@ with tempfile.TemporaryDirectory(prefix="parla-commands-") as folder:
 
         terminal.command("/window contacts")
         emit("IncomingMsg", unread=3)
-        terminal.until("1:Parla (1)")
+        terminal.until("0:Parla (1)")
         assert "Contacts (3)" in terminal.lines[0]
-        terminal.send("\x1b1")
+        terminal.send("\x1b0")
         terminal.until("3 unread messages in 1 conversation.")
-        assert "1:Parla (" not in terminal.lines[0]
+        assert "0:Parla (" not in terminal.lines[0]
         emit("MsgsNoticed", unread=0)
         terminal.until("You're all caught up. No unread messages.")
 
@@ -505,7 +505,7 @@ with tempfile.TemporaryDirectory(prefix="parla-commands-") as folder:
         terminal.until("4 unread messages in 1 conversation.")
         assert "#Profile 2 chat · 4 unread · /join 10" in terminal.screen
         assert "Server maintenance" not in terminal.screen
-        assert "1:Parla (" not in terminal.lines[0]
+        assert "0:Parla (" not in terminal.lines[0]
 
         terminal.command("/help")
         terminal.send("\x02")

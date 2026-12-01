@@ -46,8 +46,9 @@ displayed incoming messages as read and clears its unread marker.
 
 Commands work from every chat. Their replies and errors go to the permanent
 Parla tab, which gets an unread marker when output arrives in the background.
-Esc+1 selects Parla. `/help` lists commands and keys; `/version` prints the
-version; `/quit` exits. `/part` and a bare `/query` close the current tab. Reopening
+Esc+0 selects Parla and Esc+1 selects Contacts. `/help` lists commands and
+keys, `/version` prints the version, and `/quit` exits. `/part` and a bare
+`/query` close the current tab. Reopening
 a contact restores its draft, history and scroll position for this session.
 Use `//text` to send a literal leading slash.
 
@@ -267,7 +268,7 @@ while a button is held. Mouse reporting is disabled when the session closes.
 | Ctrl-G | Toggle contact selection; j/k or arrows move, Enter opens |
 | g / a / p in Contacts | Group chats / alphabetical vs recent / pin or unpin |
 | Esc+x / middle-click a tab | Close tab; preserve its draft for reopening |
-| Esc+1…9 / Esc+0 | Select tab 1…9 / tab 10 |
+| Esc+0…9 | Select the tab with that number |
 | Ctrl-W / Ctrl-U | Delete the previous word / clear input |
 | Click a contact / tab | Open the conversation / select the tab |
 | Click the input | Focus input and place the caret |

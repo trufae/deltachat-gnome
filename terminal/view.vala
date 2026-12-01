@@ -280,7 +280,7 @@ g: group private/group chats · a: A–Z/recent
 p: pin/unpin · Mouse wheel: move one row
 Ctrl-B/F or Page Up/Down: page through contacts
 /: start command · Esc: edit input · Ctrl-G: focus list
-Esc+1..9 (0 for 10): switch tab · Alt-Left/Right: previous/next
+Esc+0..9: switch tab · Alt-Left/Right: previous/next
 """;
         public InputHistory input_history { get; set; default = new InputHistory (); }
         public signal void invalidated ();
@@ -624,9 +624,9 @@ Esc+1..9 (0 for 10): switch tab · Alt-Left/Right: previous/next
                 }
                 contacts_focus = false; body_dirty = footer_dirty = true; break;
             case Key.SELECT_TAB:
-                int number = int.parse (text);
-                int index = number == 0 ? 9 : number - 1;
-                if (index >= 0 && index < tabs.length) select_tab (tabs.get (index).id);
+                int index;
+                if (int.try_parse (text, out index) && index >= 0 && index < tabs.length)
+                    select_tab (tabs.get (index).id);
                 return;
             case Key.NEXT_TAB: case Key.PREVIOUS_TAB:
                 if (tabs.length > 0) {
@@ -925,7 +925,7 @@ Esc+1..9 (0 for 10): switch tab · Alt-Left/Right: previous/next
         }
 
         private string tab_label (Buffer tab, int index) {
-            return " %d:%s".printf (index + 1, tab.title) + (tab.unread_count > 0 ? " (%d)".printf (tab.unread_count) : "") + " ";
+            return " %d:%s".printf (index, tab.title) + (tab.unread_count > 0 ? " (%d)".printf (tab.unread_count) : "") + " ";
         }
 
         private void paint_contacts () {
