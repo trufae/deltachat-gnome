@@ -251,7 +251,7 @@ private void contacts_tab_test () {
 }
 
 private void message_format_test () {
-    var message = new Text.message ("12:34", "Alice", "one\ntwo and a longer message", "", "Alice");
+    var message = new Text.message ("12:34", "Alice", "one\n \ttwo and a longer message", "", "Alice");
     var rows = message.wrap (25);
     assert (rows.get (0).plain_text ().strip () == "12:34 <Alice> one");
     assert (rows.get (1).plain_text () == "       two and a longer m");
@@ -260,6 +260,13 @@ private void message_format_test () {
     rows = new Text.message ("", "猫", "abcdef").wrap (9);
     assert (rows.get (0).plain_text () == "<猫> abcd");
     assert (rows.get (1).plain_text ().has_prefix (" ef"));
+    var wrapped = new Text.message ("", "me", "1234   5678    \n    last           ");
+    rows = wrapped.wrap (9);
+    assert (rows.length == 3 && rows.get (1).plain_text ().has_prefix (" 5678"));
+    assert (rows.get (2).plain_text ().has_prefix (" last"));
+    for (int width = 1; width < 24; width++) assert (wrapped.wrap (width).length == wrapped.line_count (width));
+    rows = new Text.message ("", "me", "```\n  indented\n```").wrap (24);
+    assert (rows.get (1).plain_text ().has_prefix ("   indented"));
     var block = new Text.block ("▄▄\n▀▀", 2, Style.QR);
     assert (block.wrap (1).get (0).plain_text () == "[");
     assert (block.wrap (3).get (0).plain_text ().has_prefix ("▄▄"));

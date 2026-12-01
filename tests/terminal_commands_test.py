@@ -405,7 +405,7 @@ with tempfile.TemporaryDirectory(prefix="parla-commands-") as folder:
         terminal.command("/paste")
         copied = [request["params"] for request in requests("send_msg")[sent:]]
         assert [message[:2] for message in copied] == [[2, 10], [2, 10]]
-        assert [message[2]["text"] for message in copied] == ["Account 1 history\nsecond line", "Retried edit"]
+        assert [message[2]["text"] for message in copied] == ["Account 1 history\n  second line", "Retried edit"]
         assert copied[1][2]["file"] == str(attachment)
         assert copied[1][2]["filename"] == "test image.png"
 
@@ -415,7 +415,7 @@ with tempfile.TemporaryDirectory(prefix="parla-commands-") as folder:
         terminal.command("/forward 1:#Profile 1 chat")
         forwarded = [request["params"] for request in requests("send_msg")[sent:]]
         assert [message[:2] for message in forwarded] == [[1, 10], [1, 10]]
-        assert [message[2]["text"] for message in forwarded] == ["Account 2 history\nsecond line", "My own text"]
+        assert [message[2]["text"] for message in forwarded] == ["Account 2 history\n  second line", "My own text"]
         assert "Account 2 user2@example.org" in terminal.lines[-2]
         terminal.send("\x1b")
         terminal.command("/msg 10 from account two")

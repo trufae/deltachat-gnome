@@ -85,7 +85,7 @@ private int fake_core (string mode) throws Error {
             if (mode == "terminal") {
                 int account = (int) args.get_int_element (0);
                 history_reads[account] = history_reads[account] + 1;
-                result = "{\"42\":{\"kind\":\"message\",\"id\":42,\"chatId\":10,\"timestamp\":1699917200,\"state\":%d,\"text\":\"Account %d history\\nsecond line\",\"sender\":{\"id\":2,\"displayName\":\"Alice\"}},\"44\":{\"kind\":\"message\",\"id\":44,\"chatId\":10,\"timestamp\":1700000000,\"state\":%d,\"text\":\"My own text\",\"sender\":{\"id\":1,\"displayName\":\"Me\"}}}".printf (seen[account] ? 16 : 10, account, history_reads[account] == 1 ? 20 : 26);
+                result = "{\"42\":{\"kind\":\"message\",\"id\":42,\"chatId\":10,\"timestamp\":1699917200,\"state\":%d,\"text\":\"Account %d history\\n  second line\",\"sender\":{\"id\":2,\"displayName\":\"Alice\"}},\"44\":{\"kind\":\"message\",\"id\":44,\"chatId\":10,\"timestamp\":1700000000,\"state\":%d,\"text\":\"My own text\",\"sender\":{\"id\":1,\"displayName\":\"Me\"}}}".printf (seen[account] ? 16 : 10, account, history_reads[account] == 1 ? 20 : 26);
             }
             else result = "{\"42\":{\"kind\":\"message\",\"id\":42,\"chatId\":10,\"text\":\"Shared history\",\"sender\":{\"displayName\":\"Alice\"}}}";
             var parsed_messages = new Json.Parser ();

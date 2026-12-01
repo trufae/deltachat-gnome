@@ -33,7 +33,8 @@ tab. Group/channel labels have a `#` prefix and direct chats an `@` prefix
 in the contacts list, tabs and `/list`; commands accept prefixed or plain names.
 Messages use `HH:MM <nick> text`, with a stable color for each sender
 and Markdown in the body. In the compact layout, continuation lines align
-just after the opening `<` of the nick. Your messages use your profile's
+just after the opening `<` of the nick. Leading spaces are trimmed from
+continued prose. Code keeps its indentation. Your messages use your profile's
 Name or `me` when the field is empty. Run `/name` to see it, `/name New Name`
 to change it, or `/name ""` to clear it. GTK edits the same field under
 **Profile → Name**. Run `/refresh` in the terminal to reload a change made

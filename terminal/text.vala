@@ -72,6 +72,7 @@ namespace Parla.Terminal {
         internal Cell[] glyphs = {};
         private int body_start = int.MAX;
         private int continuation_indent = 0;
+        private bool trim_continuations = false;
         private int minimum_columns = 0;
         private bool is_separator = false;
 
@@ -148,6 +149,7 @@ namespace Parla.Terminal {
             append (nick.replace ("\n", " "), color | Style.BOLD);
             append (compact ? "> " : ">\n", Style.DIM | Style.TIME);
             body_start = glyphs.length;
+            trim_continuations = compact;
             var body = render_markdown ? new Text.markdown (markdown) : new Text.plain (markdown);
             foreach (var original in body.glyphs) {
                 var cell = original;
@@ -252,18 +254,32 @@ namespace Parla.Terminal {
             }
         }
 
+        private int skip_continuation_space (int index) {
+            if (!trim_continuations || index < body_start) return index;
+            // Explicit line breaks and code indentation carry meaning.
+            while (index < glyphs.length && glyphs[index].text != "\n" &&
+                   !(Style.CODE in glyphs[index].style) && glyphs[index].text.get_char ().isspace ())
+                index++;
+            return index;
+        }
+
         public int line_count (int columns) {
             if (is_separator) return 1;
             if (columns < minimum_columns) return narrow_notice ().line_count (columns);
             columns = int.max (1, columns);
             int lines = 1, x = 0;
             for (int i = 0; i < glyphs.length; i++) {
-                var cell = glyphs[i];
-                int indent = i >= body_start ? int.min (continuation_indent, int.max (0, columns - 2)) : 0;
-                if (cell.text == "\n") { lines++; x = indent; continue; }
-                int width = int.min (cell.width, columns);
-                if (x + width > columns) { lines++; x = indent; }
-                x += width;
+                if (glyphs[i].text == "\n" || x + int.min (glyphs[i].width, columns) > columns) {
+                    i = skip_continuation_space (i);
+                    if (i == glyphs.length) break;
+                    lines++;
+                    x = i >= body_start ? int.min (continuation_indent, int.max (0, columns - 2)) : 0;
+                    if (glyphs[i].text == "\n") {
+                        i = skip_continuation_space (i + 1) - 1;
+                        continue;
+                    }
+                }
+                x += int.min (glyphs[i].width, columns);
             }
             return lines;
         }
@@ -283,16 +299,21 @@ namespace Parla.Terminal {
             Row? row = first_row == 0 ? new Row (columns) : null;
             int x = 0, y = 0;
             for (int i = 0; i < glyphs.length; i++) {
-                var cell = glyphs[i];
-                if (cell.width > columns) { cell.text = "?"; cell.width = 1; }
-                if (cell.text == "\n" || x + cell.width > columns) {
+                if (glyphs[i].text == "\n" || x + int.min (glyphs[i].width, columns) > columns) {
+                    i = skip_continuation_space (i);
+                    if (i == glyphs.length) break;
                     if (row != null) rows.add (row);
                     if (rows.length >= max_rows) return rows;
                     y++;
                     row = y >= first_row ? new Row (columns) : null;
                     x = i >= body_start ? int.min (continuation_indent, int.max (0, columns - 2)) : 0;
-                    if (cell.text == "\n") continue;
+                    if (glyphs[i].text == "\n") {
+                        i = skip_continuation_space (i + 1) - 1;
+                        continue;
+                    }
                 }
+                var cell = glyphs[i];
+                if (cell.width > columns) { cell.text = "?"; cell.width = 1; }
                 if (row != null) row.put (x, cell);
                 x += cell.width;
             }
