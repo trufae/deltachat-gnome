@@ -504,6 +504,28 @@ with tempfile.TemporaryDirectory(prefix="parla-commands-") as folder:
         terminal.command("/invite self")
         assert requests("get_chat_securejoin_qr_code")[-1]["params"] == [1, None]
         terminal.send("\x1b3")
+
+        terminal.command("/delete")
+        terminal.until("delete› j/k move")
+        terminal.send("K\r")
+        terminal.until("delete› Type me to delete locally")
+        terminal.send("everyone\r")
+        assert not requests("delete_messages") and not requests("delete_messages_for_all")
+        terminal.send("\x15me\r")
+        assert requests("delete_messages")[-1]["params"] == [1, [42, 44]]
+        assert "Account 1 history" not in terminal.screen and "Retried edit" not in terminal.screen
+
+        terminal.send("/delete\r\r")
+        terminal.until("delete› Type me or everyone")
+        terminal.send("\x1b")
+        assert terminal.lines[-1].strip() == "›"
+        assert not requests("delete_messages_for_all")
+        terminal.send("/delete\r\r")
+        terminal.until("delete› Type me or everyone")
+        terminal.send("everyone\r")
+        assert requests("delete_messages_for_all")[-1]["params"] == [1, [41]]
+        assert "Earlier own text" not in terminal.screen
+
         terminal.command("/part")
         assert "Profile 1 chat" not in terminal.lines[0]
         terminal.send("\x1b1")

@@ -18,6 +18,13 @@ internal class CliTerminal : Object {
             this.ids = (owned) ids;
         }
     }
+    private class MessageDelete : Object {
+        public MessageBatch batch;
+        public bool checking = true;
+        public bool allow_everyone;
+        public bool saving;
+        public MessageDelete (MessageBatch batch) { this.batch = batch; }
+    }
     private class History : Object {
         public Buffer buffer;
         public string[] signatures = {};
@@ -25,6 +32,7 @@ internal class CliTerminal : Object {
         public int date_label_year;
         public string[]? members;
         public MessageEdit? edit;
+        public MessageDelete? deletion;
         public string[] images = {};
         public bool sending_images;
         public History (Buffer buffer) { this.buffer = buffer; }
@@ -47,7 +55,7 @@ internal class CliTerminal : Object {
         public HashTable<int, bool> reacting = new HashTable<int, bool> (direct_hash, direct_equal);
         public AccountState (int id) { this.id = id; }
     }
-    private const string[] COMMANDS = { "account", "accounts", "bottom", "clear", "close", "color", "contacts", "copy", "edit", "forward", "help",
+    private const string[] COMMANDS = { "account", "accounts", "bottom", "clear", "close", "color", "contacts", "copy", "delete", "edit", "forward", "help",
         "info", "invite", "join", "list", "msg", "name", "part", "paste", "qr", "query", "quit", "react", "refresh", "reply", "select",
         "set", "theme", "unreact", "version", "window" };
     private const string HELP_TEXT = """# Parla commands
@@ -63,6 +71,7 @@ internal class CliTerminal : Object {
 /copy                       Copy selected messages to the session clipboard
 /paste                      Forward copied messages to this chat
 /forward [CHAT]             Pick messages, then enter CHAT or ACCOUNT_ID:CHAT
+/delete                    Pick messages, then choose who to delete them for
 /edit                      Pick a message to edit. Enter updates, Escape cancels
 /reply [TEXT]               Reply to selected/latest incoming message; no text selects with j/k then Enter
 /reply @USER TEXT           Reply to that user's latest message; #ID targets a message explicitly
@@ -147,7 +156,11 @@ Image/file links use terminal hyperlinks.
         state.view.input_cancelled.connect ((buffer) => {
             var history = state.histories[buffer.id];
             if (history == null) return;
-            if (history.edit != null) {
+            if (history.deletion != null) {
+                if (history.deletion.saving) return;
+                history.deletion = null;
+                buffer.editor.clear ();
+            } else if (history.edit != null) {
                 if (history.edit.saving) return;
                 history.edit = null;
                 buffer.editor.clear ();
@@ -162,6 +175,8 @@ Image/file links use terminal hyperlinks.
         state.view.message_selection_confirmed.connect ((buffer, action) => {
             if (action == "/edit") {
                 begin_edit.begin (state, buffer);
+            } else if (action == "/delete") {
+                begin_delete.begin (state, buffer);
             } else if (action != "/select") {
                 buffer.editor.clear ();
                 buffer.editor.insert (action + " ");
@@ -1000,6 +1015,60 @@ Image/file links use terminal hyperlinks.
         return new MessageBatch (state.id, int.parse (buffer.id), (owned) ids);
     }
 
+    private async void begin_delete (AccountState state, Buffer buffer) {
+        var history = state.histories[buffer.id];
+        if (history == null) return;
+        try {
+            var deletion = new MessageDelete (selected_messages (state, buffer));
+            history.deletion = deletion;
+            update_composer (history);
+            try {
+                deletion.allow_everyone = yield core.rpc.can_delete_messages_for_everyone_for (
+                    state.id, deletion.batch.ids);
+            } catch (Error e) {
+                if (running && history.deletion == deletion)
+                    reply (state, "Could not check whether you can delete for everyone: " + e.message);
+            }
+            if (!running || history.deletion != deletion) return;
+            deletion.checking = false;
+            update_composer (history);
+        } catch (Error e) {
+            if (running) reply (state, "Error: " + e.message);
+        }
+    }
+
+    private async void save_delete (AccountState state, History history, string scope) throws Error {
+        var deletion = history.deletion;
+        if (deletion.checking || deletion.saving) throw new IOError.PENDING ("A deletion request is in progress");
+        if (scope != "me" && (scope != "everyone" || !deletion.allow_everyone))
+            throw new IOError.INVALID_ARGUMENT (deletion.allow_everyone ? "Enter me or everyone" : "Enter me to delete locally");
+        var buffer = history.buffer;
+        var ids = deletion.batch.ids;
+        var selected = buffer.get_selected_message_ids ();
+        bool unchanged = ids.length == selected.length;
+        for (int i = 0; unchanged && i < ids.length; i++) unchanged = ids[i].to_string () == selected[i];
+        if (!unchanged) {
+            history.deletion = null;
+            update_composer (history);
+            reply (state, "Selection changed. Run /delete again.");
+            return;
+        }
+        deletion.saving = true;
+        update_composer (history);
+        try {
+            if (scope == "everyone") yield core.rpc.delete_messages_for_all_for (state.id, ids);
+            else yield core.rpc.delete_messages_for (state.id, ids);
+            history.deletion = null;
+            if (!running) return;
+            reply (state, "Deleted %d message%s for %s".printf (ids.length, ids.length == 1 ? "" : "s",
+                scope == "everyone" ? "everyone" : "you"));
+            if (state == current) schedule_refresh ();
+        } finally {
+            deletion.saving = false;
+            update_composer (history);
+        }
+    }
+
     private async void forward (AccountState state, MessageBatch batch, int chat_id,
                                 owned string? destination = null) throws Error {
         if (forwarding) throw new IOError.PENDING ("Forwarding is already in progress");
@@ -1216,7 +1285,7 @@ Image/file links use terminal hyperlinks.
 
     private bool attach_images (AccountState state, Buffer buffer, string text) {
         var history = state.histories[buffer.id];
-        if (history == null || history.edit != null) return false;
+        if (history == null || history.edit != null || history.deletion != null) return false;
         string candidate = text.strip ();
         if (candidate == "" || !(candidate[0] == '/' || candidate[0] == '\'' ||
                                  candidate[0] == '"' || candidate.has_prefix ("file://"))) return false;
@@ -1243,8 +1312,13 @@ Image/file links use terminal hyperlinks.
 
     private void update_composer (History history) {
         int count = history.images.length;
-        history.buffer.input_mode = history.edit == null ? "" : "edit";
-        history.buffer.input_attachment = history.edit != null || count == 0 ? "" :
+        var deletion = history.deletion;
+        history.buffer.input_mode = deletion != null ? "delete" : history.edit != null ? "edit" : "";
+        history.buffer.input_hint = deletion == null ? "" :
+            deletion.checking ? "Checking deletion options… · Esc cancels" :
+            deletion.saving ? "Deleting…" :
+            (deletion.allow_everyone ? "Type me or everyone" : "Type me to delete locally") + " · Enter confirms · Esc cancels";
+        history.buffer.input_attachment = history.buffer.input_mode != "" || count == 0 ? "" :
             (count == 1 ? "[Image]" : "[Image] ×%d".printf (count));
     }
 
@@ -1284,6 +1358,10 @@ Image/file links use terminal hyperlinks.
         completion.reset ();
         try {
             var history = state.histories[buffer.id];
+            if (history != null && history.deletion != null) {
+                yield save_delete (state, history, text.strip ());
+                return;
+            }
             if (history != null && history.edit != null) {
                 yield save_edit (state, history, text);
                 return;
@@ -1330,6 +1408,11 @@ Image/file links use terminal hyperlinks.
                         throw new IOError.NOT_INITIALIZED ("Open the destination conversation first");
                     if (copied_messages == null) throw new IOError.NOT_FOUND ("Use /copy to copy messages first");
                     yield forward (state, copied_messages, int.parse (buffer.id));
+                    return;
+                case "/delete":
+                    if (arg != "") throw new IOError.INVALID_ARGUMENT ("Usage: /delete");
+                    if (!state.histories.contains (buffer.id) || !state.view.begin_message_selection (command, true))
+                        throw new IOError.NOT_FOUND ("No messages to select in this chat");
                     return;
                 case "/edit":
                     if (arg != "") throw new IOError.INVALID_ARGUMENT ("Usage: /edit");

@@ -15,6 +15,7 @@ private int fake_core (string mode) throws Error {
     var message_maps = new HashTable<int, Json.Object> (direct_hash, direct_equal);
     var my_reactions = new HashTable<string, Json.Array> (str_hash, str_equal);
     var edited_text = new HashTable<string, string> (str_hash, str_equal);
+    var deleted = new GenericSet<string> (str_hash, str_equal);
     string? event_file = Environment.get_variable ("PARLA_TEST_EVENT");
     int64 event_request = 0;
     var connectivity = new HashTable<int, int> (direct_hash, direct_equal);
@@ -81,7 +82,17 @@ private int fake_core (string mode) throws Error {
                 pinned[(int) args.get_int_element (0)] ? "true" : "false"); break;
         case "set_chat_visibility": pinned[(int) args.get_int_element (0)] = args.get_string_element (2) == "Pinned"; break;
         case "get_message_ids":
-            result = mode == "terminal" ? (args.get_int_element (1) == 10 ? "[41,42,44]" : "[]") : "[42]";
+            result = "[42]";
+            if (mode == "terminal") {
+                var ids = new Json.Array ();
+                if (args.get_int_element (1) == 10) foreach (int id in new int[] {41, 42, 44}) {
+                    if (!deleted.contains (args.get_int_element (0).to_string () + ":" + id.to_string ()))
+                        ids.add_int_element (id);
+                }
+                var node = new Json.Node (Json.NodeType.ARRAY);
+                node.set_array (ids);
+                result = Json.to_string (node, false);
+            }
             break;
         case "get_messages":
             if (mode == "terminal") {
@@ -109,6 +120,15 @@ private int fake_core (string mode) throws Error {
                 message.set_string_member ("fileName", "test image.png");
                 message.set_string_member ("fileMime", "image/png");
             }
+            if (mode == "terminal") foreach (string id in map.get_members ()) {
+                string key = args.get_int_element (0).to_string () + ":" + id;
+                if (deleted.contains (key)) map.remove_member (id);
+                else {
+                    var message = map.get_object_member (id);
+                    message.set_boolean_member ("showPadlock", true);
+                    message.set_boolean_member ("isInfo", false);
+                }
+            }
             message_maps[(int) args.get_int_element (0)] = map;
             result = Json.to_string (parsed_messages.get_root (), false);
             break;
@@ -129,7 +149,7 @@ private int fake_core (string mode) throws Error {
             my_reactions[key] = args.get_array_element (2);
             break;
         case "markseen_msgs": case "marknoticed_chat": seen[(int) args.get_int_element (0)] = true; break;
-        case "get_full_chat_by_id": result = "{\"name\":\"Test group\",\"chatType\":\"Group\",\"canSend\":true,\"ephemeralTimer\":3600,\"contactIds\":[1,2]}"; break;
+        case "get_full_chat_by_id": result = "{\"name\":\"Test group\",\"chatType\":\"Group\",\"canSend\":true,\"isEncrypted\":true,\"isSelfTalk\":false,\"ephemeralTimer\":3600,\"contactIds\":[1,2]}"; break;
         case "get_contact": result = args.get_int_element (1) == 1 ? "{\"displayName\":\"Me\"}" : "{\"displayName\":\"Alice\"}"; break;
         case "get_contact_ids": result = "[2]"; break;
         case "lookup_contact_id_by_addr": result = args.get_string_element (1) == "alice@example.org" ? "2" : "null"; break;
@@ -143,6 +163,15 @@ private int fake_core (string mode) throws Error {
             var qr_node = new Json.Node (Json.NodeType.VALUE); qr_node.set_string (svg);
             result = Json.to_string (qr_node, false); break;
         case "send_msg": result = "43"; break;
+        case "delete_messages": case "delete_messages_for_all":
+            var ids = args.get_array_element (1);
+            var messages = message_maps[(int) args.get_int_element (0)];
+            for (uint i = 0; i < ids.get_length (); i++) {
+                string id = ids.get_int_element (i).to_string ();
+                deleted.add (args.get_int_element (0).to_string () + ":" + id);
+                if (messages != null) messages.remove_member (id);
+            }
+            break;
         case "send_edit_request":
             if (args.get_string_element (2) == "Rejected edit") {
                 stdout.printf ("{\"jsonrpc\":\"2.0\",\"id\":%" + int64.FORMAT + ",\"error\":{\"code\":-32000,\"message\":\"Edit rejected\"}}\n", request.get_int_member ("id"));

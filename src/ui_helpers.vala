@@ -176,14 +176,7 @@ namespace Dc {
 
     public static async bool can_delete_messages_for_everyone (
             RpcClient rpc, int[] ids) throws Error {
-        if (ids.length == 0) return false;
-        int account_id = rpc.account_id;
-        var messages = yield rpc.get_messages_for (account_id, ids);
-        if (messages == null) return false;
-        int chat_id = MessageDeletion.common_chat (messages, ids);
-        if (chat_id == 0) return false;
-        var chat = yield rpc.get_full_chat_by_id_for (account_id, chat_id);
-        return chat != null && MessageDeletion.can_delete_in_chat (chat);
+        return yield rpc.can_delete_messages_for_everyone_for (rpc.account_id, ids);
     }
 
     public static async bool confirm_chat_deletion (Gtk.Widget parent,

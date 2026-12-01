@@ -104,6 +104,12 @@ stay with their chat and account when switching tabs, and failed updates keep
 the text for retrying. While editing, leading slashes are literal text.
 Only your own editable messages can be changed.
 
+`/delete` opens the picker. Select one or more messages and press Enter.
+At the `delete›` prompt, type `me` to remove them from your own history or
+`everyone` when available, then press Enter. Escape cancels. Parla offers
+`everyone` when all selected messages were sent by you in a supported
+encrypted chat.
+
 `/react EMOJI` adds a reaction to the selected/latest incoming message while
 preserving your other reactions. `/unreact EMOJI` removes that reaction;
 `/unreact` removes all your reactions on the target. Both accept `#ID` before

@@ -920,11 +920,25 @@ namespace Dc {
         }
 
         public async void delete_messages_for_all (int[] msg_ids) throws Error {
+            yield delete_messages_for_all_for (account_id, msg_ids);
+        }
+
+        public async void delete_messages_for_all_for (int acct_id, int[] msg_ids) throws Error {
             yield call ("delete_messages_for_all",
                 Params.begin ()
-                    .add_int (account_id)
+                    .add_int (acct_id)
                     .add_int_array (msg_ids)
                     .build ());
+        }
+
+        public async bool can_delete_messages_for_everyone_for (int acct_id, int[] msg_ids) throws Error {
+            if (msg_ids.length == 0) return false;
+            var messages = yield get_messages_for (acct_id, msg_ids);
+            if (messages == null) return false;
+            int chat_id = MessageDeletion.common_chat (messages, msg_ids);
+            if (chat_id == 0) return false;
+            var chat = yield get_full_chat_by_id_for (acct_id, chat_id);
+            return chat != null && MessageDeletion.can_delete_in_chat (chat);
         }
 
         public async Json.Object? get_contact_for (int acct_id, int contact_id) throws Error {
