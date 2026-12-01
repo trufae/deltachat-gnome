@@ -101,26 +101,74 @@ po/
 └── zh_CN.po         # Simplified Chinese catalog
 ```
 
-`po/ca.po` is an ordinary PO file: edit it in place with any PO editor. After
-`parla-update-po` marks entries as fuzzy, review them rather than accepting the
-suggestion blindly, since gettext matches on similar English text and the
-existing translation often belongs to a different string.
+### Find gaps in an existing catalog
 
-Check a catalog before committing:
+Run these commands from the repository root at the source revision you are
+translating or reviewing. This example uses Simplified Chinese. `parla-pot`
+rewrites `po/parla.pot`, so use a scratch checkout if you only need to review
+coverage.
 
 ```sh
-msgfmt -c --statistics po/ca.po -o /dev/null
+catalog=po/zh_CN.po
+meson compile -C builddir parla-pot
+msgcmp --no-fuzzy-matching --use-untranslated --use-fuzzy "$catalog" po/parla.pot
 ```
 
-The check must report no errors. The statistics also show untranslated or
-fuzzy messages, which fall back to English until they are translated/reviewed.
+`msgcmp` reports keys missing from the catalog even if `msgfmt` passes. It counts
+empty and fuzzy entries as present for this comparison. Merge the fresh template
+into the catalog you are working on, then list the entries that need attention.
+
+```sh
+msgmerge --update --backup=none --previous "$catalog" po/parla.pot
+msgattrib --no-obsolete --untranslated "$catalog"
+msgattrib --no-obsolete --only-fuzzy "$catalog"
+```
+
+Review fuzzy matches in context before clearing `#, fuzzy`. For example,
+`msgmerge` once suggested the translation of `Contact %d` for `Contact Card`.
+`--previous` keeps the old key visible as a `#|` comment. Empty and fuzzy entries
+fall back to English. If a Parla label is absent from the fresh template, check
+that the source marks it for gettext and that its file is in `po/POTFILES`.
+
+### Translate in context
+
+* Follow the `#:` source references. If the line numbers have drifted, search
+  for the English `msgid`. Check whether the string is an action, a list title,
+  a setting value, or a fragment appended to another label. For example,
+  `Blocked Contacts` names a list and `Block Contact` is an action.
+* Translate the related labels, options, tooltips, errors and confirmations in
+  the screen you are working on. Preserve the scope of destructive actions,
+  including whether they affect this device, this profile, or other participants.
+* Edit `msgstr` and keep the source keys intact. Keep placeholders, markup and
+  literal URI prefixes such as `dcaccount:` intact. Use positional placeholders
+  such as `%2$s` and `%1$d` if the language needs a different argument order.
+  Keep the separators and line breaks that the UI relies on, including those
+  in fragments appended to screen-reader labels.
+* Match the catalog's `Plural-Forms` header and use natural phrasing for counts.
+  Simplified Chinese uses one `msgstr[0]` and can still need classifiers, as in
+  `%d 个文件` and `%d 条消息`.
+
+### Verify the translation
+
+```sh
+msgfmt --check --statistics -o /dev/null "$catalog"
+meson test -C builddir language
+```
+
+Run the app with the rebuilt catalog, select the language, and restart. See
+[Testing a translation without installing](#testing-a-translation-without-installing)
+for the local setup. Walk through the screens you changed, including the related
+dialogs and tooltips. Check for English fallbacks, clipped labels, and wording
+that changes the meaning of an action. The automated test checks catalog loading
+and language selection. In the PR, summarize the screens covered, the checks
+you ran, and any gaps or wording that need further review.
 
 ### Add a new language
 
 1. Add the gettext locale code to `po/LINGUAS`, for example `de` for German
    or `zh_CN` for Simplified Chinese. Keep the catalog in `po/<code>.po`;
    the filename, `Language` header and `LINGUAS` entry must agree.
-2. From the build directory run the update target:
+2. From the repository root, run the update target.
 
    ```sh
    meson compile -C builddir parla-update-po
@@ -195,15 +243,16 @@ label.label = _(hints[0]);
 Translator comments can be added with the `/// TRANSLATORS:` convention so
 xgettext copies them into the `.pot` file.
 
-### What is translated today
+### Where strings are extracted
 
-All files listed in `po/POTFILES` are translated; run
+Gettext scans the files listed in `po/POTFILES` for marked strings. Coverage
+varies by catalog. Run the following command for the current source list.
 
 ```sh
 cat po/POTFILES
 ```
 
-for the current list. It covers the chat, settings and account setup surfaces:
+The list covers chat, settings and account setup.
 
 * Command-line options (`src/application.vala`) and the main window, including
   its app menu and keyboard shortcut menu (`src/window.vala`).
@@ -212,7 +261,7 @@ for the current list. It covers the chat, settings and account setup surfaces:
   `src/conversation_media_bar.vala`, `src/conversation_view.vala`,
   `src/message_actions.vala`, `src/full_message_dialog.vala`).
 * Shared destructive-action confirmations, used by the message, chat and group
-  flows (`src/models.vala`).
+  flows (`src/ui_helpers.vala`).
 * Dialogs: chat info, new group/channel, contact picker, search results, image
   viewer, sticker picker and the in-chat app manager
   (`src/chat_info_dialog.vala`, `src/new_group_dialog.vala`,
