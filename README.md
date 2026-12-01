@@ -184,9 +184,10 @@ with `j`/`k` or arrows. Contacts has its own permanent tab, with aligned pin,
 unread, time and grey message-preview columns. Use `g` to group chats, `a`
 to sort alphabetically or by activity, and `p` to pin/unpin. Its badge counts
 unread messages from chats without open tabs. Esc+0 opens Parla and Esc+1
-opens Contacts. Esc+x or middle-click closes a chat tab. Ctrl-W deletes a
-word, Ctrl-B/F pages through messages, and Ctrl-P/N recalls shared input
-history. Tab completes `/commands` and `@members`.
+opens Contacts. Ctrl-N/P switches to the next or previous tab. Esc+x or
+middle-click closes a chat tab. Ctrl-W deletes a word, Ctrl-B/F pages through
+messages, and Up/Down recall shared input history. Tab completes `/commands`
+and `@members`.
 Command output goes to the Parla tab. `/account` switches profiles,
 `/query name|address` opens or starts a direct chat; `/query` alone closes the current tab.
 `/invite` displays a QR/link.

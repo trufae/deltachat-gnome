@@ -280,7 +280,7 @@ g: group private/group chats · a: A–Z/recent
 p: pin/unpin · Mouse wheel: move one row
 Ctrl-B/F or Page Up/Down: page through contacts
 /: start command · Esc: edit input · Ctrl-G: focus list
-Esc+0..9: switch tab · Alt-Left/Right: previous/next
+Esc+0..9: switch tab · Ctrl-P/N or Alt-Left/Right: previous/next
 """;
         public InputHistory input_history { get; set; default = new InputHistory (); }
         public signal void invalidated ();

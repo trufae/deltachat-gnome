@@ -276,8 +276,8 @@ while a button is held. Mouse reporting is disabled when the session closes.
 | j/k / J/K in `/select` | Move to a message / extend the range |
 | Wheel over history / contacts / tabs | Scroll one row / move one contact / switch one tab |
 | Tab / Shift-Tab | Complete `/commands`, settings, or `@members`; cycle forwards/backwards |
-| Ctrl-P / Ctrl-N or Up / Down | Recall previous / next submitted input across tabs and accounts |
-| Alt-Right / Alt-Left | Next / previous tab |
+| Up / Down in the input | Recall previous / next submitted input across tabs and accounts |
+| Ctrl-N / Ctrl-P or Alt-Right / Alt-Left | Next / previous tab |
 | Ctrl-B / Ctrl-F or Page Up / Page Down | Page up / down through message history |
 | Enter | Submit the draft or update the message being edited |
 | Alt-Enter / Ctrl-J | Insert a newline |

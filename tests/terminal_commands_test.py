@@ -165,8 +165,13 @@ with tempfile.TemporaryDirectory(prefix="parla-commands-") as folder:
         assert "0:Parla (1)" in terminal.lines[0]
         terminal.send("\x1b0")
         terminal.until("Parla 0.")
-        terminal.send("\x1b2\x10")
+        terminal.send("\x10\x1b[A")  # Ctrl-P wraps to the chat. Up recalls history.
+        terminal.until("My own text")
         assert terminal.lines[-1].startswith("› /version")  # Shared recall.
+        terminal.send("\x0e")
+        terminal.until("Parla 0.")
+        terminal.send("\x10")
+        assert terminal.lines[-1].startswith("› /version")  # Switching preserves the draft.
         terminal.send("\x15hello world\x17")
         assert terminal.lines[-1].rstrip() == "› hello"
         assert "2:#Profile 1 chat" in terminal.lines[0]
@@ -317,7 +322,7 @@ with tempfile.TemporaryDirectory(prefix="parla-commands-") as folder:
 
         terminal.command("/account 2")
         terminal.until("Account 2 user2@example.org")
-        terminal.send("\x10")
+        terminal.send("\x1b[A")
         assert terminal.lines[-1].startswith("› /account 2")
         terminal.command("/query 10")
         terminal.until("Account 2 history")

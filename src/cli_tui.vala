@@ -73,9 +73,9 @@ Tab completes /commands, options and @members; Shift-Tab cycles backwards.
 Ctrl-G focuses contacts; j/k or arrows select, Enter opens.
 In contacts: ? shows keys, g groups private/group chats, a toggles A–Z/recent, p pins/unpins.
 Esc+0..9 selects a tab. Parla is tab 0. Esc+x or middle-click closes a tab.
-Alt-Left/Right switch tabs. Ctrl-W deletes the word before the caret.
+Ctrl-N/P or Alt-Right/Left switch tabs. Ctrl-W deletes the word before the caret.
 Ctrl-B/F or Page Up/Down scroll history; the wheel scrolls one row.
-Ctrl-P/N or Up/Down recall shared input history; Ctrl-U clears the draft.
+Up/Down recall shared input history. Ctrl-U clears the draft.
 Enter sends; Alt-Enter/Ctrl-J inserts a newline. Ctrl-L redraws.
 Use //text to send a literal leading slash.
 /set chat_info=on shows members and disappearing message settings.

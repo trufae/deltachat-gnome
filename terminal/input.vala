@@ -135,8 +135,8 @@ namespace Parla.Terminal {
                 case 7: key (Key.FOCUS, ""); break;
                 case 23: key (Key.DELETE_WORD, ""); break;
                 case 9: key (Key.COMPLETE, ""); break;
-                case 14: key (Key.HISTORY_NEXT, ""); break;
-                case 16: key (Key.HISTORY_PREVIOUS, ""); break;
+                case 14: key (Key.NEXT_TAB, ""); break;
+                case 16: key (Key.PREVIOUS_TAB, ""); break;
                 case 21: key (Key.CLEAR_INPUT, ""); break;
                 case 10: key (Key.NEWLINE, ""); break;
                 case 13: key (Key.ENTER, ""); break;

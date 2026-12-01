@@ -112,7 +112,7 @@ private void input_test () {
     assert (keys[count] == Key.SELECT_TAB && values[count] == "2");
     assert (keys[count + 1] == Key.CLOSE_TAB && keys[count + 2] == Key.PAGE_UP && keys[count + 3] == Key.PAGE_DOWN);
     assert (keys[count + 4] == Key.FOCUS && keys[count + 5] == Key.COMPLETE);
-    assert (keys[count + 6] == Key.HISTORY_PREVIOUS && keys[count + 7] == Key.HISTORY_NEXT);
+    assert (keys[count + 6] == Key.PREVIOUS_TAB && keys[count + 7] == Key.NEXT_TAB);
 }
 
 private void editor_test () {
