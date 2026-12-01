@@ -46,10 +46,11 @@ displayed incoming messages as read and clears its unread marker.
 
 Commands work from every chat. Their replies and errors go to the permanent
 Parla tab, which gets an unread marker when output arrives in the background.
-Esc+0 selects Parla and Esc+1 selects Contacts. `/help` lists commands and
-keys, `/version` prints the version, and `/quit` exits. `/part` and a bare
-`/query` close the current tab. Reopening
-a contact restores its draft, history and scroll position for this session.
+Esc+0 selects Parla and Esc+1 selects Contacts. The tab strip shows `«` or
+`»` at an edge when more tabs are off-screen in that direction.
+`/help` lists commands and keys, `/version` prints the version, and `/quit`
+exits. `/part` and a bare `/query` close the current tab. Reopening a contact
+restores its draft, history and scroll position for this session.
 Use `//text` to send a literal leading slash.
 
 `/account` lists configured accounts; `/account ID`, `/account next` and

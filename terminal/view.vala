@@ -810,28 +810,7 @@ Esc+0..9: switch tab · Ctrl-P/N or Alt-Left/Right: previous/next
             bool paint_contact_list = body_dirty || (contacts_focus && footer_dirty);
             frame.cursor_visible = !contacts_focus && selection_action == "";
             if (tabs_dirty) {
-                for (int i = 0; i < tab_hits.length; i++) tab_hits[i] = -1;
-                var row = new Row (width, Style.TAB);
-                int x = 0;
-                // Start with the active tab if the strip would overflow.
-                int first = 0, used = 0;
-                for (int i = 0; i <= selected_tab; i++) {
-                    used += (int) tab_label (tabs.get (i), i).char_count () + 1;
-                    if (used > width) first = selected_tab;
-                }
-                for (int i = first; i < tabs.length && x < width; i++) {
-                    int tab_start = x;
-                    var tab = tabs.get (i);
-                    string label = tab_label (tab, i);
-                    Style tab_style = tab.unread_count > 0 ? Style.UNREAD_TAB | Style.BOLD : Style.TAB;
-                    if (i == selected_tab) tab_style |= Style.ACTIVE_TAB | Style.BOLD;
-                    row.text (x, label, tab_style);
-                    var clean = new Text.plain (label);
-                    foreach (var cell in clean.glyphs) x += cell.width;
-                    for (int hit = tab_start; hit < int.min (width, x); hit++) tab_hits[hit] = i;
-                    row.text (x++, " ", Style.TAB);
-                }
-                frame.set_row (0, row);
+                frame.set_row (0, draw_tabs (width));
                 tabs_dirty = false;
             }
             if (body_dirty) {
@@ -924,8 +903,57 @@ Esc+0..9: switch tab · Ctrl-P/N or Alt-Left/Right: previous/next
             return frame;
         }
 
-        private string tab_label (Buffer tab, int index) {
-            return " %d:%s".printf (index, tab.title) + (tab.unread_count > 0 ? " (%d)".printf (tab.unread_count) : "") + " ";
+        private Row draw_tabs (int width) {
+            for (int i = 0; i < tab_hits.length; i++) tab_hits[i] = -1;
+            var row = new Row (width, Style.TAB);
+            int count = (int) tabs.length;
+            if (count == 0) return row;
+
+            var labels = new Text[count];
+            var widths = new int[count];
+            for (int i = 0; i < count; i++) {
+                var tab = tabs.get (i);
+                string badge = tab.unread_count > 0 ? " (%d)".printf (tab.unread_count) : "";
+                Style style = tab.unread_count > 0 ? Style.UNREAD_TAB | Style.BOLD : Style.TAB;
+                if (i == selected_tab) style |= Style.ACTIVE_TAB | Style.BOLD;
+                labels[i] = new Text.plain (" %d:%s%s ".printf (i, tab.title.replace ("\n", " "), badge), style);
+                foreach (var cell in labels[i].glyphs) widths[i] += cell.width;
+            }
+
+            // Expand around the active tab, reserving a column at each hidden edge.
+            int first = selected_tab, last = selected_tab, used = widths[selected_tab];
+            while (first > 0) {
+                int extra = 1 + widths[first - 1];
+                int markers = (first > 1 ? 1 : 0) + (last < count - 1 ? 1 : 0);
+                if (used + extra + markers > width) break;
+                used += extra;
+                first--;
+            }
+            while (last < count - 1) {
+                int extra = 1 + widths[last + 1];
+                int markers = (first > 0 ? 1 : 0) + (last < count - 2 ? 1 : 0);
+                if (used + extra + markers > width) break;
+                used += extra;
+                last++;
+            }
+
+            bool hidden_left = first > 0;
+            bool hidden_right = last < count - 1 && (!hidden_left || width > 1);
+            if (hidden_left) row.text (0, "«", Style.TAB | Style.BOLD);
+            if (hidden_right) row.text (width - 1, "»", Style.TAB | Style.BOLD);
+            int x = hidden_left ? 1 : 0;
+            int end = hidden_right ? width - 1 : width;
+            for (int i = first; i <= last; i++) {
+                int start = x;
+                foreach (var cell in labels[i].glyphs) {
+                    if (x + cell.width > end) break;
+                    row.put (x, cell);
+                    x += cell.width;
+                }
+                for (int hit = start; hit < x; hit++) tab_hits[hit] = i;
+                x++;
+            }
+            return row;
         }
 
         private void paint_contacts () {

@@ -480,6 +480,34 @@ private void contacts_order_test () {
     for (int y = 2; y <= 5; y++) assert (column_of (frame.get_row (y).plain_text (), "@") == 5);
 }
 
+private void tab_overflow_test () {
+    var view = new View ();
+    view.add_tab ("home", "Parla");
+    view.add_tab ("a", "Alice");
+    view.add_tab ("b", "朋友");
+    view.add_tab ("c", "Carol");
+
+    string strip = view.draw (11, 12).get_row (0).plain_text ();
+    assert (strip.contains ("0:Parla") && !strip.has_prefix ("«") && strip.has_suffix ("»"));
+    view.handle_key (Key.NEXT_TAB);
+    strip = view.draw (11, 12).get_row (0).plain_text ();
+    assert (strip == "« 1:Alice »");
+    assert (view.draw (2, 12).get_row (0).plain_text () == "«»");
+
+    view.handle_key (Key.PREVIOUS_TAB);
+    view.handle_key (Key.PREVIOUS_TAB);
+    strip = view.draw (11, 12).get_row (0).plain_text ();
+    assert (strip.contains ("3:Carol") && strip.has_prefix ("«") && !strip.has_suffix ("»"));
+    strip = view.draw (38, 12).get_row (0).plain_text ();
+    assert (strip.contains ("2:朋友") && !strip.contains ("«") && !strip.contains ("»"));
+
+    var wide = new View ();
+    wide.add_tab ("a", "猫");
+    wide.add_tab ("b", "X");
+    assert (wide.draw (11, 12).get_row (0).plain_text ().has_suffix ("»"));
+    assert (wide.draw (12, 12).get_row (0).plain_text ().has_suffix (" 1:X "));
+}
+
 private int column_of (string line, string text) {
     int end = line.index_of (text), offset = 0, columns = 0;
     assert (end >= 0);
@@ -577,6 +605,7 @@ int main (string[] args) {
     Test.add_func ("/terminal/view", view_test);
     Test.add_func ("/terminal/navigation", navigation_test);
     Test.add_func ("/terminal/irc-layout", irc_layout_test);
+    Test.add_func ("/terminal/tab-overflow", tab_overflow_test);
     Test.add_func ("/terminal/completion", completion_test);
     Test.add_func ("/terminal/shared-history", shared_history_test);
     Test.add_func ("/terminal/contacts-tab", contacts_tab_test);
