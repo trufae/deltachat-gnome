@@ -258,6 +258,7 @@ namespace Parla.Terminal {
         public int64 timestamp { get; construct; }
         public string time { get; construct; }
         public string preview { get; construct; }
+        internal string search_name;
         internal string sort_key;
         internal int order;
         public Contact (string id, string name, string status = "", int unread_count = 0,
@@ -271,7 +272,8 @@ namespace Parla.Terminal {
             }
             Object (id: id, name: name, status: status, unread_count: int.max (0, unread_count),
                 kind: kind, pinned: pinned, timestamp: timestamp, time: time, preview: snippet);
-            sort_key = (name.has_prefix ("@") || name.has_prefix ("#") ? name.substring (1) : name).casefold ().collate_key ();
+            search_name = name.casefold ();
+            sort_key = (name.has_prefix ("@") || name.has_prefix ("#") ? search_name.substring (1) : search_name).collate_key ();
         }
     }
 
@@ -284,7 +286,8 @@ j/k or Up/Down: select · Enter or click: open
 g: group private/group chats · a: A–Z/recent
 p: pin/unpin · Mouse wheel: move one row
 Ctrl-B/F or Page Up/Down: page through contacts
-/: start command · Esc: edit input · Ctrl-G: focus list
+/: filter by name · Ctrl-G: switch between list and command input
+In the filter, Up/Down moves and Esc clears. /close closes the tab.
 Esc+1..9 (0 for 10): switch tab · Ctrl-P/N or Alt-Left/Right: previous/next
 """;
         public InputHistory input_history { get; set; default = new InputHistory (); }
@@ -305,8 +308,10 @@ Esc+1..9 (0 for 10): switch tab · Ctrl-P/N or Alt-Left/Right: previous/next
         private HashTable<string, Buffer> closed_tabs = new HashTable<string, Buffer> (str_hash, str_equal);
         private Contact[] contacts = {};
         private Contact[] source_contacts = {};
+        private Contact[] ordered_contacts = {};
         private int[] contact_rows = {};
         private int[] contact_positions = {};
+        private Editor contact_filter = new Editor ();
         private bool _contacts_grouped = false;
         private ContactSort _contacts_sort = ContactSort.RECENT;
         public bool contacts_grouped { get { return _contacts_grouped; } }
@@ -314,6 +319,7 @@ Esc+1..9 (0 for 10): switch tab · Ctrl-P/N or Alt-Left/Right: previous/next
         private int selected_contact = 0;
         private int selected_tab = 0;
         private bool contacts_focus = false;
+        private bool contacts_filtering = false;
         private bool contacts_help_visible = false;
         private bool escape_pending = false;
         private string selection_action = "";
@@ -345,6 +351,12 @@ Esc+1..9 (0 for 10): switch tab · Ctrl-P/N or Alt-Left/Right: previous/next
 
         public Buffer? active_buffer { get { return tabs.length > 0 ? tabs.get (selected_tab) : null; } }
         private bool contacts_tab_active { get { return active_buffer != null && active_buffer.id == CONTACTS_TAB; } }
+        private bool close_contacts_on_enter {
+            get {
+                return contacts_filtering && tabs.length > 1 && active_buffer.closable &&
+                    contact_filter.text.strip ().down () == "close";
+            }
+        }
 
         public Buffer add_tab (string id, string title) {
             foreach (var existing in tabs) if (existing.id == id) return existing;
@@ -357,7 +369,7 @@ Esc+1..9 (0 for 10): switch tab · Ctrl-P/N or Alt-Left/Right: previous/next
                 buffer.editor.changed.connect (draft_changed);
             }
             tabs.add (buffer);
-            foreach (var contact in contacts) if (contact.id == id) buffer.set_unread (contact.unread_count);
+            foreach (var contact in source_contacts) if (contact.id == id) buffer.set_unread (contact.unread_count);
             update_contacts_badge ();
             tabs_dirty = body_dirty = footer_dirty = true;
             invalidated ();
@@ -374,7 +386,7 @@ Esc+1..9 (0 for 10): switch tab · Ctrl-P/N or Alt-Left/Right: previous/next
             foreach (var tab in tabs) if (tab.id == CONTACTS_TAB) contact_tab = tab;
             if (contact_tab == null) return;
             int64 unread = 0;
-            foreach (var contact in contacts) if (!tab_open (contact.id)) unread += contact.unread_count;
+            foreach (var contact in source_contacts) if (!tab_open (contact.id)) unread += contact.unread_count;
             contact_tab.set_unread ((int) int64.min (unread, int.MAX));
         }
 
@@ -391,7 +403,10 @@ Esc+1..9 (0 for 10): switch tab · Ctrl-P/N or Alt-Left/Right: previous/next
                 if (buffer.id != id) continue;
                 if (!buffer.closable) return false;
                 bool active = i == selected_tab;
-                if (active) cancel_message_selection (buffer);
+                if (active) {
+                    end_contact_filter ();
+                    cancel_message_selection (buffer);
+                }
                 closed_tabs.insert (id, buffer);
                 tabs.remove_index (i);
                 update_contacts_badge ();
@@ -444,6 +459,7 @@ Esc+1..9 (0 for 10): switch tab · Ctrl-P/N or Alt-Left/Right: previous/next
             for (int i = 0; i < tabs.length; i++) {
                 if (tabs.get (i).id != id) continue;
                 if (selected_tab == i) return;
+                end_contact_filter ();
                 cancel_message_selection (active_buffer);
                 selected_tab = i;
                 contacts_focus = contacts_tab_active;
@@ -506,7 +522,6 @@ Esc+1..9 (0 for 10): switch tab · Ctrl-P/N or Alt-Left/Right: previous/next
         }
 
         private void reorder_contacts () {
-            string selected_id = contacts.length > 0 ? contacts[selected_contact].id : "";
             var ordered = new GenericArray<Contact> ();
             for (int i = 0; i < source_contacts.length; i++) {
                 source_contacts[i].order = i;
@@ -521,9 +536,22 @@ Esc+1..9 (0 for 10): switch tab · Ctrl-P/N or Alt-Left/Right: previous/next
                 } else if (a.timestamp != b.timestamp) return a.timestamp > b.timestamp ? -1 : 1;
                 return a.order - b.order;
             });
-            contacts = new Contact[ordered.length];
-            for (int i = 0; i < ordered.length; i++) contacts[i] = ordered.get (i);
+            ordered_contacts = new Contact[ordered.length];
+            for (int i = 0; i < ordered.length; i++) ordered_contacts[i] = ordered.get (i);
             update_contacts_badge ();
+            filter_contacts ();
+        }
+
+        private void filter_contacts () {
+            string selected_id = contacts.length > 0 ? contacts[selected_contact].id : "";
+            string query = contact_filter.text.strip ().casefold ();
+            if (query == "") {
+                contacts = ordered_contacts;
+            } else {
+                contacts = {};
+                foreach (var contact in ordered_contacts)
+                    if (contact.search_name.contains (query)) contacts += contact;
+            }
             selected_contact = 0;
             contact_rows = {};
             contact_positions = new int[contacts.length];
@@ -536,8 +564,56 @@ Esc+1..9 (0 for 10): switch tab · Ctrl-P/N or Alt-Left/Right: previous/next
                 contact_rows += i;
                 if (contacts[i].id == selected_id) selected_contact = i;
             }
-            if (contacts_tab_active) body_dirty = footer_dirty = true;
+            if (contacts_tab_active) {
+                // A click before repaint must not open a different contact at an old index.
+                for (int i = 0; i < contact_hits.length; i++) contact_hits[i] = -1;
+                body_dirty = footer_dirty = true;
+            }
             invalidated ();
+        }
+
+        private void end_contact_filter () {
+            if (!contacts_filtering) return;
+            contacts_filtering = false;
+            contact_filter.clear ();
+            filter_contacts ();
+        }
+
+        private void open_selected_contact () {
+            if (contacts.length == 0) return;
+            var contact = contacts[selected_contact];
+            end_contact_filter ();
+            contacts_focus = false;
+            body_dirty = footer_dirty = true;
+            contact_activated (contact);
+            invalidated ();
+        }
+
+        private bool handle_contact_filter_key (Key key, string text) {
+            switch (key) {
+            case Key.ESCAPE:
+                end_contact_filter ();
+                escape_pending = true;
+                return true;
+            case Key.ENTER:
+                if (close_contacts_on_enter) close_tab (CONTACTS_TAB);
+                else open_selected_contact ();
+                return true;
+            case Key.UP: case Key.DOWN:
+                scroll (key == Key.UP ? 1 : -1);
+                return true;
+            case Key.TEXT: case Key.CLEAR_INPUT: case Key.LEFT: case Key.RIGHT:
+            case Key.HOME: case Key.END: case Key.BACKSPACE: case Key.DELETE: case Key.DELETE_WORD:
+                string previous = contact_filter.text;
+                if (key == Key.TEXT) contact_filter.insert (text.replace ("\n", " "));
+                else if (key == Key.CLEAR_INPUT) contact_filter.clear ();
+                else contact_filter.handle (key, frame == null ? 80 : frame.width - input_column);
+                if (contact_filter.text != previous) filter_contacts ();
+                else { footer_dirty = true; invalidated (); }
+                return true;
+            default:
+                return false;
+            }
         }
 
         public void set_status (string text) {
@@ -582,6 +658,7 @@ Esc+1..9 (0 for 10): switch tab · Ctrl-P/N or Alt-Left/Right: previous/next
                 else if (text == "x") key = Key.CLOSE_TAB;
             }
             if (key != Key.COMPLETE && key != Key.COMPLETE_PREVIOUS) set_completion_hint ("");
+            if (contacts_filtering && handle_contact_filter_key (key, text)) return;
             if (selecting_messages && buffer != null) {
                 bool extend = key == Key.SHIFT_UP || key == Key.SHIFT_DOWN || (key == Key.TEXT && (text == "J" || text == "K"));
                 bool up = key == Key.UP || key == Key.SHIFT_UP || (key == Key.TEXT && (text == "k" || text == "K"));
@@ -625,6 +702,7 @@ Esc+1..9 (0 for 10): switch tab · Ctrl-P/N or Alt-Left/Right: previous/next
                 return;
             case Key.FOCUS:
                 if (!contacts_tab_active) { focus_contacts (); return; }
+                end_contact_filter ();
                 contacts_focus = !contacts_focus; body_dirty = footer_dirty = true; break;
             case Key.ESCAPE:
                 if (contacts_tab_active && contacts_help_visible) {
@@ -656,14 +734,21 @@ Esc+1..9 (0 for 10): switch tab · Ctrl-P/N or Alt-Left/Right: previous/next
             case Key.PAGE_DOWN: scroll (-int.max (1, body_height - 1)); return;
             case Key.HISTORY_PREVIOUS: case Key.HISTORY_NEXT:
                 if (buffer != null) {
+                    end_contact_filter ();
                     contacts_focus = false; body_dirty = true;
                     input_history.recall (buffer.editor, key == Key.HISTORY_PREVIOUS);
                 }
                 return;
             default:
-                if (contacts_focus && key == Key.TEXT && text == "/") {
-                    contacts_focus = false;
-                    body_dirty = true;
+                if (contacts_focus && key == Key.TEXT && text.has_prefix ("/")) {
+                    contacts_filtering = true;
+                    contacts_help_visible = false;
+                    body_dirty = footer_dirty = true;
+                    if (text.length > 1) {
+                        handle_contact_filter_key (Key.TEXT, text.substring (1));
+                        return;
+                    }
+                    break;
                 }
                 if (contacts_focus) {
                     if (key == Key.TEXT && text == "?") {
@@ -683,10 +768,7 @@ Esc+1..9 (0 for 10): switch tab · Ctrl-P/N or Alt-Left/Right: previous/next
                         selected_contact = int.max (0, selected_contact - 1);
                     if (key == Key.DOWN || (key == Key.TEXT && text == "j"))
                         selected_contact = int.max (0, int.min (contacts.length - 1, selected_contact + 1));
-                    if (key == Key.ENTER && contacts.length > 0) {
-                        contacts_focus = false;
-                        contact_activated (contacts[selected_contact]);
-                    }
+                    if (key == Key.ENTER) { open_selected_contact (); return; }
                     body_dirty = footer_dirty = true;
                 } else if (buffer != null) {
                     if (key == Key.ENTER) {
@@ -783,23 +865,22 @@ Esc+1..9 (0 for 10): switch tab · Ctrl-P/N or Alt-Left/Right: previous/next
             if (event.button != MouseButton.LEFT) return;
             dragging_messages = false;
             if (event.y == 0 && event.x < tab_hits.length && tab_hits[event.x] >= 0) {
-                contacts_focus = false;
-                body_dirty = footer_dirty = true;
-                select_tab (tabs.get (tab_hits[event.x]).id);
+                string id = tabs.get (tab_hits[event.x]).id;
+                if (id == CONTACTS_TAB) focus_contacts ();
+                else select_tab (id);
             } else if (in_contacts (event.x, event.y)) {
                 contacts_focus = true;
                 int index = contact_hits[event.y];
                 if (index >= 0 && index < contacts.length) {
                     selected_contact = index;
-                    contacts_focus = false;
-                    contact_activated (contacts[index]);
+                    open_selected_contact ();
                 }
                 body_dirty = footer_dirty = true;
             } else if (event.y >= frame.height - input_height && buffer != null) {
                 cancel_message_selection (buffer);
                 message_selected (buffer);
-                contacts_focus = false;
-                var editor = buffer.editor;
+                contacts_focus = contacts_filtering;
+                var editor = contacts_filtering ? contact_filter : buffer.editor;
                 editor.place_cursor (int.max (1, frame.width - input_column), int.max (0, event.x - input_column),
                     event.y - (frame.height - input_height) + editor.first_visible_row);
                 body_dirty = footer_dirty = true;
@@ -829,7 +910,7 @@ Esc+1..9 (0 for 10): switch tab · Ctrl-P/N or Alt-Left/Right: previous/next
             if (!footer_dirty && !body_dirty && !tabs_dirty) return frame;
             int cx = 0, cy = 0;
             int available = int.max (1, height - 3);
-            string attachment = buffer == null ? "" : buffer.input_attachment;
+            string attachment = buffer == null || contacts_filtering ? "" : buffer.input_attachment;
             int attachment_width = 0;
             if (attachment != "") {
                 var label = new Text.plain (attachment);
@@ -838,14 +919,16 @@ Esc+1..9 (0 for 10): switch tab · Ctrl-P/N or Alt-Left/Right: previous/next
             }
             input_column = 2 + attachment_width;
             int input_columns = int.max (1, width - input_column);
-            var input_rows = buffer == null ? new Text.plain ("").wrap (input_columns) :
-                buffer.editor.layout (input_columns, out cx, out cy, int.min (5, available));
+            var editor = contacts_filtering ? contact_filter : (buffer == null ? null : buffer.editor);
+            var input_rows = editor == null ? new Text.plain ("").wrap (input_columns) :
+                editor.layout (input_columns, out cx, out cy, int.min (5, available));
             int new_height = int.min (int.min (5, available), (int) input_rows.length);
             if (input_height != new_height) { input_height = new_height; body_dirty = footer_dirty = true; }
             int hint_height = completion_hint != "" && height > input_height + 3 ? 1 : 0;
             body_height = int.max (0, height - input_height - 2 - hint_height);
             bool paint_contact_list = body_dirty || (contacts_focus && footer_dirty);
-            frame.cursor_visible = !contacts_focus && selection_action == "";
+            bool input_inactive = contacts_focus && !contacts_filtering;
+            frame.cursor_visible = !input_inactive && selection_action == "";
             if (tabs_dirty) {
                 frame.set_row (0, draw_tabs (width));
                 tabs_dirty = false;
@@ -905,9 +988,11 @@ Esc+1..9 (0 for 10): switch tab · Ctrl-P/N or Alt-Left/Right: previous/next
                 int status_y = height - input_height - 1;
                 var row = new Row (width, Style.STATUS);
                 string prefix = buffer != null && buffer.scroll_offset > 0 ? "[scroll %d] ".printf (buffer.scroll_offset) : "";
-                row.text (1, contacts_focus ? "Contacts · " +
-                    (contacts.length > 0 ? contacts[selected_contact].name : "empty") : prefix + status,
-                    contacts_focus ? Style.STATUS | Style.DIM : Style.STATUS);
+                string footer_status = prefix + status;
+                if (close_contacts_on_enter) footer_status = "Contacts · Enter closes this tab";
+                else if (contacts_focus) footer_status = "Contacts · " +
+                    (contacts.length > 0 ? contacts[selected_contact].name : contacts_filtering ? "No matches" : "empty");
+                row.text (1, footer_status, contacts_focus ? Style.STATUS | Style.DIM : Style.STATUS);
                 frame.set_row (status_y, row);
                 int input_start = int.max (0, cy - input_height + 1);
                 for (int y = 0; y < input_height; y++) {
@@ -918,10 +1003,12 @@ Esc+1..9 (0 for 10): switch tab · Ctrl-P/N or Alt-Left/Right: previous/next
                         frame.set_row (height - input_height + y, row);
                         continue;
                     }
-                    row.text (0,
-                        contacts_focus ? (y == 0 ? "[input inactive] · j/k move · Enter open · ? keys" : "") : (y == 0 ? "› " : "  "),
-                        contacts_focus ? Style.INPUT | Style.DIM : Style.INPUT | Style.BOLD);
-                    if (!contacts_focus && input_start + y < input_rows.length) {
+                    if (y == 0) {
+                        string prompt = input_inactive ? "[input inactive] · / filter · j/k move · Enter open · ? keys" :
+                            contacts_filtering ? "/ " : "› ";
+                        row.text (0, prompt, input_inactive ? Style.INPUT | Style.DIM : Style.INPUT | Style.BOLD);
+                    }
+                    if (!input_inactive && input_start + y < input_rows.length) {
                         var input = input_rows.get (input_start + y);
                         for (int x = 0; x < input.width; x++) {
                             var cell = input.cells[x]; cell.style |= Style.INPUT;
@@ -929,8 +1016,8 @@ Esc+1..9 (0 for 10): switch tab · Ctrl-P/N or Alt-Left/Right: previous/next
                         }
                         if (y == 0 && attachment_width > 0)
                             row.text (2, attachment, Style.INPUT | Style.ACCENT | Style.BOLD, attachment_width - 1);
-                        if (y == 0 && buffer != null && buffer.editor.text == "")
-                            row.text (input_column, buffer.input_hint, Style.INPUT | Style.DIM);
+                        if (y == 0 && editor != null && editor.text == "")
+                            row.text (input_column, contacts_filtering ? "Filter contacts" : buffer.input_hint, Style.INPUT | Style.DIM);
                     }
                     frame.set_row (height - input_height + y, row);
                 }
@@ -1021,8 +1108,9 @@ Esc+1..9 (0 for 10): switch tab · Ctrl-P/N or Alt-Left/Right: previous/next
                         row.text (preview_start, "Last message", Style.INFO | Style.BOLD);
                     }
                 } else if (contacts.length == 0 && y == help_height + 3) {
-                    row.text (2, "No conversations yet", Style.INFO | Style.BOLD);
-                } else if (contacts.length == 0 && y == help_height + 4) {
+                    row.text (2, contacts_filtering && contact_filter.text.strip () != "" ?
+                        "No matching conversations" : "No conversations yet", Style.INFO | Style.BOLD);
+                } else if (contacts.length == 0 && y == help_height + 4 && !contacts_filtering) {
                     row.text (2, "Use /query ADDRESS to start a chat.", Style.CONTACT | Style.PREVIEW);
                 } else if (top + y - help_height - 2 < contact_rows.length) {
                     int index = contact_rows[top + y - help_height - 2];

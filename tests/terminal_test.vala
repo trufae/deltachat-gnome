@@ -490,6 +490,50 @@ private void contacts_order_test () {
     for (int y = 2; y <= 5; y++) assert (column_of (frame.get_row (y).plain_text (), "@") == 5);
 }
 
+private void contacts_filter_test () {
+    var view = new View ();
+    view.add_tab ("home", "Parla");
+    view.set_contacts_grouped (true);
+    view.set_contacts ({
+        new Contact ("alice", "@Alice", "", 2, ContactKind.DIRECT),
+        new Contact ("alicia", "@Alicia", "", 1, ContactKind.DIRECT),
+        new Contact ("close", "@Close", "", 3, ContactKind.DIRECT, true),
+        new Contact ("group", "#Other", "", 1, ContactKind.GROUP)
+    });
+    view.focus_contacts ();
+    var buffer = view.active_buffer;
+    buffer.editor.insert ("/version");
+    string activated = "";
+    view.contact_activated.connect ((contact) => activated = contact.id);
+    view.handle_key (Key.TEXT, "/");
+    view.handle_key (Key.TEXT, "ALi");
+    var frame = view.draw (80, 16);
+    assert (frame.cursor_visible && frame.get_row (15).plain_text ().strip () == "/ ALi");
+    assert (frame.get_row (0).plain_text ().contains ("Contacts (7)"));
+    assert (frame.get_row (2).plain_text ().strip () == "Private chats");
+    assert (frame.get_row (3).plain_text ().contains ("@Alice"));
+    assert (frame.get_row (4).plain_text ().contains ("@Alicia"));
+    assert (frame.get_row (5).plain_text ().strip () == "");
+
+    view.handle_key (Key.TEXT, "x");
+    view.handle_mouse (new MouseEvent (MouseButton.LEFT, 5, 3));
+    view.handle_key (Key.ENTER);
+    assert (activated == "");
+    assert (view.draw (80, 16).get_row (3).plain_text ().contains ("No matching conversations"));
+    view.handle_key (Key.BACKSPACE);
+    view.handle_key (Key.DOWN);
+    view.handle_key (Key.ENTER);
+    assert (activated == "alicia" && buffer.editor.text == "/version");
+    assert (view.draw (80, 16).get_row (3).plain_text ().contains ("@Close"));
+
+    view.handle_mouse (new MouseEvent (MouseButton.LEFT, 12, 0));
+    view.handle_key (Key.TEXT, "/CLOSE");
+    assert (view.draw (80, 16).get_row (14).plain_text ().contains ("Enter closes this tab"));
+    view.handle_key (Key.ENTER);
+    assert (view.active_buffer.id == "home" && activated == "alicia");
+    assert (!view.draw (80, 16).get_row (0).plain_text ().contains ("Contacts"));
+}
+
 private void tab_overflow_test () {
     var view = new View ();
     view.add_tab ("home", "Parla");
@@ -619,6 +663,7 @@ int main (string[] args) {
     Test.add_func ("/terminal/completion", completion_test);
     Test.add_func ("/terminal/shared-history", shared_history_test);
     Test.add_func ("/terminal/contacts-tab", contacts_tab_test);
+    Test.add_func ("/terminal/contacts-filter", contacts_filter_test);
     Test.add_func ("/terminal/message-format", message_format_test);
     Test.add_func ("/terminal/themes", theme_test);
     Test.add_func ("/terminal/contact-order", contacts_order_test);

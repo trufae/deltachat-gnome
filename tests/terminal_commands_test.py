@@ -99,7 +99,7 @@ class Terminal:
     def close(self):
         try:
             if self.process.poll() is None:
-                self.send("\x15/quit\r")
+                self.send("\x03")
             status = self.process.wait(timeout=5)
             errors = self.process.stderr.read()
             assert status == 0 and errors == b"", (status, errors)
@@ -141,14 +141,20 @@ with tempfile.TemporaryDirectory(prefix="parla-commands-") as folder:
         terminal.until("Profile 1 chat")
         assert "[focus]" not in terminal.screen
         assert "22:13" in terminal.lines[2] and "Latest message preview" in terminal.lines[2]
-        terminal.command("/close")
+        terminal.send("/close")
+        terminal.until("Enter closes this tab")
+        terminal.send("\r")
         assert "Contacts" not in terminal.lines[0]
         terminal.command("/refresh")
         assert "Contacts" not in terminal.lines[0]
         terminal.command("/contacts")
         assert "2:Contacts (2)" in terminal.lines[0]
         assert "[input inactive]" in terminal.lines[-1]
-        terminal.command("/query #Profile 1 chat")
+        terminal.send("/does not match")
+        terminal.until("No matching conversations")
+        terminal.send("\x1b")
+        terminal.until("Latest message preview")
+        terminal.send("/PrOf\r")
         terminal.until("My own text")
         assert "--:-- <Me> My own text" in terminal.screen
         assert "[pending]" not in terminal.screen
@@ -162,6 +168,7 @@ with tempfile.TemporaryDirectory(prefix="parla-commands-") as folder:
         terminal.command("/query")
         assert "#Profile 1 chat" not in terminal.lines[0]
         assert "My own text" not in terminal.screen
+        terminal.send("\x07")  # Closing the chat returns to the Contacts list.
         terminal.command("/query 10")
         terminal.until("My own text")
 
@@ -534,6 +541,7 @@ with tempfile.TemporaryDirectory(prefix="parla-commands-") as folder:
         terminal.until("Connected · Account 1")
 
         terminal.command("/window contacts")
+        terminal.send("\x07")  # Switch to command input before /refresh.
         emit("IncomingMsg", unread=3)
         terminal.until("1:Parla (1)")
         assert "Contacts (3)" in terminal.lines[0]

@@ -182,10 +182,12 @@ for commands and keyboard shortcuts. Click contacts or tabs to
 select them, use the wheel to scroll, or press Ctrl-G and navigate contacts
 with `j`/`k` or arrows. Contacts has its own tab with aligned pin,
 unread, time and grey message-preview columns. Use `g` to group chats, `a`
-to sort alphabetically or by activity, and `p` to pin/unpin. Its badge counts
+to sort alphabetically or by activity, and `p` to pin/unpin. Press `/` to
+filter by name, then use Up/Down and Enter to open a match. Its badge counts
 unread messages from chats without open tabs. Esc+1 opens Parla and Esc+2
-opens Contacts when it is the second tab. Use `/contacts` to open or focus it
-and `/close` to close it. Ctrl-N/P switches to the next or previous tab.
+opens Contacts when it is the second tab. Use `/contacts` to open or focus it.
+Enter after `/close` closes Contacts even from the filter. Ctrl-N/P switches
+to the next or previous tab.
 Esc+x or middle-click closes a tab. Ctrl-W deletes a word, Ctrl-B/F pages through
 messages, and Up/Down recall shared input history. Tab completes `/commands`
 and `@members`.

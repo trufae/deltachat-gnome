@@ -154,9 +154,13 @@ and shared with the GUI. Existing saved choices take precedence over defaults.
 accept either `NAME=VALUE` or `NAME VALUE`. Ctrl-G selects Contacts. While
 navigating the list, `g` toggles private/group sections, `a` toggles alphabetical
 and recent-message ordering, and `p` pins/unpins the selected conversation.
-`?` toggles a key guide above the list; Escape also dismisses the guide.
-Pinned chats stay first in either order. Selection is preserved across changes.
-Escape or clicking the input enables editing; typing `/` starts a command.
+`?` toggles a key guide above the list. Escape also dismisses the guide.
+Pinned chats stay first in either order. Press `/` to filter by name as
+you type. Matching is case-insensitive. Use Up/Down to move, Enter to open
+the highlighted match, or Escape to clear the filter. Enter after the exact
+`/close` command closes the tab. Ctrl-G switches to command input when the
+list or filter is focused. From the list you can also press Escape or click
+the input to enter commands.
 Parla stays open. Use `/contacts` or Ctrl-G to reopen Contacts after closing it.
 
 `chat_info=on` displays a separate right-side panel with the chat name, type,
@@ -277,7 +281,8 @@ while a button is held. Mouse reporting is disabled when the session closes.
 
 | Key | Action |
 | --- | --- |
-| Ctrl-G | Toggle contact selection; j/k or arrows move, Enter opens |
+| Ctrl-G | Open Contacts or switch between the list and command input |
+| `/` in Contacts | Filter by name. Up / Down move, Enter opens, Escape clears |
 | g / a / p in Contacts | Group chats / alphabetical vs recent / pin or unpin |
 | Esc+x / middle-click a tab | Close tab; preserve its draft for reopening |
 | Esc+1…9 / Esc+0 | Select tab 1…9 / tab 10 |

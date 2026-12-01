@@ -73,7 +73,9 @@ internal class CliTerminal : Object {
 /version                    Show the Parla version
 /quit                       Exit from any chat
 Tab completes /commands, options and @members; Shift-Tab cycles backwards.
-Ctrl-G focuses contacts; j/k or arrows select, Enter opens.
+Ctrl-G switches between Contacts and command input. In the list, j/k or arrows move.
+Type / to filter contacts by name. Up/Down moves, Enter opens, and Esc clears the filter.
+Enter after /close closes Contacts.
 In contacts: ? shows keys, g groups private/group chats, a toggles A–Z/recent, p pins/unpins.
 Esc+1..9 selects a tab. Esc+0 selects tab 10. Esc+x or middle-click closes a tab.
 Ctrl-N/P or Alt-Right/Left switch tabs. Ctrl-W deletes the word before the caret.
