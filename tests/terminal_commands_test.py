@@ -313,10 +313,11 @@ with tempfile.TemporaryDirectory(prefix="parla-commands-") as folder:
         assert terminal.lines[-1].startswith("› /edit ")
         terminal.send("\r")
         terminal.until("Selecting #44")
+        assert terminal.lines[-1].startswith("edit› j/k move")
         assert len(requests("send_edit_request")) == 0
         terminal.send("\r")
         terminal.until("Editing #44")
-        assert terminal.lines[-1].rstrip() == "› My own text"
+        assert terminal.lines[-1].rstrip() == "edit› My own text"
         terminal.send("\x15/quit\x0asecond line\r")
         assert requests("send_edit_request")[-1]["params"] == [1, 44, "/quit\nsecond line"]
         assert len(requests("send_msg")) == sent
@@ -327,7 +328,7 @@ with tempfile.TemporaryDirectory(prefix="parla-commands-") as folder:
         row = next(i for i, line in enumerate(terminal.lines) if "Earlier own text" in line)
         terminal.send(f"\x1b[<0;20;{row + 1}M")
         terminal.send("/edit\r\r")
-        assert terminal.lines[-1].rstrip() == "› Earlier own text"
+        assert terminal.lines[-1].rstrip() == "edit› Earlier own text"
         terminal.send(" revised\x1b1")
         terminal.command("/account 2")
         terminal.command("/query 10")
@@ -335,7 +336,7 @@ with tempfile.TemporaryDirectory(prefix="parla-commands-") as folder:
         terminal.command("/account 1")
         terminal.send("\x1b3")
         terminal.until("Editing #41")
-        assert terminal.lines[-1].rstrip() == "› Earlier own text revised"
+        assert terminal.lines[-1].rstrip() == "edit› Earlier own text revised"
         terminal.send("\r")
         assert requests("send_edit_request")[-1]["params"] == [1, 41, "Earlier own text revised"]
         terminal.until("<Ada Lovelace> Earlier own text revised")
@@ -344,7 +345,7 @@ with tempfile.TemporaryDirectory(prefix="parla-commands-") as folder:
         terminal.send("/edit\r\r")
         terminal.send("\x15Rejected edit\r")
         assert "Editing #44" in terminal.lines[-2]
-        assert terminal.lines[-1].rstrip() == "› Rejected edit"
+        assert terminal.lines[-1].rstrip() == "edit› Rejected edit"
         terminal.send("\x15Retried edit\r")
         assert requests("send_edit_request")[-1]["params"] == [1, 44, "Retried edit"]
         terminal.until("<Ada Lovelace> Retried edit")
@@ -424,6 +425,7 @@ with tempfile.TemporaryDirectory(prefix="parla-commands-") as folder:
 
         terminal.command("/forward")
         assert "Selecting #44" in terminal.lines[-2]
+        assert terminal.lines[-1].startswith("forward› j/k move")
         terminal.send("K\r")
         assert terminal.lines[-1].startswith("› /forward ")
         sent = len(requests("send_msg"))
@@ -436,7 +438,7 @@ with tempfile.TemporaryDirectory(prefix="parla-commands-") as folder:
         terminal.command("/msg 10 from account two")
         assert requests("send_msg")[-1]["params"][0:2] == [2, 10]
         terminal.send("/edit\r\r")
-        assert terminal.lines[-1].rstrip() == "› My own text"
+        assert terminal.lines[-1].rstrip() == "edit› My own text"
         terminal.send("\x15Account two edit\r")
         assert requests("send_edit_request")[-1]["params"] == [2, 44, "Account two edit"]
         terminal.command("/account 1")

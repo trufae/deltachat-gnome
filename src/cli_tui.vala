@@ -155,7 +155,7 @@ Image/file links use terminal hyperlinks.
                 if (history.images.length == 0) return;
                 history.images = {};
             }
-            update_image_label (history);
+            update_composer (history);
             completion.reset ();
             update_status (state);
         });
@@ -910,7 +910,7 @@ Image/file links use terminal hyperlinks.
         if (history == null || id <= 0) return;
         var edit = new MessageEdit ();
         history.edit = edit;
-        update_image_label (history);
+        update_composer (history);
         update_status (state);
         try {
             var message = yield core.rpc.fetch_message_for (state.id, id);
@@ -926,7 +926,7 @@ Image/file links use terminal hyperlinks.
             history.edit = null;
             if (running) reply (state, "Error: " + e.message);
         } finally {
-            update_image_label (history);
+            update_composer (history);
             update_status (state);
         }
     }
@@ -946,7 +946,7 @@ Image/file links use terminal hyperlinks.
             if (state == current) schedule_refresh ();
         } finally {
             edit.saving = false;
-            update_image_label (history);
+            update_composer (history);
             update_status (state);
         }
     }
@@ -1237,12 +1237,13 @@ Image/file links use terminal hyperlinks.
             if (paths.length == 0) return false;
             foreach (var image in paths) history.images += image;
         }
-        update_image_label (history);
+        update_composer (history);
         return true;
     }
 
-    private void update_image_label (History history) {
+    private void update_composer (History history) {
         int count = history.images.length;
+        history.buffer.input_mode = history.edit == null ? "" : "edit";
         history.buffer.input_attachment = history.edit != null || count == 0 ? "" :
             (count == 1 ? "[Image]" : "[Image] ×%d".printf (count));
     }
@@ -1255,7 +1256,7 @@ Image/file links use terminal hyperlinks.
         history.sending_images = true;
         var paths = history.images;
         history.images = {};
-        update_image_label (history);
+        update_composer (history);
         int chat_id = int.parse (history.buffer.id);
         int sent = 0;
         try {
@@ -1270,7 +1271,7 @@ Image/file links use terminal hyperlinks.
             var queued = history.images;
             history.images = paths[sent:paths.length];
             foreach (var image in queued) history.images += image;
-            update_image_label (history);
+            update_composer (history);
             if (sent == 0) throw e;
             if (running) reply (state, "Sent %d of %d images. %s".printf (sent, paths.length, e.message));
         } finally {

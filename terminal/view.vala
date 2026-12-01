@@ -26,6 +26,11 @@ namespace Parla.Terminal {
             get { return _input_hint; }
             set { if (_input_hint != value) { _input_hint = value; changed (); } }
         }
+        private string _input_mode = "";
+        public string input_mode {
+            get { return _input_mode; }
+            set { if (_input_mode != value) { _input_mode = value; changed (); } }
+        }
         private string _input_attachment = "";
         public string input_attachment {
             get { return _input_attachment; }
@@ -915,14 +920,22 @@ Esc+1..9 (0 for 10): switch tab · Ctrl-P/N or Alt-Left/Right: previous/next
             if (!footer_dirty && !body_dirty && !tabs_dirty) return frame;
             int cx = 0, cy = 0;
             int available = int.max (1, height - 3);
+            string mode = buffer == null ? "" : buffer.input_mode;
+            if (selecting_messages) mode = selection_action.has_prefix ("/") ? selection_action.substring (1) : selection_action;
+            else if (contacts_filtering) mode = "filter";
+            string prompt = mode + "› ";
+            int prompt_width = 0;
+            var prompt_text = new Text.plain (prompt);
+            foreach (var cell in prompt_text.glyphs) prompt_width += cell.width;
+            prompt_width = int.min (prompt_width, int.max (0, width - 1));
             string attachment = buffer == null || contacts_filtering ? "" : buffer.input_attachment;
             int attachment_width = 0;
             if (attachment != "") {
                 var label = new Text.plain (attachment);
                 foreach (var cell in label.glyphs) attachment_width += cell.width;
-                attachment_width = int.min (attachment_width + 1, int.max (0, width - 3));
+                attachment_width = int.min (attachment_width + 1, width - prompt_width - 1);
             }
-            input_column = 2 + attachment_width;
+            input_column = prompt_width + attachment_width;
             int input_columns = int.max (1, width - input_column);
             var editor = contacts_filtering ? contact_filter : (buffer == null ? null : buffer.editor);
             var input_rows = editor == null ? new Text.plain ("").wrap (input_columns) :
@@ -1003,15 +1016,19 @@ Esc+1..9 (0 for 10): switch tab · Ctrl-P/N or Alt-Left/Right: previous/next
                 for (int y = 0; y < input_height; y++) {
                     row = new Row (width, Style.INPUT);
                     if (selecting_messages) {
-                        if (y == 0) row.text (0, selection_allows_range ? "j/k move · J/K extend · Enter confirm · Esc cancel" :
-                            "j/k move · Enter confirm · Esc cancel", Style.INPUT | Style.DIM);
+                        if (y == 0) {
+                            row.text (0, prompt, Style.INPUT | Style.BOLD, prompt_width);
+                            row.text (prompt_width, selection_allows_range ? "j/k move · J/K extend · Enter confirm · Esc cancel" :
+                                "j/k move · Enter confirm · Esc cancel", Style.INPUT | Style.DIM);
+                        }
                         frame.set_row (height - input_height + y, row);
                         continue;
                     }
                     if (y == 0) {
-                        string prompt = input_inactive ? "[input inactive] · / filter · j/k move · Enter open · ? keys" :
-                            contacts_filtering ? "/ " : "› ";
-                        row.text (0, prompt, input_inactive ? Style.INPUT | Style.DIM : Style.INPUT | Style.BOLD);
+                        if (input_inactive)
+                            row.text (0, "[input inactive] · / filter · j/k move · Enter open · ? keys", Style.INPUT | Style.DIM);
+                        else
+                            row.text (0, prompt, Style.INPUT | Style.BOLD, prompt_width);
                     }
                     if (!input_inactive && input_start + y < input_rows.length) {
                         var input = input_rows.get (input_start + y);
@@ -1020,7 +1037,7 @@ Esc+1..9 (0 for 10): switch tab · Ctrl-P/N or Alt-Left/Right: previous/next
                             row.put (x + input_column, cell);
                         }
                         if (y == 0 && attachment_width > 0)
-                            row.text (2, attachment, Style.INPUT | Style.ACCENT | Style.BOLD, attachment_width - 1);
+                            row.text (prompt_width, attachment, Style.INPUT | Style.ACCENT | Style.BOLD, attachment_width - 1);
                         if (y == 0 && editor != null && editor.text == "")
                             row.text (input_column, contacts_filtering ? "Filter contacts" : buffer.input_hint, Style.INPUT | Style.DIM);
                     }

@@ -544,7 +544,7 @@ private void contacts_filter_test () {
     view.handle_key (Key.TEXT, "/");
     view.handle_key (Key.TEXT, "ALi");
     var frame = view.draw (80, 16);
-    assert (frame.cursor_visible && frame.get_row (15).plain_text ().strip () == "/ ALi");
+    assert (frame.cursor_visible && frame.get_row (15).plain_text ().strip () == "filter› ALi");
     assert (frame.get_row (0).plain_text ().contains ("Contacts (7)"));
     assert (frame.get_row (2).plain_text ().strip () == "Private chats");
     assert (frame.get_row (3).plain_text ().contains ("@Alice"));
@@ -612,6 +612,8 @@ private void message_selection_test () {
     for (int i = 1; i <= 25; i++) chat.append_message ("12:00", "Alice", "first\nsecond", "", "", false, true, true, true, i.to_string ());
     view.draw (50, 12);
     assert (view.begin_message_selection ("/reply"));
+    var picker = view.draw (50, 12);
+    assert (!picker.cursor_visible && picker.get_row (11).plain_text ().has_prefix ("reply› j/k move"));
     assert (chat.selected_message_id == "25");
     for (int i = 0; i < 6; i++) view.handle_key (Key.TEXT, "k");
     assert (chat.selected_message_id == "19" && chat.scroll_offset > 0);
