@@ -449,8 +449,17 @@ Esc+1..9 (0 for 10): switch tab · Ctrl-P/N or Alt-Left/Right: previous/next
             }
         }
 
+        public void focus_contacts () {
+            add_tab (CONTACTS_TAB, "Contacts");
+            if (!contacts_tab_active) { select_tab (CONTACTS_TAB); return; }
+            if (contacts_focus) return;
+            contacts_focus = true;
+            body_dirty = footer_dirty = true;
+            invalidated ();
+        }
+
         public void set_contacts (Contact[] items) {
-            add_tab (CONTACTS_TAB, "Contacts").closable = false;
+            if (!closed_tabs.contains (CONTACTS_TAB)) add_tab (CONTACTS_TAB, "Contacts");
             bool same = source_contacts.length == items.length;
             for (int i = 0; same && i < source_contacts.length; i++) {
                 var old = source_contacts[i]; var item = items[i];
@@ -608,7 +617,7 @@ Esc+1..9 (0 for 10): switch tab · Ctrl-P/N or Alt-Left/Right: previous/next
                 if (buffer != null) close_tab (buffer.id);
                 return;
             case Key.FOCUS:
-                if (!contacts_tab_active) { select_tab (CONTACTS_TAB); return; }
+                if (!contacts_tab_active) { focus_contacts (); return; }
                 contacts_focus = !contacts_focus; body_dirty = footer_dirty = true; break;
             case Key.ESCAPE:
                 if (contacts_tab_active && contacts_help_visible) {
@@ -798,7 +807,8 @@ Esc+1..9 (0 for 10): switch tab · Ctrl-P/N or Alt-Left/Right: previous/next
                 tabs_dirty = body_dirty = footer_dirty = true;
             }
             var buffer = active_buffer;
-            int new_info = info_visible && buffer != null && buffer.closable && width >= 72 ? int.min (28, width / 3) : 0;
+            int new_info = info_visible && buffer != null && buffer.closable && !contacts_tab_active && width >= 72 ?
+                int.min (28, width / 3) : 0;
             if (info_width != new_info) { info_width = new_info; body_dirty = true; }
             if (!footer_dirty && !body_dirty && !tabs_dirty) return frame;
             int cx = 0, cy = 0;

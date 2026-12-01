@@ -141,6 +141,13 @@ with tempfile.TemporaryDirectory(prefix="parla-commands-") as folder:
         terminal.until("Profile 1 chat")
         assert "[focus]" not in terminal.screen
         assert "22:13" in terminal.lines[2] and "Latest message preview" in terminal.lines[2]
+        terminal.command("/close")
+        assert "Contacts" not in terminal.lines[0]
+        terminal.command("/refresh")
+        assert "Contacts" not in terminal.lines[0]
+        terminal.command("/contacts")
+        assert "2:Contacts (2)" in terminal.lines[0]
+        assert "[input inactive]" in terminal.lines[-1]
         terminal.command("/query #Profile 1 chat")
         terminal.until("My own text")
         assert "--:-- <Me> My own text" in terminal.screen

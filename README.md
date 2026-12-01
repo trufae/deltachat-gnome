@@ -180,12 +180,13 @@ Interactive terminals open the TUI with a welcome in the Parla tab, connection
 activity, notifications, and a summary of unread conversations. Type `/help`
 for commands and keyboard shortcuts. Click contacts or tabs to
 select them, use the wheel to scroll, or press Ctrl-G and navigate contacts
-with `j`/`k` or arrows. Contacts has its own permanent tab, with aligned pin,
+with `j`/`k` or arrows. Contacts has its own tab with aligned pin,
 unread, time and grey message-preview columns. Use `g` to group chats, `a`
 to sort alphabetically or by activity, and `p` to pin/unpin. Its badge counts
 unread messages from chats without open tabs. Esc+1 opens Parla and Esc+2
-opens Contacts. Ctrl-N/P switches to the next or previous tab. Esc+x or
-middle-click closes a chat tab. Ctrl-W deletes a word, Ctrl-B/F pages through
+opens Contacts when it is the second tab. Use `/contacts` to open or focus it
+and `/close` to close it. Ctrl-N/P switches to the next or previous tab.
+Esc+x or middle-click closes a tab. Ctrl-W deletes a word, Ctrl-B/F pages through
 messages, and Up/Down recall shared input history. Tab completes `/commands`
 and `@members`.
 Command output goes to the Parla tab. `/account` switches profiles,

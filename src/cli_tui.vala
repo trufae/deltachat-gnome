@@ -40,12 +40,13 @@ internal class CliTerminal : Object {
         public HashTable<int, bool> reacting = new HashTable<int, bool> (direct_hash, direct_equal);
         public AccountState (int id) { this.id = id; }
     }
-    private const string[] COMMANDS = { "account", "accounts", "bottom", "clear", "close", "color", "copy", "edit", "forward", "help",
+    private const string[] COMMANDS = { "account", "accounts", "bottom", "clear", "close", "color", "contacts", "copy", "edit", "forward", "help",
         "info", "invite", "join", "list", "msg", "part", "paste", "qr", "query", "quit", "react", "refresh", "reply", "select",
         "set", "theme", "unreact", "version", "window" };
     private const string HELP_TEXT = """# Parla commands
 /help [COMMAND]             Show help
 /account [ID|next|prev]      List or switch accounts; /accounts also lists them
+/contacts                   Open or focus the Contacts tab
 /list [FILTER]              List conversations in this account
 /query [NAME|ADDRESS|ID]    Open/start a chat; no argument closes this tab
 /join CHAT                  Open an existing conversation by ID or name
@@ -60,7 +61,7 @@ internal class CliTerminal : Object {
 /react [#ID] EMOJI          Add your reaction to selected/latest incoming message
 /unreact [#ID] [EMOJI]      Remove one reaction, or all your reactions if omitted
 /window next|prev|CHAT      Switch tabs or open a conversation
-/part                       Close this tab, preserving its draft
+/close, /part               Close this tab, preserving its draft
 /set [OPTION[=VALUE]]       Show or save terminal preferences
 /theme [NAME|reset]         List or save a theme; reset restores shipped colors
 /color [ROLE[=FG[:BG]]]     Show or save overrides; ROLE=inherit clears one
@@ -1113,6 +1114,10 @@ Image/file links use terminal hyperlinks.
                 case "/color": color (state, buffer, arg); return;
                 case "/theme": theme (state, buffer, arg); return;
                 case "/info": reply (state, yield load_info (state, buffer)); return;
+                case "/contacts":
+                    if (arg != "") throw new IOError.INVALID_ARGUMENT ("Usage: /contacts");
+                    state.view.focus_contacts ();
+                    return;
                 case "/select":
                     if (arg != "") throw new IOError.INVALID_ARGUMENT ("Usage: /select");
                     if (!state.histories.contains (buffer.id) || !state.view.begin_message_selection (command, true))
@@ -1145,7 +1150,7 @@ Image/file links use terminal hyperlinks.
                 case "/refresh": schedule_refresh (); return;
                 case "/bottom": state.view.scroll (-int.MAX); return;
                 case "/clear": buffer.clear (); return;
-                case "/part": state.view.close_tab (buffer.id); return;
+                case "/close": case "/part": state.view.close_tab (buffer.id); return;
                 case "/list":
                     if (state.id <= 0) throw new IOError.NOT_INITIALIZED ("Select an account first");
                     yield load_chats (state);

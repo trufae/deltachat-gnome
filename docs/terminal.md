@@ -26,7 +26,7 @@ Each account keeps its own activity history, including events received while
 another account is selected. The status bar puts connection state first and
 shows the account's total unread count when outside a chat.
 
-The permanent Contacts tab lists conversations, including contacts and groups,
+The Contacts tab lists conversations, including contacts and groups,
 with unread counts. Open one to load its latest 100 messages. Core events
 refresh the conversation list and active tab; switching tabs refreshes that
 tab. Group/channel labels have a `#` prefix and direct chats an `@` prefix
@@ -47,10 +47,11 @@ displayed incoming messages as read and clears its unread marker.
 
 Commands work from every chat. Their replies and errors go to the permanent
 Parla tab, which gets an unread marker when output arrives in the background.
-Esc+1 selects Parla and Esc+2 selects Contacts. The tab strip shows `«` or
+Esc+1 selects Parla. Contacts starts in tab 2 and `/contacts` opens or focuses
+it. The tab strip shows `«` or
 `»` at an edge when more tabs are off-screen in that direction.
 `/help` lists commands and keys, `/version` prints the version, and `/quit`
-exits. `/part` and a bare `/query` close the current tab. Reopening a contact
+exits. `/close`, `/part`, and a bare `/query` close the current tab. Reopening a contact
 restores its draft, history and scroll position for this session.
 Use `//text` to send a literal leading slash.
 
@@ -151,7 +152,7 @@ and recent-message ordering, and `p` pins/unpins the selected conversation.
 `?` toggles a key guide above the list; Escape also dismisses the guide.
 Pinned chats stay first in either order. Selection is preserved across changes.
 Escape or clicking the input enables editing; typing `/` starts a command.
-Parla and Contacts stay open; other tabs can be closed.
+Parla stays open. Use `/contacts` or Ctrl-G to reopen Contacts after closing it.
 
 `chat_info=on` displays a separate right-side panel with the chat name, type,
 members, permission to send, and disappearing-message duration. `/info` also
@@ -232,6 +233,7 @@ display-only text for an empty draft.
 preserves selection by ID and synchronizes tab unread counts from each
 `Contact.unread_count`; `Buffer.set_unread()` also works independently.
 `close_tab(id)` retains the buffer for reopening with `add_tab()`.
+`focus_contacts()` opens the Contacts tab and focuses the list.
 `set_contacts_grouped()` and `set_contacts_sort()` organize the list.
 `contact_pin_requested` lets the application persist pin changes.
 `Contact` metadata supplies type, pin, timestamp and preview; the library

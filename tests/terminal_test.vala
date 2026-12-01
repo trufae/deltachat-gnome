@@ -233,13 +233,21 @@ private void contacts_tab_test () {
     view.handle_key (Key.SELECT_TAB, "2"); view.draw (80, 24);
     view.handle_mouse (new MouseEvent (MouseButton.LEFT, 40, 2));
     assert (selected == "a");
-    assert (!view.close_tab (View.CONTACTS_TAB));
     view.set_info_visible (true);
     view.set_info ("Chat information", "Members\nAlice\nBob\nDisappearing messages: 1 hour");
     frame = view.draw (100, 24);
     assert (frame.get_row (1).plain_text ().contains ("Chat information"));
     assert (frame.get_row (2).plain_text ().contains ("Members"));
     for (int width = 1; width < 120; width += 7) view.draw (width, 10);
+    assert (view.close_tab (View.CONTACTS_TAB));
+    view.set_contacts ({ new Contact ("c", "Carol", "", 3) });
+    assert (!view.draw (100, 24).get_row (0).plain_text ().contains ("Contacts"));
+    view.handle_key (Key.FOCUS);
+    frame = view.draw (100, 24);
+    assert (view.active_buffer.id == View.CONTACTS_TAB && !frame.cursor_visible);
+    assert (frame.get_row (0).plain_text ().contains ("Contacts (3)"));
+    assert (frame.get_row (2).plain_text ().contains ("Carol"));
+    assert (!frame.get_row (1).plain_text ().contains ("Chat information"));
 }
 
 private void message_format_test () {
@@ -426,7 +434,6 @@ private void irc_layout_test () {
     assert (view.add_tab ("a", "Alice") == alice);
     view.select_tab ("a");
     assert (view.active_buffer.editor.text == "saved draft");
-    assert (!view.close_tab (View.CONTACTS_TAB));
 }
 
 private void contacts_order_test () {
