@@ -20,6 +20,7 @@ namespace Parla.Terminal {
         }
         public string id { get; construct; }
         public string title { get; private set; }
+        public bool prompt_with_title { get; construct; }
         public Editor editor { get; private set; }
         private string _input_hint = "";
         public string input_hint {
@@ -55,8 +56,8 @@ namespace Parla.Terminal {
         public const int MAX_HISTORY_BYTES = 1048576;
         private const uint MAX_ROWS = 4000;
 
-        public Buffer (string id, string title) {
-            Object (id: id);
+        public Buffer (string id, string title, bool prompt_with_title = false) {
+            Object (id: id, prompt_with_title: prompt_with_title);
             this.title = title;
             editor = new Editor ();
         }
@@ -368,12 +369,12 @@ Esc+1..9 (0 for 10): switch tab · Ctrl-P/N or Alt-Left/Right: previous/next
             }
         }
 
-        public Buffer add_tab (string id, string title) {
+        public Buffer add_tab (string id, string title, bool prompt_with_title = false) {
             foreach (var existing in tabs) if (existing.id == id) return existing;
             Buffer? buffer = closed_tabs[id];
             if (buffer != null) closed_tabs.remove (id);
             else {
-                buffer = new Buffer (id, title);
+                buffer = new Buffer (id, title, prompt_with_title);
                 buffer.changed.connect (buffer_changed);
                 buffer.activity_changed.connect (activity_changed);
                 buffer.editor.changed.connect (draft_changed);
@@ -403,6 +404,7 @@ Esc+1..9 (0 for 10): switch tab · Ctrl-P/N or Alt-Left/Right: previous/next
         private void activity_changed (Buffer buffer) {
             if (!tab_open (buffer.id)) return;
             tabs_dirty = true;
+            if (buffer == active_buffer && buffer.prompt_with_title) footer_dirty = true;
             invalidated ();
         }
 
@@ -904,6 +906,31 @@ Esc+1..9 (0 for 10): switch tab · Ctrl-P/N or Alt-Left/Right: previous/next
             invalidated ();
         }
 
+        private string prompt_label (Buffer? buffer, int width) {
+            if (selecting_messages)
+                return selection_action.has_prefix ("/") ? selection_action.substring (1) : selection_action;
+            if (contacts_filtering) return "filter";
+            if (buffer == null || buffer.input_mode != "" || !buffer.prompt_with_title)
+                return buffer == null ? "" : buffer.input_mode;
+
+            int limit = width / 2 - 2;
+            if (limit <= 0) return "";
+            string title = buffer.title.replace ("\n", " ").strip ();
+            var name = new Text.plain (title);
+            int columns = 0;
+            foreach (var cell in name.glyphs) columns += cell.width;
+            if (columns <= limit) return title;
+
+            var label = new StringBuilder ();
+            columns = 0;
+            foreach (var cell in name.glyphs) {
+                if (columns + cell.width >= limit) break;
+                label.append (cell.text);
+                columns += cell.width;
+            }
+            return label.str + "…";
+        }
+
         public Frame draw (int width, int height) {
             width = int.max (1, width); height = int.max (1, height);
             if (frame == null || frame.width != width || frame.height != height) {
@@ -920,10 +947,7 @@ Esc+1..9 (0 for 10): switch tab · Ctrl-P/N or Alt-Left/Right: previous/next
             if (!footer_dirty && !body_dirty && !tabs_dirty) return frame;
             int cx = 0, cy = 0;
             int available = int.max (1, height - 3);
-            string mode = buffer == null ? "" : buffer.input_mode;
-            if (selecting_messages) mode = selection_action.has_prefix ("/") ? selection_action.substring (1) : selection_action;
-            else if (contacts_filtering) mode = "filter";
-            string prompt = mode + "› ";
+            string prompt = prompt_label (buffer, width) + "› ";
             int prompt_width = 0;
             var prompt_text = new Text.plain (prompt);
             foreach (var cell in prompt_text.glyphs) prompt_width += cell.width;

@@ -418,7 +418,7 @@ Image/file links use terminal hyperlinks.
 
     private void open_chat (AccountState state, string id, owned string name) {
         foreach (var chat in state.chats) if (chat.id.to_string () == id) { name = chat_label (chat); break; }
-        var buffer = state.view.add_tab (id, name);
+        var buffer = state.view.add_tab (id, name, true);
         if (!state.histories.contains (id)) state.histories[id] = new History (buffer);
         state.view.select_tab (id);
         state.view.set_info ("Chat information", "Loading…");

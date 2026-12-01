@@ -72,6 +72,8 @@ New accounts are still configured in the GUI.
 
 Click a message to select it. Drag across messages, or Shift-click a second
 message to select the range if your terminal passes Shift-click through.
+The composer prompt shows the chat name. While a picker or editor is
+active, the prompt shows the action, such as `reply›` or `edit›`.
 In `/select`, `j`/`k` or the arrows move to a single message; `J`/`K` or
 Shift-Up/Down extend the range. Enter confirms the selection and Escape
 restores the previous one. The status line shows the focused message ID

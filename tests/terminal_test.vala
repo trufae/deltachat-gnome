@@ -673,6 +673,23 @@ private void message_selection_test () {
     assert (chat.selected_message_id == "25");
 }
 
+private void chat_prompt_test () {
+    var view = new View ();
+    var chat = view.add_tab ("chat", "#漢字 Forum", true);
+    chat.editor.insert ("hello");
+    var frame = view.draw (40, 8);
+    assert (frame.get_row (7).plain_text ().strip () == "#漢字 Forum› hello");
+    assert (frame.cursor_x == 18);
+
+    frame = view.draw (18, 8);
+    assert (frame.get_row (7).plain_text ().strip () == "#漢字 …› hello");
+    assert (frame.cursor_x == 14);
+
+    view.set_contacts ({ new Contact ("chat", "#Renamed", "", 0, ContactKind.GROUP) });
+    frame = view.draw (40, 8);
+    assert (frame.get_row (7).plain_text ().strip () == "#Renamed› hello");
+}
+
 private void hyperlink_test () {
     var text = new Text.link ("image.png", "file:///tmp/image%20one.png");
     var frame = new Frame (30, 2);
@@ -707,6 +724,7 @@ int main (string[] args) {
     Test.add_func ("/terminal/themes", theme_test);
     Test.add_func ("/terminal/contact-order", contacts_order_test);
     Test.add_func ("/terminal/message-selection", message_selection_test);
+    Test.add_func ("/terminal/chat-prompt", chat_prompt_test);
     Test.add_func ("/terminal/hyperlinks", hyperlink_test);
     return Test.run ();
 }

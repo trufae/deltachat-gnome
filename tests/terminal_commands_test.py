@@ -132,6 +132,8 @@ with tempfile.TemporaryDirectory(prefix="parla-commands-") as folder:
         return [call for line in log.read_text().splitlines() if line.startswith("{")
                 if (call := json.loads(line))["method"] == method]
 
+    chat_prompt = "#Profile 1 chat›"
+    other_chat_prompt = "#Profile 2 chat›"
     terminal = Terminal(env)
     try:
         terminal.until("Contacts (2)")
@@ -192,22 +194,22 @@ with tempfile.TemporaryDirectory(prefix="parla-commands-") as folder:
         terminal.until("Parla 0.")
         terminal.send("\x10\x1b[A")  # Ctrl-P wraps to the chat. Up recalls history.
         terminal.until("My own text")
-        assert terminal.lines[-1].startswith("› /version")  # Shared recall.
+        assert terminal.lines[-1].startswith(f"{chat_prompt} /version")  # Shared recall.
         terminal.send("\x0e")
         terminal.until("Parla 0.")
         terminal.send("\x10")
-        assert terminal.lines[-1].startswith("› /version")  # Switching preserves the draft.
+        assert terminal.lines[-1].startswith(f"{chat_prompt} /version")  # Switching preserves the draft.
         terminal.send("\x15hello world\x17")
-        assert terminal.lines[-1].rstrip() == "› hello"
+        assert terminal.lines[-1].rstrip() == f"{chat_prompt} hello"
         assert "3:#Profile 1 chat" in terminal.lines[0]
         terminal.send("\x15/vers\t")
-        assert terminal.lines[-1].startswith("› /version ")
+        assert terminal.lines[-1].startswith(f"{chat_prompt} /version ")
         terminal.send("\x15hello @al\t")
-        assert terminal.lines[-1].startswith("› hello @Alice ")
+        assert terminal.lines[-1].startswith(f"{chat_prompt} hello @Alice ")
         terminal.send("\x15@\t")
         assert "@Alice" in terminal.screen and "@Ada Lovelace" in terminal.screen
         terminal.send("\t")
-        assert terminal.lines[-1].startswith("› @Ada Lovelace ")
+        assert terminal.lines[-1].startswith(f"{chat_prompt} @Ada Lovelace ")
 
         assert (b"\x1b]8;;" + attachment.as_uri().encode() + b"\x1b\\") in terminal.raw
         stored_attachment = attachment.with_suffix(".stored")
@@ -226,27 +228,27 @@ with tempfile.TemporaryDirectory(prefix="parla-commands-") as folder:
         dropped_path = str(attachment).replace(" ", "\\ ")
         sent = len(requests("send_msg"))
         terminal.send(dropped_path)
-        assert terminal.lines[-1].strip() == "› [Image]"
+        assert terminal.lines[-1].strip() == f"{chat_prompt} [Image]"
         assert len(requests("send_msg")) == sent
         terminal.send("\r")
         image = requests("send_msg")[-1]["params"]
         assert len(requests("send_msg")) == sent + 1 and image[:2] == [1, 10]
         assert image[2]["text"] is None and image[2]["file"] == str(attachment)
         assert image[2]["filename"] == "test image.png"
-        assert terminal.lines[-1].strip() == "›"
+        assert terminal.lines[-1].strip() == chat_prompt
 
         terminal.send("A caption")
         terminal.send(f"\x1b[200~{attachment.as_uri()} {dropped_path}\x1b[201~")
-        assert terminal.lines[-1].strip() == "› [Image] ×2 A caption"
+        assert terminal.lines[-1].strip() == f"{chat_prompt} [Image] ×2 A caption"
         terminal.send("\x1b1")
         assert "[Image]" not in terminal.lines[-1]
         terminal.send("\x1b3")
-        assert terminal.lines[-1].strip() == "› [Image] ×2 A caption"
+        assert terminal.lines[-1].strip() == f"{chat_prompt} [Image] ×2 A caption"
         sent = len(requests("send_msg"))
         attachment.rename(stored_attachment)
         terminal.send("\r")
         assert len(requests("send_msg")) == sent
-        assert terminal.lines[-1].strip() == "› [Image] ×2 A caption"
+        assert terminal.lines[-1].strip() == f"{chat_prompt} [Image] ×2 A caption"
         stored_attachment.rename(attachment)
         terminal.send("\r")
         images = [request["params"][2] for request in requests("send_msg")[sent:]]
@@ -254,9 +256,9 @@ with tempfile.TemporaryDirectory(prefix="parla-commands-") as folder:
         assert [image["text"] for image in images] == ["A caption", None]
 
         terminal.send(f"\x1b[200~{attachment.as_uri()}\x1b[201~")
-        assert terminal.lines[-1].strip() == "› [Image]"
+        assert terminal.lines[-1].strip() == f"{chat_prompt} [Image]"
         terminal.send("\x1b")
-        assert terminal.lines[-1].strip() == "›"
+        assert terminal.lines[-1].strip() == chat_prompt
 
         row = next(i for i, line in enumerate(terminal.lines) if "Account 1 history" in line)
         terminal.send(f"\x15\x1b[<0;20;{row + 1}M")
@@ -275,12 +277,12 @@ with tempfile.TemporaryDirectory(prefix="parla-commands-") as folder:
         terminal.command("/reply")
         assert "Selecting #44" in terminal.lines[-2]
         terminal.send("k\r")
-        assert terminal.lines[-1].startswith("› /reply ")
+        assert terminal.lines[-1].startswith(f"{chat_prompt} /reply ")
         terminal.send("selected reply\r")
         assert requests("send_msg")[-1]["params"][2]["quotedMessageId"] == 42
         terminal.command("/select")
         terminal.send("K\r")
-        assert terminal.lines[-1].rstrip() == "›"
+        assert terminal.lines[-1].rstrip() == chat_prompt
         terminal.until("Selected #42 (2 messages)")
         terminal.command("/reply range reply")
         assert requests("send_msg")[-1]["params"][2]["quotedMessageId"] == 42
@@ -301,7 +303,7 @@ with tempfile.TemporaryDirectory(prefix="parla-commands-") as folder:
         terminal.send("\x15")
 
         terminal.send("First line\x1b[13;2usecond line")
-        assert terminal.lines[-2].rstrip() == "› First line"
+        assert terminal.lines[-2].rstrip() == f"{chat_prompt} First line"
         assert terminal.lines[-1].strip() == "second line"
         assert len(requests("send_msg")) == sent
         terminal.send("\r")
@@ -310,7 +312,7 @@ with tempfile.TemporaryDirectory(prefix="parla-commands-") as folder:
         # Pick an editable message, then update it with literal slashes/newlines.
         sent = len(requests("send_msg"))
         terminal.send("/ed\t")
-        assert terminal.lines[-1].startswith("› /edit ")
+        assert terminal.lines[-1].startswith(f"{chat_prompt} /edit ")
         terminal.send("\r")
         terminal.until("Selecting #44")
         assert terminal.lines[-1].startswith("edit› j/k move")
@@ -353,11 +355,11 @@ with tempfile.TemporaryDirectory(prefix="parla-commands-") as folder:
         edits = len(requests("send_edit_request"))
         terminal.command("/edit")
         terminal.send("\x1b")
-        assert terminal.lines[-1].rstrip() == "›"
+        assert terminal.lines[-1].rstrip() == chat_prompt
         terminal.send("/edit\r\r")
         terminal.send(" abandoned\x1b")
         assert "Editing #" not in terminal.lines[-2]
-        assert terminal.lines[-1].rstrip() == "›"
+        assert terminal.lines[-1].rstrip() == chat_prompt
         assert len(requests("send_edit_request")) == edits
 
         # An incoming selection is rejected instead of silently editing our last message.
@@ -403,7 +405,7 @@ with tempfile.TemporaryDirectory(prefix="parla-commands-") as folder:
         terminal.command("/account 2")
         terminal.until("Account 2 user2@example.org")
         terminal.send("\x1b[A")
-        assert terminal.lines[-1].startswith("› /account 2")
+        assert terminal.lines[-1].startswith(f"{other_chat_prompt} /account 2")
         terminal.command("/query 10")
         terminal.until("Account 2 history")
         terminal.until("<me> My own text")
@@ -427,7 +429,7 @@ with tempfile.TemporaryDirectory(prefix="parla-commands-") as folder:
         assert "Selecting #44" in terminal.lines[-2]
         assert terminal.lines[-1].startswith("forward› j/k move")
         terminal.send("K\r")
-        assert terminal.lines[-1].startswith("› /forward ")
+        assert terminal.lines[-1].startswith(f"{other_chat_prompt} /forward ")
         sent = len(requests("send_msg"))
         terminal.send("1:#Profile 1 chat\r")
         forwarded = [request["params"] for request in requests("send_msg")[sent:]]
@@ -518,7 +520,7 @@ with tempfile.TemporaryDirectory(prefix="parla-commands-") as folder:
         terminal.send("/delete\r\r")
         terminal.until("delete› Type me or everyone")
         terminal.send("\x1b")
-        assert terminal.lines[-1].strip() == "›"
+        assert terminal.lines[-1].strip() == chat_prompt
         assert not requests("delete_messages_for_all")
         terminal.send("/delete\r\r")
         terminal.until("delete› Type me or everyone")
