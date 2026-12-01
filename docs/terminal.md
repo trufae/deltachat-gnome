@@ -69,17 +69,21 @@ and the count for a range. Escape outside the picker clears the selection.
 
 `/copy` saves the selection in Parla's session clipboard. Open a destination
 chat, switching accounts with `/account ID` if needed, and run `/paste` to
-forward it. Messages are sent in conversation order. Cross-account forwards
-send fresh copies of the text and local attachments. The originals must
-still be available when you paste them.
+forward it. `/forward CHAT` sends the current selection directly to a chat
+name or ID, and `/forward ACCOUNT_ID:CHAT` sends to a chat on the specified
+account. A bare `/forward` works like `/copy`. Messages are sent in
+conversation order. Cross-account forwards send fresh copies of the text
+and local attachments. The originals must still be available when you
+forward or paste them.
 
 `/reply TEXT` quotes the focused message, or the latest incoming message
 if there is no selection. Edits and reactions also use the focused message.
 `/reply` alone enters selection mode: j/k or arrows move between messages,
 Enter selects one and prepares `/reply ` in the input, and Escape cancels.
 `/reply @USER TEXT` targets that user's latest message; `/reply #ID TEXT`
-targets an explicit message in the current chat. Default/sender lookup searches older history
-in batches if the target is outside the visible 100-message scrollback.
+targets an explicit message in the current chat. Default/sender lookup
+searches older history in batches if the target is outside the visible
+100-message scrollback.
 
 `/edit` loads the selected message into the input, or your latest editable
 message when none is selected. Change the text and press Enter to update it;
@@ -231,9 +235,9 @@ preserves selection by ID and synchronizes tab unread counts from each
 does not fetch per-message data to populate previews. `set_status()` ignores unchanged values.
 Supply `message_id` to `append_message()` for click/keyboard selection.
 `begin_message_selection()` emits `message_selected` and
-`message_selection_confirmed`. Pass `multiple: true` to allow extending a
-range. `Buffer.get_selected_message_ids()` returns the selection in message
-order. `Text.link()` and optional message attachment
+`message_selection_confirmed`. Use `begin_message_selection(action, true)`
+to allow extending a range. `Buffer.get_selected_message_ids()` returns the
+selection in message order. `Text.link()` and optional message attachment
 arguments provide sanitized OSC 8 links, including during incremental redraws.
 `input_cancelled` reports Escape outside message selection so applications can
 cancel their current input action.

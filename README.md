@@ -195,7 +195,8 @@ with Enter. `/reply text` quotes the focused message or defaults to the last
 incoming message. `/reply` alone opens a single-message picker. Image/file
 attachments link to local files.
 Use `/copy`, open the destination chat on either account, and run `/paste`
-to forward the messages.
+to forward the messages. `/forward CHAT` and `/forward ACCOUNT_ID:CHAT` send
+directly.
 `/theme` lists `default`, `ocean`, `forest`, `ember`, `ansi`, and `mono`;
 `/theme ocean` selects one. `/color ROLE=COLOR` saves an override, and
 `/color ROLE=inherit` clears it. `/theme reset` removes saved colors and restores

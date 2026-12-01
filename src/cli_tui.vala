@@ -40,7 +40,7 @@ internal class CliTerminal : Object {
         public HashTable<int, bool> reacting = new HashTable<int, bool> (direct_hash, direct_equal);
         public AccountState (int id) { this.id = id; }
     }
-    private const string[] COMMANDS = { "account", "accounts", "bottom", "clear", "close", "color", "copy", "edit", "help",
+    private const string[] COMMANDS = { "account", "accounts", "bottom", "clear", "close", "color", "copy", "edit", "forward", "help",
         "info", "invite", "join", "list", "msg", "part", "paste", "qr", "query", "quit", "react", "refresh", "reply", "select",
         "set", "theme", "unreact", "version", "window" };
     private const string HELP_TEXT = """# Parla commands
@@ -53,6 +53,7 @@ internal class CliTerminal : Object {
 /select                     Move with j/k, extend with J/K, confirm with Enter
 /copy                       Copy selected messages to the session clipboard
 /paste                      Forward copied messages to this chat
+/forward [CHAT]             Forward to CHAT or ACCOUNT_ID:CHAT. Omit the destination to copy
 /edit                      Edit selected/last editable own message; Enter updates, Escape cancels
 /reply [TEXT]               Reply to selected/latest incoming message; no text selects with j/k then Enter
 /reply @USER TEXT           Reply to that user's latest message; #ID targets a message explicitly
@@ -656,17 +657,26 @@ Image/file links use terminal hyperlinks.
 
     private async ChatEntry find_chat (AccountState state, string value) throws Error {
         if (state.id <= 0) throw new IOError.NOT_INITIALIZED ("Select an account first");
+        if (value == "") throw new IOError.NOT_FOUND ("Unknown chat. Use /list");
         if (state.chats.length == 0) yield load_chats (state);
         ChatEntry? found = null;
+        int best_rank = 0;
+        bool ambiguous = false;
+        string folded = value.casefold ();
         foreach (var chat in state.chats) {
-            string label = chat_label (chat);
-            if (chat.id.to_string () == value || chat.name.casefold () == value.casefold () || label.casefold () == value.casefold ()) return chat;
-            if (chat.name.casefold ().has_prefix (value.casefold ()) || label.casefold ().has_prefix (value.casefold ())) {
-                if (found != null) throw new IOError.INVALID_ARGUMENT ("Ambiguous chat name; use its ID from /list");
-                found = chat;
-            }
+            if (chat.id.to_string () == value) return chat;
+            string label = chat_label (chat).casefold (), name = chat.name.casefold ();
+            int rank;
+            if (name == folded || label == folded) rank = 2;
+            else if (name.has_prefix (folded) || label.has_prefix (folded)) rank = 1;
+            else continue;
+            if (rank < best_rank) continue;
+            ambiguous = rank == best_rank;
+            best_rank = rank;
+            found = chat;
         }
-        if (found == null || value == "") throw new IOError.NOT_FOUND ("Unknown chat; use /list");
+        if (ambiguous) throw new IOError.INVALID_ARGUMENT ("Ambiguous chat name. Use its ID from /list");
+        if (found == null) throw new IOError.NOT_FOUND ("Unknown chat. Use /list");
         return found;
     }
 
@@ -888,13 +898,30 @@ Image/file links use terminal hyperlinks.
         return new MessageBatch (state.id, int.parse (buffer.id), (owned) ids);
     }
 
-    private async void forward (AccountState state, MessageBatch batch, int chat_id) throws Error {
+    private async void forward (AccountState state, MessageBatch batch, int chat_id,
+                                owned string? destination = null) throws Error {
         if (forwarding) throw new IOError.PENDING ("Forwarding is already in progress");
         forwarding = true;
+        var target = state;
         string chat_name = "#" + chat_id.to_string ();
-        foreach (var chat in state.chats) if (chat.id == chat_id) chat_name = chat.name;
         int sent = 0;
         try {
+            if (destination != null) {
+                int account_id = 0;
+                int separator = destination.index_of_char (':');
+                if (separator > 0 && int.try_parse (destination.substring (0, separator), out account_id)) {
+                    if (!(account_id in account_ids)) yield load_accounts ();
+                    if (!(account_id in account_ids)) throw new IOError.NOT_FOUND ("Destination account is not configured");
+                    target = state_for (account_id);
+                    destination = destination.substring (separator + 1).strip ();
+                }
+                var chat = yield find_chat (target, destination);
+                chat_id = chat.id;
+                chat_name = chat.name;
+            } else {
+                foreach (var chat in target.chats) if (chat.id == chat_id) chat_name = chat.name;
+            }
+            if (!running) return;
             var messages = yield core.rpc.get_parsed_messages_for (batch.account_id, batch.ids);
             if (!running) return;
             if (messages.length != batch.ids.length)
@@ -903,33 +930,33 @@ Image/file links use terminal hyperlinks.
                 var message = messages[i];
                 if (message.id != batch.ids[i] || message.chat_id != batch.chat_id || message.is_info)
                     throw new IOError.NOT_FOUND ("Message #%d is no longer available to forward".printf (batch.ids[i]));
-                if (state.id == batch.account_id) continue;
+                if (target.id == batch.account_id) continue;
                 if (message.has_file && !message.has_local_file)
                     throw new IOError.NOT_FOUND ("Download the attachment for #%d before forwarding to another account".printf (message.id));
                 if (!message.has_text && !message.has_local_file)
                     throw new IOError.NOT_SUPPORTED ("Message #%d has no text or attachment to forward".printf (message.id));
             }
 
-            if (state.id == batch.account_id) {
-                yield core.rpc.forward_messages_for (state.id, batch.ids, chat_id);
+            if (target.id == batch.account_id) {
+                yield core.rpc.forward_messages_for (target.id, batch.ids, chat_id);
                 sent = batch.ids.length;
             } else {
                 foreach (var message in messages) {
                     if (!running) return;
-                    if ((yield core.rpc.send_message_copy_for (state.id, chat_id, message, message.has_file)) <= 0)
+                    if ((yield core.rpc.send_message_copy_for (target.id, chat_id, message, message.has_file)) <= 0)
                         throw new IOError.FAILED ("Core did not return a sent message ID");
                     sent++;
                 }
             }
             if (running) reply (state, "Forwarded %d message%s to %s (account %d)".printf (
-                sent, sent == 1 ? "" : "s", chat_name, state.id));
+                sent, sent == 1 ? "" : "s", chat_name, target.id));
         } catch (Error e) {
             if (sent == 0) throw e;
             if (running) reply (state, "Forwarded %d of %d messages to %s (account %d). Stopped at #%d: %s".printf (
-                sent, batch.ids.length, chat_name, state.id, batch.ids[sent], e.message));
+                sent, batch.ids.length, chat_name, target.id, batch.ids[sent], e.message));
         } finally {
             forwarding = false;
-            if (running && sent > 0 && state == current) schedule_refresh ();
+            if (running && sent > 0 && target == current) schedule_refresh ();
         }
     }
 
@@ -971,7 +998,7 @@ Image/file links use terminal hyperlinks.
             foreach (int id in account_ids) result += "/account " + id.to_string ();
         } else if (words[0] == "/help") {
             foreach (var command in COMMANDS) result += "/help " + command;
-        } else if (words[0] == "/query" || words[0] == "/join" || words[0] == "/msg" || words[0] == "/window") {
+        } else if (words[0] == "/query" || words[0] == "/join" || words[0] == "/msg" || words[0] == "/window" || words[0] == "/forward") {
             if (words[0] == "/window") result = { "/window next", "/window prev", "/window close", "/window home", "/window contacts" };
             foreach (var chat in state.chats) {
                 result += words[0] + " " + chat.id.to_string ();
@@ -1091,11 +1118,15 @@ Image/file links use terminal hyperlinks.
                     if (!state.histories.contains (buffer.id) || !state.view.begin_message_selection (command, true))
                         throw new IOError.NOT_FOUND ("No messages to select in this chat");
                     return;
-                case "/copy":
-                    if (arg != "") throw new IOError.INVALID_ARGUMENT ("Usage: /copy");
-                    copied_messages = selected_messages (state, buffer);
-                    reply (state, "Copied %d message%s. Open a destination chat and use /paste to forward.".printf (
-                        copied_messages.ids.length, copied_messages.ids.length == 1 ? "" : "s"));
+                case "/copy": case "/forward":
+                    if (command == "/copy" && arg != "") throw new IOError.INVALID_ARGUMENT ("Usage: /copy");
+                    var batch = selected_messages (state, buffer);
+                    if (arg != "") yield forward (state, batch, 0, arg);
+                    else {
+                        copied_messages = batch;
+                        reply (state, "Copied %d message%s. Open a destination chat and use /paste to forward.".printf (
+                            batch.ids.length, batch.ids.length == 1 ? "" : "s"));
+                    }
                     return;
                 case "/paste":
                     if (arg != "") throw new IOError.INVALID_ARGUMENT ("Usage: /paste");

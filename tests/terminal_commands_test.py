@@ -308,9 +308,12 @@ with tempfile.TemporaryDirectory(prefix="parla-commands-") as folder:
         terminal.send(f"\x1b[<0;20;{last_row}M\x1b[<32;20;{first_row}M\x1b[<0;20;{first_row}m")
         terminal.until("Selected #42 (2 messages)")
         terminal.command("/copy")
+        forwards = len(requests("forward_messages"))
+        terminal.command("/forward #Profile 1 chat")
+        assert [request["params"] for request in requests("forward_messages")[forwards:]] == [[1, [42, 44], 10]]
         terminal.send("\x1b")
         terminal.command("/paste")
-        assert requests("forward_messages")[-1]["params"] == [1, [42, 44], 10]
+        assert [request["params"] for request in requests("forward_messages")[forwards + 1:]] == [[1, [42, 44], 10]]
 
         terminal.command("/account 2")
         terminal.until("Account 2 user2@example.org")
@@ -333,6 +336,16 @@ with tempfile.TemporaryDirectory(prefix="parla-commands-") as folder:
         assert [message[2]["text"] for message in copied] == ["Account 1 history\nsecond line", "Retried edit"]
         assert copied[1][2]["file"] == str(attachment)
         assert copied[1][2]["filename"] == "test image.png"
+
+        terminal.command("/select")
+        terminal.send("K\r")
+        sent = len(requests("send_msg"))
+        terminal.command("/forward 1:#Profile 1 chat")
+        forwarded = [request["params"] for request in requests("send_msg")[sent:]]
+        assert [message[:2] for message in forwarded] == [[1, 10], [1, 10]]
+        assert [message[2]["text"] for message in forwarded] == ["Account 2 history\nsecond line", "My own text"]
+        assert "Account 2 user2@example.org" in terminal.lines[-2]
+        terminal.send("\x1b")
         terminal.command("/msg 10 from account two")
         assert requests("send_msg")[-1]["params"][0:2] == [2, 10]
         terminal.command("/edit")
