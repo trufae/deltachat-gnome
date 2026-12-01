@@ -7,6 +7,17 @@ internal class CliTerminal : Object {
         public int id;
         public bool saving;
     }
+    private class MessageBatch : Object {
+        public int account_id;
+        public int chat_id;
+        public int[] ids;
+
+        public MessageBatch (int account_id, int chat_id, owned int[] ids) {
+            this.account_id = account_id;
+            this.chat_id = chat_id;
+            this.ids = (owned) ids;
+        }
+    }
     private class History : Object {
         public Buffer buffer;
         public string[] signatures = {};
@@ -29,8 +40,8 @@ internal class CliTerminal : Object {
         public HashTable<int, bool> reacting = new HashTable<int, bool> (direct_hash, direct_equal);
         public AccountState (int id) { this.id = id; }
     }
-    private const string[] COMMANDS = { "account", "accounts", "bottom", "clear", "close", "color", "edit", "help",
-        "info", "invite", "join", "list", "msg", "part", "qr", "query", "quit", "react", "refresh", "reply", "select",
+    private const string[] COMMANDS = { "account", "accounts", "bottom", "clear", "close", "color", "copy", "edit", "help",
+        "info", "invite", "join", "list", "msg", "part", "paste", "qr", "query", "quit", "react", "refresh", "reply", "select",
         "set", "theme", "unreact", "version", "window" };
     private const string HELP_TEXT = """# Parla commands
 /help [COMMAND]             Show help
@@ -40,6 +51,8 @@ internal class CliTerminal : Object {
 /join CHAT                  Open an existing conversation by ID or name
 /msg CHAT_ID TEXT           Send to a conversation in this account
 /select                     Move with j/k, extend with J/K, confirm with Enter
+/copy                       Copy selected messages to the session clipboard
+/paste                      Forward copied messages to this chat
 /edit                      Edit selected/last editable own message; Enter updates, Escape cancels
 /reply [TEXT]               Reply to selected/latest incoming message; no text selects with j/k then Enter
 /reply @USER TEXT           Reply to that user's latest message; #ID targets a message explicitly
@@ -75,6 +88,7 @@ Image/file links use terminal hyperlinks.
     private CliOptions options = new CliOptions ();
     private Parla.Terminal.Completion completion = new Parla.Terminal.Completion ();
     private InputHistory input_history = new InputHistory ();
+    private MessageBatch? copied_messages;
     private HashTable<int, AccountState> accounts = new HashTable<int, AccountState> (direct_hash, direct_equal);
     private int[] account_ids = {};
     private AccountState current;
@@ -85,6 +99,7 @@ Image/file links use terminal hyperlinks.
     private bool refreshing;
     private bool refresh_pending;
     private bool switching;
+    private bool forwarding;
     private bool applying_options;
     private bool running = true;
     private int status;
@@ -863,6 +878,61 @@ Image/file links use terminal hyperlinks.
         if (running && state == current) schedule_refresh ();
     }
 
+    private MessageBatch selected_messages (AccountState state, Buffer buffer) throws Error {
+        if (!state.histories.contains (buffer.id))
+            throw new IOError.NOT_INITIALIZED ("Open a conversation first");
+        int[] ids = {};
+        foreach (var id in buffer.get_selected_message_ids ()) ids += int.parse (id);
+        if (ids.length == 0)
+            throw new IOError.INVALID_ARGUMENT ("Select messages first with the mouse or /select");
+        return new MessageBatch (state.id, int.parse (buffer.id), (owned) ids);
+    }
+
+    private async void forward (AccountState state, MessageBatch batch, int chat_id) throws Error {
+        if (forwarding) throw new IOError.PENDING ("Forwarding is already in progress");
+        forwarding = true;
+        string chat_name = "#" + chat_id.to_string ();
+        foreach (var chat in state.chats) if (chat.id == chat_id) chat_name = chat.name;
+        int sent = 0;
+        try {
+            var messages = yield core.rpc.get_parsed_messages_for (batch.account_id, batch.ids);
+            if (!running) return;
+            if (messages.length != batch.ids.length)
+                throw new IOError.NOT_FOUND ("Some selected messages are no longer available");
+            for (int i = 0; i < messages.length; i++) {
+                var message = messages[i];
+                if (message.id != batch.ids[i] || message.chat_id != batch.chat_id || message.is_info)
+                    throw new IOError.NOT_FOUND ("Message #%d is no longer available to forward".printf (batch.ids[i]));
+                if (state.id == batch.account_id) continue;
+                if (message.has_file && !message.has_local_file)
+                    throw new IOError.NOT_FOUND ("Download the attachment for #%d before forwarding to another account".printf (message.id));
+                if (!message.has_text && !message.has_local_file)
+                    throw new IOError.NOT_SUPPORTED ("Message #%d has no text or attachment to forward".printf (message.id));
+            }
+
+            if (state.id == batch.account_id) {
+                yield core.rpc.forward_messages_for (state.id, batch.ids, chat_id);
+                sent = batch.ids.length;
+            } else {
+                foreach (var message in messages) {
+                    if (!running) return;
+                    if ((yield core.rpc.send_message_copy_for (state.id, chat_id, message, message.has_file)) <= 0)
+                        throw new IOError.FAILED ("Core did not return a sent message ID");
+                    sent++;
+                }
+            }
+            if (running) reply (state, "Forwarded %d message%s to %s (account %d)".printf (
+                sent, sent == 1 ? "" : "s", chat_name, state.id));
+        } catch (Error e) {
+            if (sent == 0) throw e;
+            if (running) reply (state, "Forwarded %d of %d messages to %s (account %d). Stopped at #%d: %s".printf (
+                sent, batch.ids.length, chat_name, state.id, batch.ids[sent], e.message));
+        } finally {
+            forwarding = false;
+            if (running && sent > 0 && state == current) schedule_refresh ();
+        }
+    }
+
     private string[] candidates (AccountState state, Editor editor) {
         string prefix = editor.text.substring (0, editor.cursor);
         bool assignment = (prefix.has_prefix ("/set ") || prefix.has_prefix ("/color ")) && prefix.contains ("=");
@@ -1020,6 +1090,19 @@ Image/file links use terminal hyperlinks.
                     if (arg != "") throw new IOError.INVALID_ARGUMENT ("Usage: /select");
                     if (!state.histories.contains (buffer.id) || !state.view.begin_message_selection (command, true))
                         throw new IOError.NOT_FOUND ("No messages to select in this chat");
+                    return;
+                case "/copy":
+                    if (arg != "") throw new IOError.INVALID_ARGUMENT ("Usage: /copy");
+                    copied_messages = selected_messages (state, buffer);
+                    reply (state, "Copied %d message%s. Open a destination chat and use /paste to forward.".printf (
+                        copied_messages.ids.length, copied_messages.ids.length == 1 ? "" : "s"));
+                    return;
+                case "/paste":
+                    if (arg != "") throw new IOError.INVALID_ARGUMENT ("Usage: /paste");
+                    if (!state.histories.contains (buffer.id))
+                        throw new IOError.NOT_INITIALIZED ("Open the destination conversation first");
+                    if (copied_messages == null) throw new IOError.NOT_FOUND ("Use /copy to copy messages first");
+                    yield forward (state, copied_messages, int.parse (buffer.id));
                     return;
                 case "/edit": yield begin_edit (state, buffer, arg); return;
                 case "/invite": case "/qr": yield invite (state, buffer, arg); return;

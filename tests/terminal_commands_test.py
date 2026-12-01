@@ -303,6 +303,15 @@ with tempfile.TemporaryDirectory(prefix="parla-commands-") as folder:
         terminal.command("/color status=#123456:#abcdef")
         assert b"38;2;18;52;86;48;2;171;205;239" in terminal.raw
 
+        first_row = next(i for i, line in enumerate(terminal.lines, 1) if "Account 1 history" in line)
+        last_row = next(i for i, line in enumerate(terminal.lines, 1) if "Retried edit" in line)
+        terminal.send(f"\x1b[<0;20;{last_row}M\x1b[<32;20;{first_row}M\x1b[<0;20;{first_row}m")
+        terminal.until("Selected #42 (2 messages)")
+        terminal.command("/copy")
+        terminal.send("\x1b")
+        terminal.command("/paste")
+        assert requests("forward_messages")[-1]["params"] == [1, [42, 44], 10]
+
         terminal.command("/account 2")
         terminal.until("Account 2 user2@example.org")
         terminal.send("\x10")
@@ -310,6 +319,20 @@ with tempfile.TemporaryDirectory(prefix="parla-commands-") as folder:
         terminal.command("/query 10")
         terminal.until("Account 2 history")
         assert "Account 1 history" not in terminal.screen
+        sent = len(requests("send_msg"))
+        attachment.rename(stored_attachment)
+        terminal.command("/paste")
+        assert len(requests("send_msg")) == sent, "pasted part of a range with a missing attachment"
+        terminal.send("\x1b1")
+        terminal.until("Download the attachment for #44")
+        stored_attachment.rename(attachment)
+        terminal.send("\x1b3")
+        terminal.command("/paste")
+        copied = [request["params"] for request in requests("send_msg")[sent:]]
+        assert [message[:2] for message in copied] == [[2, 10], [2, 10]]
+        assert [message[2]["text"] for message in copied] == ["Account 1 history\nsecond line", "Retried edit"]
+        assert copied[1][2]["file"] == str(attachment)
+        assert copied[1][2]["filename"] == "test image.png"
         terminal.command("/msg 10 from account two")
         assert requests("send_msg")[-1]["params"][0:2] == [2, 10]
         terminal.command("/edit")

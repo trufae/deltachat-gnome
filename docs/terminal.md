@@ -67,6 +67,12 @@ Shift-Up/Down extend the range. Enter confirms the selection and Escape
 restores the previous one. The status line shows the focused message ID
 and the count for a range. Escape outside the picker clears the selection.
 
+`/copy` saves the selection in Parla's session clipboard. Open a destination
+chat, switching accounts with `/account ID` if needed, and run `/paste` to
+forward it. Messages are sent in conversation order. Cross-account forwards
+send fresh copies of the text and local attachments. The originals must
+still be available when you paste them.
+
 `/reply TEXT` quotes the focused message, or the latest incoming message
 if there is no selection. Edits and reactions also use the focused message.
 `/reply` alone enters selection mode: j/k or arrows move between messages,

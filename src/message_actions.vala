@@ -370,14 +370,11 @@ namespace Dc {
                 var m = yield rpc.fetch_message_for (src_acct, msg_id);
                 if (m == null) continue;
 
-                string? text = m.has_text ? m.text : null;
-                string? file_path = m.has_local_file ? m.file_path : null;
-                string? file_name = file_path != null ? m.file_name : null;
+                bool has_file = m.has_local_file;
                 /* Skip empty info/system messages with nothing to carry over. */
-                if (text == null && file_path == null) continue;
+                if (!m.has_text && !has_file) continue;
 
-                yield rpc.send_msg_for (dest_acct, chat_id, text,
-                                        file_path, file_name, 0, m.view_type);
+                yield rpc.send_message_copy_for (dest_acct, chat_id, m, has_file);
             }
         }
 

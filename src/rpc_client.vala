@@ -524,6 +524,13 @@ namespace Dc {
             return result != null ? (int) result.get_int () : 0;
         }
 
+        public async int send_message_copy_for (int acct_id, int chat_id, Message message,
+                                                bool include_attachment) throws Error {
+            return yield send_msg_for (acct_id, chat_id, message.has_text ? message.text : null,
+                include_attachment ? message.file_path : null, include_attachment ? message.file_name : null,
+                0, message.view_type);
+        }
+
         public async Message? get_draft (int chat_id) throws Error {
             var result = yield call ("get_draft",
                 Params.begin ().add_int (account_id).add_int (chat_id).build ());
