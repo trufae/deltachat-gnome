@@ -79,9 +79,10 @@ and the count for a range. Escape outside the picker clears the selection.
 
 `/copy` saves the selection in Parla's session clipboard. Open a destination
 chat, switching accounts with `/account ID` if needed, and run `/paste` to
-forward it. `/forward CHAT` sends the current selection directly to a chat
-name or ID, and `/forward ACCOUNT_ID:CHAT` sends to a chat on the specified
-account. A bare `/forward` works like `/copy`. Messages are sent in
+forward it. A bare `/forward` opens the same picker as `/select`. After
+confirming the selection, enter a chat name or ID, or use `ACCOUNT_ID:CHAT`
+to choose a chat on another account. `/forward CHAT` can also send a current
+selection directly. Messages are sent in
 conversation order. Cross-account forwards send fresh copies of the text
 and local attachments. The originals must still be available when you
 forward or paste them.

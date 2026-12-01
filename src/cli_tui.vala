@@ -62,7 +62,7 @@ internal class CliTerminal : Object {
 /select                     Move with j/k, extend with J/K, confirm with Enter
 /copy                       Copy selected messages to the session clipboard
 /paste                      Forward copied messages to this chat
-/forward [CHAT]             Forward to CHAT or ACCOUNT_ID:CHAT. Omit the destination to copy
+/forward [CHAT]             Pick messages, then enter CHAT or ACCOUNT_ID:CHAT
 /edit                      Edit selected/last editable own message; Enter updates, Escape cancels
 /reply [TEXT]               Reply to selected/latest incoming message; no text selects with j/k then Enter
 /reply @USER TEXT           Reply to that user's latest message; #ID targets a message explicitly
@@ -1310,15 +1310,19 @@ Image/file links use terminal hyperlinks.
                     if (!state.histories.contains (buffer.id) || !state.view.begin_message_selection (command, true))
                         throw new IOError.NOT_FOUND ("No messages to select in this chat");
                     return;
-                case "/copy": case "/forward":
-                    if (command == "/copy" && arg != "") throw new IOError.INVALID_ARGUMENT ("Usage: /copy");
-                    var batch = selected_messages (state, buffer);
-                    if (arg != "") yield forward (state, batch, 0, arg);
-                    else {
-                        copied_messages = batch;
-                        reply (state, "Copied %d message%s. Open a destination chat and use /paste to forward.".printf (
-                            batch.ids.length, batch.ids.length == 1 ? "" : "s"));
+                case "/forward":
+                    if (arg == "") {
+                        if (!state.histories.contains (buffer.id) || !state.view.begin_message_selection (command, true))
+                            throw new IOError.NOT_FOUND ("No messages to select in this chat");
+                    } else {
+                        yield forward (state, selected_messages (state, buffer), 0, arg);
                     }
+                    return;
+                case "/copy":
+                    if (arg != "") throw new IOError.INVALID_ARGUMENT ("Usage: /copy");
+                    copied_messages = selected_messages (state, buffer);
+                    reply (state, "Copied %d message%s. Open a destination chat and use /paste to forward.".printf (
+                        copied_messages.ids.length, copied_messages.ids.length == 1 ? "" : "s"));
                     return;
                 case "/paste":
                     if (arg != "") throw new IOError.INVALID_ARGUMENT ("Usage: /paste");

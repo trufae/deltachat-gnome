@@ -202,8 +202,9 @@ picture into an open conversation to attach it as `[Image]`. Type a caption
 if you want one, then press Enter to send. Image and file attachments link
 to local files.
 Use `/copy`, open the destination chat on either account, and run `/paste`
-to forward the messages. `/forward CHAT` and `/forward ACCOUNT_ID:CHAT` send
-directly.
+to forward the messages. `/forward` opens the message picker and prompts for
+a destination chat. Use `/forward CHAT` or `/forward ACCOUNT_ID:CHAT` to send
+the current selection directly.
 `/theme` lists `default`, `ocean`, `forest`, `ember`, `ansi`, and `mono`;
 `/theme ocean` selects one. `/color ROLE=COLOR` saves an override, and
 `/color ROLE=inherit` clears it. `/theme reset` removes saved colors and restores

@@ -416,10 +416,12 @@ with tempfile.TemporaryDirectory(prefix="parla-commands-") as folder:
         assert copied[1][2]["file"] == str(attachment)
         assert copied[1][2]["filename"] == "test image.png"
 
-        terminal.command("/select")
+        terminal.command("/forward")
+        assert "Selecting #44" in terminal.lines[-2]
         terminal.send("K\r")
+        assert terminal.lines[-1].startswith("› /forward ")
         sent = len(requests("send_msg"))
-        terminal.command("/forward 1:#Profile 1 chat")
+        terminal.send("1:#Profile 1 chat\r")
         forwarded = [request["params"] for request in requests("send_msg")[sent:]]
         assert [message[:2] for message in forwarded] == [[1, 10], [1, 10]]
         assert [message[2]["text"] for message in forwarded] == ["Account 2 history\n  second line", "My own text"]
