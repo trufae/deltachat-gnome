@@ -27,14 +27,21 @@ namespace Parla.Terminal {
     public class Input : Object {
         public signal void key (Key code, string text);
         public signal void mouse (MouseEvent event);
+        /** Return true to consume a paste or an unframed burst of printable text. */
+        public signal bool pasted (string text);
         private string pending = "";
-        private StringBuilder pasted = new StringBuilder ();
+        private StringBuilder paste_buffer = new StringBuilder ();
         private bool pasting = false;
         public bool waiting_escape { get { return !pasting && pending == "\033"; } }
 
         public void feed (uint8[] bytes) {
             var data = new StringBuilder (pending);
-            foreach (uint8 b in bytes) if (b != 0) data.append_c ((char) b);
+            bool burst = !pasting && pending == "" && bytes.length > 1;
+            foreach (uint8 b in bytes) {
+                if (b < 32 || b == 127) burst = false;
+                if (b != 0) data.append_c ((char) b);
+            }
+            if (burst && data.str.validate () && pasted (data.str)) return;
             pending = data.str;
             decode ();
         }
@@ -68,14 +75,15 @@ namespace Parla.Terminal {
                 if (pasting) {
                     int end = pending.index_of ("\033[201~");
                     int take = end < 0 ? int.max (0, pending.length - 5) : end;
-                    int room = 65536 - (int) pasted.len;
-                    if (room > 0) pasted.append_len (pending, int.min (take, room));
+                    int room = 65536 - (int) paste_buffer.len;
+                    if (room > 0) paste_buffer.append_len (pending, int.min (take, room));
                     pending = pending.substring (take);
                     if (end < 0) return;
                     pending = pending.substring (6);
                     pasting = false;
-                    key (Key.TEXT, pasted.str.make_valid ().replace ("\r\n", "\n").replace ("\r", "\n"));
-                    pasted.truncate (0);
+                    string text = paste_buffer.str.make_valid ().replace ("\r\n", "\n").replace ("\r", "\n");
+                    paste_buffer.truncate (0);
+                    if (!pasted (text)) key (Key.TEXT, text);
                     continue;
                 }
                 if (pending[0] == 27) {

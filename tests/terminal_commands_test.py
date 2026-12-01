@@ -199,9 +199,47 @@ with tempfile.TemporaryDirectory(prefix="parla-commands-") as folder:
         stored_attachment.rename(attachment)
         restored_output = len(terminal.raw)
         terminal.command("/refresh")
-        terminal.until("[Image: test image.png] /")
+        terminal.until("[Image]")
         assert "(not downloaded)" not in terminal.screen
         assert (b"\x1b]8;;" + attachment.as_uri().encode() + b"\x1b\\") in terminal.raw[restored_output:]
+        assert str(attachment) not in terminal.screen
+
+        # Terminal drops arrive as paths, sometimes shell-escaped or bracketed.
+        dropped_path = str(attachment).replace(" ", "\\ ")
+        sent = len(requests("send_msg"))
+        terminal.send(dropped_path)
+        assert terminal.lines[-1].strip() == "› [Image]"
+        assert len(requests("send_msg")) == sent
+        terminal.send("\r")
+        image = requests("send_msg")[-1]["params"]
+        assert len(requests("send_msg")) == sent + 1 and image[:2] == [1, 10]
+        assert image[2]["text"] is None and image[2]["file"] == str(attachment)
+        assert image[2]["filename"] == "test image.png"
+        assert terminal.lines[-1].strip() == "›"
+
+        terminal.send("A caption")
+        terminal.send(f"\x1b[200~{attachment.as_uri()} {dropped_path}\x1b[201~")
+        assert terminal.lines[-1].strip() == "› [Image] ×2 A caption"
+        terminal.send("\x1b1")
+        assert "[Image]" not in terminal.lines[-1]
+        terminal.send("\x1b3")
+        assert terminal.lines[-1].strip() == "› [Image] ×2 A caption"
+        sent = len(requests("send_msg"))
+        attachment.rename(stored_attachment)
+        terminal.send("\r")
+        assert len(requests("send_msg")) == sent
+        assert terminal.lines[-1].strip() == "› [Image] ×2 A caption"
+        stored_attachment.rename(attachment)
+        terminal.send("\r")
+        images = [request["params"][2] for request in requests("send_msg")[sent:]]
+        assert [image["file"] for image in images] == [str(attachment)] * 2
+        assert [image["text"] for image in images] == ["A caption", None]
+
+        terminal.send(f"\x1b[200~{attachment.as_uri()}\x1b[201~")
+        assert terminal.lines[-1].strip() == "› [Image]"
+        terminal.send("\x1b")
+        assert terminal.lines[-1].strip() == "›"
+
         row = next(i for i, line in enumerate(terminal.lines) if "Account 1 history" in line)
         terminal.send(f"\x15\x1b[<0;20;{row + 1}M")
         assert "Selected #42" in terminal.lines[-2]

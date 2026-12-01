@@ -25,6 +25,7 @@ namespace Parla.Terminal {
             tty.size (out width, out height);
             input.key.connect ((key, text) => this.view.handle_key (key, text));
             input.mouse.connect ((event) => this.view.handle_mouse (event));
+            input.pasted.connect ((text) => this.view.handle_paste (text));
             set_view (view);
             var channel = new IOChannel.unix_new (0);
             input_source = channel.add_watch (IOCondition.IN | IOCondition.HUP | IOCondition.ERR, (source, condition) => {

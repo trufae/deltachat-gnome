@@ -26,6 +26,11 @@ namespace Parla.Terminal {
             get { return _input_hint; }
             set { if (_input_hint != value) { _input_hint = value; changed (); } }
         }
+        private string _input_attachment = "";
+        public string input_attachment {
+            get { return _input_attachment; }
+            set { if (_input_attachment != value) { _input_attachment = value; changed (); } }
+        }
         public bool closable { get; set; default = true; }
         public int scroll_offset { get; internal set; default = 0; }
         public int unread_count { get; private set; default = 0; }
@@ -285,6 +290,7 @@ Esc+1..9 (0 for 10): switch tab · Ctrl-P/N or Alt-Left/Right: previous/next
         public InputHistory input_history { get; set; default = new InputHistory (); }
         public signal void invalidated ();
         public signal void submitted (Buffer buffer, string text);
+        public signal bool pasted (Buffer buffer, string text);
         public signal void input_cancelled (Buffer buffer);
         public signal void contact_activated (Contact contact);
         public signal void contact_pin_requested (Contact contact, bool pinned);
@@ -324,6 +330,7 @@ Esc+1..9 (0 for 10): switch tab · Ctrl-P/N or Alt-Left/Right: previous/next
         private bool tabs_dirty = true;
         private bool footer_dirty = true;
         private int input_height = 1;
+        private int input_column = 2;
         private int body_height = 1;
         private int[] tab_hits = {};
         private int[] contact_hits = {};
@@ -683,21 +690,30 @@ Esc+1..9 (0 for 10): switch tab · Ctrl-P/N or Alt-Left/Right: previous/next
                     body_dirty = footer_dirty = true;
                 } else if (buffer != null) {
                     if (key == Key.ENTER) {
-                        if (buffer.editor.text.strip () != "") {
+                        if (buffer.editor.text.strip () != "" || buffer.input_attachment != "") {
                             string draft = buffer.editor.text;
-                            input_history.remember (draft);
+                            if (draft.strip () != "") input_history.remember (draft);
                             buffer.editor.clear ();
                             submitted (buffer, draft);
                         }
                     } else if (key == Key.UP || key == Key.DOWN) input_history.recall (buffer.editor, key == Key.UP);
                     else if (key == Key.TEXT) buffer.editor.insert (text);
                     else if (key == Key.NEWLINE) buffer.editor.insert ("\n");
-                    else buffer.editor.handle (key, frame == null ? 80 : frame.width - 2);
+                    else buffer.editor.handle (key, frame == null ? 80 : frame.width - input_column);
                     footer_dirty = true;
                 }
                 break;
             }
             invalidated ();
+        }
+
+        internal bool handle_paste (string text) {
+            var buffer = active_buffer;
+            if (buffer == null || contacts_focus || selecting_messages || !pasted (buffer, text)) return false;
+            escape_pending = false;
+            dragging_messages = false;
+            set_completion_hint ("");
+            return true;
         }
 
         public bool begin_message_selection (string action, bool multiple = false) {
@@ -784,7 +800,7 @@ Esc+1..9 (0 for 10): switch tab · Ctrl-P/N or Alt-Left/Right: previous/next
                 message_selected (buffer);
                 contacts_focus = false;
                 var editor = buffer.editor;
-                editor.place_cursor (int.max (1, frame.width - 2), int.max (0, event.x - 2),
+                editor.place_cursor (int.max (1, frame.width - input_column), int.max (0, event.x - input_column),
                     event.y - (frame.height - input_height) + editor.first_visible_row);
                 body_dirty = footer_dirty = true;
             } else if (hit != "") {
@@ -813,8 +829,17 @@ Esc+1..9 (0 for 10): switch tab · Ctrl-P/N or Alt-Left/Right: previous/next
             if (!footer_dirty && !body_dirty && !tabs_dirty) return frame;
             int cx = 0, cy = 0;
             int available = int.max (1, height - 3);
-            var input_rows = buffer == null ? new Text.plain ("").wrap (int.max (1, width - 2)) :
-                buffer.editor.layout (int.max (1, width - 2), out cx, out cy, int.min (5, available));
+            string attachment = buffer == null ? "" : buffer.input_attachment;
+            int attachment_width = 0;
+            if (attachment != "") {
+                var label = new Text.plain (attachment);
+                foreach (var cell in label.glyphs) attachment_width += cell.width;
+                attachment_width = int.min (attachment_width + 1, int.max (0, width - 3));
+            }
+            input_column = 2 + attachment_width;
+            int input_columns = int.max (1, width - input_column);
+            var input_rows = buffer == null ? new Text.plain ("").wrap (input_columns) :
+                buffer.editor.layout (input_columns, out cx, out cy, int.min (5, available));
             int new_height = int.min (int.min (5, available), (int) input_rows.length);
             if (input_height != new_height) { input_height = new_height; body_dirty = footer_dirty = true; }
             int hint_height = completion_hint != "" && height > input_height + 3 ? 1 : 0;
@@ -900,14 +925,16 @@ Esc+1..9 (0 for 10): switch tab · Ctrl-P/N or Alt-Left/Right: previous/next
                         var input = input_rows.get (input_start + y);
                         for (int x = 0; x < input.width; x++) {
                             var cell = input.cells[x]; cell.style |= Style.INPUT;
-                            row.put (x + 2, cell);
+                            row.put (x + input_column, cell);
                         }
+                        if (y == 0 && attachment_width > 0)
+                            row.text (2, attachment, Style.INPUT | Style.ACCENT | Style.BOLD, attachment_width - 1);
                         if (y == 0 && buffer != null && buffer.editor.text == "")
-                            row.text (2, buffer.input_hint, Style.INPUT | Style.DIM);
+                            row.text (input_column, buffer.input_hint, Style.INPUT | Style.DIM);
                     }
                     frame.set_row (height - input_height + y, row);
                 }
-                frame.cursor_x = int.min (width - 1, cx + 2);
+                frame.cursor_x = int.min (width - 1, cx + input_column);
                 frame.cursor_y = height - input_height + cy - input_start;
                 footer_dirty = false;
             }

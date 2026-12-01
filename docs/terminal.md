@@ -102,11 +102,16 @@ preserving your other reactions. `/unreact EMOJI` removes that reaction;
 the emoji. Reactions from other people are unaffected. `/react` alone also
 enters message selection mode. Command results are printed in Parla.
 
-Local image and file attachments display a filename/path hyperlink using
-OSC 8. Use your terminal's link-opening gesture (often Ctrl/Cmd-click) to
-open it; an ordinary click selects the message. Undownloaded attachments are
-labelled as such. Images are represented by file links rather than inline
-bitmap protocols, keeping the renderer portable and incremental.
+Drop a local image into an open conversation, or paste its absolute path.
+Terminals that provide shell-escaped paths or local file URLs are supported.
+The draft shows `[Image]` beside your optional caption. Press Enter to send
+or Escape to remove the attachments. When you drop several images, Parla
+sends them in order and includes the caption with the first image.
+
+Local attachments use OSC 8 links. Images display as `[Image]` and other
+files display by name. Use your terminal's link-opening gesture (often
+Ctrl/Cmd-click) to open the file. An ordinary click selects the message.
+Undownloaded attachments are labelled as such.
 
 `/invite` (also `/qr`) prints the current group's invite link and QR code in
 Parla. In a direct chat or Parla it shares your own contact; `/invite self`
@@ -260,6 +265,9 @@ replace changed rows. `Renderer.render(frame)` returns a single ANSI batch
 or an empty string. Set `cursor_x`/`cursor_y` and `cursor_visible` on the frame; `invalidate()`
 forces a repaint if external output has disturbed the screen. `View.draw()`
 and `Input.feed()` work without a terminal, making them usable in tests.
+`View.pasted` lets an application consume a paste before it is inserted as
+text. Setting `Buffer.input_attachment` displays a label beside the draft
+and lets Enter submit the attachment even when the editor is empty.
 `Input.mouse` emits `MouseEvent` objects with zero-based coordinates, a button,
 Shift state and press/release/motion state. `View.handle_mouse()` routes
 clicks, drags and wheel events using the rendered layout. Motion is reported

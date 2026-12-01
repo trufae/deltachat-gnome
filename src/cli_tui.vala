@@ -24,6 +24,8 @@ internal class CliTerminal : Object {
         public Message[] messages = {};
         public string[]? members;
         public MessageEdit? edit;
+        public string[] images = {};
+        public bool sending_images;
         public History (Buffer buffer) { this.buffer = buffer; }
     }
     private class AccountState : Object {
@@ -78,6 +80,7 @@ Ctrl-N/P or Alt-Right/Left switch tabs. Ctrl-W deletes the word before the caret
 Ctrl-B/F or Page Up/Down scroll history; the wheel scrolls one row.
 Up/Down recall shared input history. Ctrl-U clears the draft.
 Enter sends; Alt-Enter/Ctrl-J inserts a newline. Ctrl-L redraws.
+Drop local images into a conversation to attach them. Escape removes queued images.
 Use //text to send a literal leading slash.
 /set chat_info=on shows members and disappearing message settings.
 /theme ocean selects a palette; /color status=cyan customizes it.
@@ -129,14 +132,22 @@ Image/file links use terminal hyperlinks.
         options.apply (state.view);
         state.view.quit_requested.connect (() => terminal.close ());
         state.view.submitted.connect ((buffer, text) => submit.begin (state, buffer, text));
+        state.view.pasted.connect ((buffer, text) => attach_images (state, buffer, text));
         state.view.contact_activated.connect ((contact) => open_chat (state, contact.id, contact.name));
         state.view.contact_pin_requested.connect ((contact, pinned) => pin_chat.begin (state, contact, pinned));
         state.view.message_selected.connect (() => update_status (state));
         state.view.input_cancelled.connect ((buffer) => {
             var history = state.histories[buffer.id];
-            if (history == null || history.edit == null || history.edit.saving) return;
-            history.edit = null;
-            buffer.editor.clear ();
+            if (history == null) return;
+            if (history.edit != null) {
+                if (history.edit.saving) return;
+                history.edit = null;
+                buffer.editor.clear ();
+            } else {
+                if (history.images.length == 0) return;
+                history.images = {};
+            }
+            update_image_label (history);
             completion.reset ();
             update_status (state);
         });
@@ -424,10 +435,9 @@ Image/file links use terminal hyperlinks.
             string nick = message.sender_name ?? message.sender_address ?? "?";
             string label = "", uri = "";
             if (message.has_file) {
-                label = "[%s: %s]".printf (message.is_image_file () ? "Image" : "File", message.display_file_name ());
+                label = message.is_image_file () ? "[Image]" : "[File: %s]".printf (message.display_file_name ());
                 if (message.has_local_file) {
                     uri = File.new_for_path (message.file_path).get_uri ();
-                    label += " " + message.file_path;
                 } else label += " (not downloaded)";
             }
             string body = message.text ?? "";
@@ -815,6 +825,7 @@ Image/file links use terminal hyperlinks.
         if (state.id <= 0 || history == null) throw new IOError.NOT_INITIALIZED ("Open a conversation first");
         var edit = new MessageEdit ();
         history.edit = edit;
+        update_image_label (history);
         update_status (state);
         try {
             string unused;
@@ -828,7 +839,10 @@ Image/file links use terminal hyperlinks.
             if (history.edit != edit) return;
             history.edit = null;
             throw e;
-        } finally { update_status (state); }
+        } finally {
+            update_image_label (history);
+            update_status (state);
+        }
     }
 
     private async void save_edit (AccountState state, History history, string text) throws Error {
@@ -846,6 +860,7 @@ Image/file links use terminal hyperlinks.
             if (state == current) schedule_refresh ();
         } finally {
             edit.saving = false;
+            update_image_label (history);
             update_status (state);
         }
     }
@@ -1094,6 +1109,90 @@ Image/file links use terminal hyperlinks.
         setting (state, buffer, name + "=" + parts[1].strip ());
     }
 
+    private static string? local_image_path (string value) {
+        string path = value;
+        try {
+            if (value.has_prefix ("file://")) {
+                string? host;
+                path = Filename.from_uri (value, out host);
+                if (host != null && host != "" && host.down () != "localhost") return null;
+            }
+            if (!path.validate () || !Path.is_absolute (path) || path.has_prefix ("//")) return null;
+            var info = File.new_for_path (path).query_info ("standard::type,standard::content-type", FileQueryInfoFlags.NONE);
+            if (info.get_file_type () != FileType.REGULAR) return null;
+            string? type = info.get_content_type ();
+            if (type != null && (ContentType.get_mime_type (type) ?? "").has_prefix ("image/")) return path;
+        } catch (Error e) {
+            // Text that does not resolve to a local image stays in the input.
+        }
+        return null;
+    }
+
+    private bool attach_images (AccountState state, Buffer buffer, string text) {
+        var history = state.histories[buffer.id];
+        if (history == null || history.edit != null) return false;
+        string candidate = text.strip ();
+        if (candidate == "" || !(candidate[0] == '/' || candidate[0] == '\'' ||
+                                 candidate[0] == '"' || candidate.has_prefix ("file://"))) return false;
+        if (candidate.has_prefix ("//")) return false;
+        string? path = local_image_path (candidate);
+        if (path != null) {
+            history.images += path;
+        } else {
+            string[] args;
+            try { Shell.parse_argv (candidate, out args); }
+            catch (ShellError e) { return false; }
+            string[] paths = {};
+            foreach (var arg in args) {
+                path = local_image_path (arg);
+                if (path == null) return false;
+                paths += path;
+            }
+            if (paths.length == 0) return false;
+            foreach (var image in paths) history.images += image;
+        }
+        update_image_label (history);
+        return true;
+    }
+
+    private void update_image_label (History history) {
+        int count = history.images.length;
+        history.buffer.input_attachment = history.edit != null || count == 0 ? "" :
+            (count == 1 ? "[Image]" : "[Image] ×%d".printf (count));
+    }
+
+    private async void send_images (AccountState state, History history, string caption) throws Error {
+        foreach (var path in history.images) {
+            if (!FileUtils.test (path, FileTest.IS_REGULAR))
+                throw new IOError.NOT_FOUND ("An attached image is unavailable. Restore the file or press Escape to remove it.");
+        }
+        history.sending_images = true;
+        var paths = history.images;
+        history.images = {};
+        update_image_label (history);
+        int chat_id = int.parse (history.buffer.id);
+        int sent = 0;
+        try {
+            for (; sent < paths.length; sent++) {
+                if (!running) return;
+                string path = paths[sent];
+                string? text = sent == 0 && caption.strip () != "" ? caption : null;
+                if ((yield core.rpc.send_msg_for (state.id, chat_id, text, path, Path.get_basename (path))) <= 0)
+                    throw new IOError.FAILED ("Core did not return a sent message ID");
+            }
+        } catch (Error e) {
+            var queued = history.images;
+            history.images = paths[sent:paths.length];
+            foreach (var image in queued) history.images += image;
+            update_image_label (history);
+            if (sent == 0) throw e;
+            if (running) reply (state, "Sent %d of %d images. %s".printf (sent, paths.length, e.message));
+        } finally {
+            history.sending_images = false;
+            if (running && sent > 0 && state == current) schedule_refresh ();
+        }
+    }
+
     private async void submit (AccountState state, Buffer buffer, owned string text) {
         completion.reset ();
         try {
@@ -1190,7 +1289,12 @@ Image/file links use terminal hyperlinks.
                 }
             }
             string message = text.has_prefix ("//") ? text.substring (1) : text;
-            if (state.id <= 0 || !state.histories.contains (buffer.id)) throw new IOError.NOT_INITIALIZED ("Open a conversation with /query or select a contact");
+            if (state.id <= 0 || history == null) throw new IOError.NOT_INITIALIZED ("Open a conversation with /query or select a contact");
+            if (history.sending_images) throw new IOError.PENDING ("An image send is still in progress");
+            if (history.images.length > 0) {
+                yield send_images (state, history, message);
+                return;
+            }
             yield core.rpc.send_msg_for (state.id, int.parse (buffer.id), message);
             if (running && state == current) schedule_refresh ();
         } catch (Error e) {
