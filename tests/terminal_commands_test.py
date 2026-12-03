@@ -15,6 +15,7 @@ import tempfile
 import termios
 import time
 import unicodedata
+import zipfile
 
 cli, backend = (str(Path(arg).resolve()) for arg in sys.argv[1:])
 
@@ -123,6 +124,11 @@ with tempfile.TemporaryDirectory(prefix="parla-commands-") as folder:
     env.pop("LC_ALL", None)
     attachment = Path(folder) / "test image.png"
     attachment.write_bytes(b"\x89PNG\r\n\x1a\n")
+    markdown = Path(folder) / "test notes.md"
+    markdown.write_text("# Notes\n")
+    archive = Path(folder) / "test archive.zip"
+    with zipfile.ZipFile(archive, "w") as zipped:
+        zipped.write(markdown, arcname=markdown.name)
     env["PARLA_TEST_ATTACHMENT"] = str(attachment)
     profile_name = Path(folder) / "profile-name"
     profile_name.write_text("Ada Lovelace")
@@ -238,25 +244,29 @@ with tempfile.TemporaryDirectory(prefix="parla-commands-") as folder:
         assert terminal.lines[-1].strip() == chat_prompt
 
         terminal.send("A caption")
-        terminal.send(f"\x1b[200~{attachment.as_uri()} {dropped_path}\x1b[201~")
-        assert terminal.lines[-1].strip() == f"{chat_prompt} [Image] ×2 A caption"
+        escaped_archive = str(archive).replace(" ", "\\ ")
+        terminal.send(f"\x1b[200~{markdown.as_uri()} {dropped_path} {escaped_archive}\x1b[201~")
+        assert terminal.lines[-1].strip() == f"{chat_prompt} [File] ×3 A caption"
         terminal.send("\x1b1")
-        assert "[Image]" not in terminal.lines[-1]
+        assert "[File]" not in terminal.lines[-1]
         terminal.send("\x1b3")
-        assert terminal.lines[-1].strip() == f"{chat_prompt} [Image] ×2 A caption"
+        assert terminal.lines[-1].strip() == f"{chat_prompt} [File] ×3 A caption"
         sent = len(requests("send_msg"))
-        attachment.rename(stored_attachment)
+        stored_archive = archive.with_suffix(".stored")
+        archive.rename(stored_archive)
         terminal.send("\r")
         assert len(requests("send_msg")) == sent
-        assert terminal.lines[-1].strip() == f"{chat_prompt} [Image] ×2 A caption"
-        stored_attachment.rename(attachment)
+        assert terminal.lines[-1].strip() == f"{chat_prompt} [File] ×3 A caption"
+        stored_archive.rename(archive)
         terminal.send("\r")
-        images = [request["params"][2] for request in requests("send_msg")[sent:]]
-        assert [image["file"] for image in images] == [str(attachment)] * 2
-        assert [image["text"] for image in images] == ["A caption", None]
+        files = [request["params"][2] for request in requests("send_msg")[sent:]]
+        expected = [markdown, attachment, archive]
+        assert [file["file"] for file in files] == [str(path) for path in expected]
+        assert [file["filename"] for file in files] == [path.name for path in expected]
+        assert [file["text"] for file in files] == ["A caption", None, None]
 
-        terminal.send(f"\x1b[200~{attachment.as_uri()}\x1b[201~")
-        assert terminal.lines[-1].strip() == f"{chat_prompt} [Image]"
+        terminal.send(f"\x1b[200~{markdown}\r\n{archive}\x1b[201~")
+        assert terminal.lines[-1].strip() == f"{chat_prompt} [File] ×2"
         terminal.send("\x1b")
         assert terminal.lines[-1].strip() == chat_prompt
 

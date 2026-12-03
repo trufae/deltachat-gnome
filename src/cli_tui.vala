@@ -25,6 +25,15 @@ internal class CliTerminal : Object {
         public bool saving;
         public MessageDelete (MessageBatch batch) { this.batch = batch; }
     }
+    private class Attachment : Object {
+        public string path;
+        public bool is_image;
+
+        public Attachment (string path, bool is_image) {
+            this.path = path;
+            this.is_image = is_image;
+        }
+    }
     private class History : Object {
         public Buffer buffer;
         public string[] signatures = {};
@@ -33,8 +42,8 @@ internal class CliTerminal : Object {
         public string[]? members;
         public MessageEdit? edit;
         public MessageDelete? deletion;
-        public string[] images = {};
-        public bool sending_images;
+        public Attachment[] attachments = {};
+        public bool sending_attachments;
         public History (Buffer buffer) { this.buffer = buffer; }
     }
     private class AccountState : Object {
@@ -100,7 +109,7 @@ Ctrl-N/P or Alt-Right/Left switch tabs. Ctrl-W deletes the word before the caret
 Ctrl-B/F or Page Up/Down scroll history; the wheel scrolls one row.
 Up/Down recall shared input history. Ctrl-U clears the draft.
 Enter sends. Shift-Enter, Alt-Enter, or Ctrl-J inserts a newline. Ctrl-L redraws.
-Drop local images into a conversation to attach them. Escape removes queued images.
+Drop local files into a conversation to attach them. Escape removes queued attachments.
 Use //text to send a literal leading slash.
 /set chat_info=on shows members and disappearing message settings.
 /theme ocean selects a palette; /color status=cyan customizes it.
@@ -152,7 +161,7 @@ Image/file links use terminal hyperlinks.
         options.apply (state.view);
         state.view.quit_requested.connect (() => terminal.close ());
         state.view.submitted.connect ((buffer, text) => submit.begin (state, buffer, text));
-        state.view.pasted.connect ((buffer, text) => attach_images (state, buffer, text));
+        state.view.pasted.connect ((buffer, text) => attach_files (state, buffer, text));
         state.view.contact_activated.connect ((contact) => open_chat (state, contact.id, contact.name));
         state.view.contact_pin_requested.connect ((contact, pinned) => pin_chat.begin (state, contact, pinned));
         state.view.account_activated.connect ((id) => select_account.begin (state, id));
@@ -169,8 +178,8 @@ Image/file links use terminal hyperlinks.
                 history.edit = null;
                 buffer.editor.clear ();
             } else {
-                if (history.images.length == 0) return;
-                history.images = {};
+                if (history.attachments.length == 0) return;
+                history.attachments = {};
             }
             update_composer (history);
             completion.reset ();
@@ -1291,7 +1300,7 @@ Image/file links use terminal hyperlinks.
         setting (state, buffer, name + "=" + parts[1].strip ());
     }
 
-    private static string? local_image_path (string value) {
+    private static Attachment? local_attachment (string value) {
         string path = value;
         try {
             if (value.has_prefix ("file://")) {
@@ -1303,42 +1312,51 @@ Image/file links use terminal hyperlinks.
             var info = File.new_for_path (path).query_info ("standard::type,standard::content-type", FileQueryInfoFlags.NONE);
             if (info.get_file_type () != FileType.REGULAR) return null;
             string? type = info.get_content_type ();
-            if (type != null && (ContentType.get_mime_type (type) ?? "").has_prefix ("image/")) return path;
+            bool is_image = type != null && (ContentType.get_mime_type (type) ?? "").has_prefix ("image/");
+            return new Attachment (path, is_image);
         } catch (Error e) {
-            // Text that does not resolve to a local image stays in the input.
+            // Text that does not resolve to a local file stays in the input.
         }
         return null;
     }
 
-    private bool attach_images (AccountState state, Buffer buffer, string text) {
+    private static Attachment[]? local_attachments (string[] paths) {
+        Attachment[] attachments = {};
+        foreach (var path in paths) {
+            if (path == "") continue;
+            var attachment = local_attachment (path);
+            if (attachment == null) return null;
+            attachments += attachment;
+        }
+        return attachments;
+    }
+
+    private bool attach_files (AccountState state, Buffer buffer, string text) {
         var history = state.histories[buffer.id];
         if (history == null || history.edit != null || history.deletion != null) return false;
         string candidate = text.strip ();
         if (candidate == "" || !(candidate[0] == '/' || candidate[0] == '\'' ||
                                  candidate[0] == '"' || candidate.has_prefix ("file://"))) return false;
         if (candidate.has_prefix ("//")) return false;
-        string? path = local_image_path (candidate);
-        if (path != null) {
-            history.images += path;
-        } else {
+        var single = local_attachment (text);
+        if (single == null && text != candidate) single = local_attachment (candidate);
+        Attachment[]? attachments = null;
+        if (single != null) attachments = { single };
+        else if (text.contains ("\n")) attachments = local_attachments (text.split ("\n"));
+        if (attachments == null) {
             string[] args;
             try { Shell.parse_argv (candidate, out args); }
             catch (ShellError e) { return false; }
-            string[] paths = {};
-            foreach (var arg in args) {
-                path = local_image_path (arg);
-                if (path == null) return false;
-                paths += path;
-            }
-            if (paths.length == 0) return false;
-            foreach (var image in paths) history.images += image;
+            attachments = local_attachments (args);
         }
+        if (attachments == null || attachments.length == 0) return false;
+        foreach (var attachment in attachments) history.attachments += attachment;
         update_composer (history);
         return true;
     }
 
     private void update_composer (History history) {
-        int count = history.images.length;
+        int count = history.attachments.length;
         var deletion = history.deletion;
         history.buffer.input_mode = deletion != null ? "delete" : history.edit != null ? "edit" : "";
         // Keep generated strings alive through the property setters on older valac releases.
@@ -1354,39 +1372,48 @@ Image/file links use terminal hyperlinks.
         history.buffer.input_hint = hint;
 
         string attachment = "";
-        if (history.buffer.input_mode == "" && count > 0)
-            attachment = count == 1 ? "[Image]" : "[Image] ×%d".printf (count);
+        if (history.buffer.input_mode == "" && count > 0) {
+            string label = "[Image]";
+            foreach (var file in history.attachments) {
+                if (file.is_image) continue;
+                label = "[File]";
+                break;
+            }
+            attachment = count == 1 ? label : "%s ×%d".printf (label, count);
+        }
         history.buffer.input_attachment = attachment;
     }
 
-    private async void send_images (AccountState state, History history, string caption) throws Error {
-        foreach (var path in history.images) {
-            if (!FileUtils.test (path, FileTest.IS_REGULAR))
-                throw new IOError.NOT_FOUND ("An attached image is unavailable. Restore the file or press Escape to remove it.");
+    private async void send_attachments (AccountState state, History history, string caption) throws Error {
+        foreach (var attachment in history.attachments) {
+            if (!FileUtils.test (attachment.path, FileTest.IS_REGULAR))
+                throw new IOError.NOT_FOUND ("An attached file is unavailable. Restore the file or press Escape to remove it.");
         }
-        history.sending_images = true;
-        var paths = history.images;
-        history.images = {};
+        history.sending_attachments = true;
+        var attachments = history.attachments;
+        history.attachments = {};
         update_composer (history);
         int chat_id = int.parse (history.buffer.id);
         int sent = 0;
         try {
-            for (; sent < paths.length; sent++) {
+            for (; sent < attachments.length; sent++) {
                 if (!running) return;
-                string path = paths[sent];
+                string path = attachments[sent].path;
+                string name = Path.get_basename (path);
+                string? view_type = AttachmentTypes.infer_outgoing_view_type (path, name);
                 string? text = sent == 0 && caption.strip () != "" ? caption : null;
-                if ((yield core.rpc.send_msg_for (state.id, chat_id, text, path, Path.get_basename (path))) <= 0)
+                if ((yield core.rpc.send_msg_for (state.id, chat_id, text, path, name, 0, view_type)) <= 0)
                     throw new IOError.FAILED ("Core did not return a sent message ID");
             }
         } catch (Error e) {
-            var queued = history.images;
-            history.images = paths[sent:paths.length];
-            foreach (var image in queued) history.images += image;
+            var queued = history.attachments;
+            history.attachments = attachments[sent:attachments.length];
+            foreach (var attachment in queued) history.attachments += attachment;
             update_composer (history);
             if (sent == 0) throw e;
-            if (running) reply (state, "Sent %d of %d images. %s".printf (sent, paths.length, e.message));
+            if (running) reply (state, "Sent %d of %d files. %s".printf (sent, attachments.length, e.message));
         } finally {
-            history.sending_images = false;
+            history.sending_attachments = false;
             if (running && sent > 0 && state == current) schedule_refresh ();
         }
     }
@@ -1508,9 +1535,9 @@ Image/file links use terminal hyperlinks.
             }
             string message = text.has_prefix ("//") ? text.substring (1) : text;
             if (state.id <= 0 || history == null) throw new IOError.NOT_INITIALIZED ("Open a conversation with /query or select a contact");
-            if (history.sending_images) throw new IOError.PENDING ("An image send is still in progress");
-            if (history.images.length > 0) {
-                yield send_images (state, history, message);
+            if (history.sending_attachments) throw new IOError.PENDING ("An attachment send is still in progress");
+            if (history.attachments.length > 0) {
+                yield send_attachments (state, history, message);
                 return;
             }
             yield core.rpc.send_msg_for (state.id, int.parse (buffer.id), message);

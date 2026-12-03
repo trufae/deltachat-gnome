@@ -176,7 +176,6 @@ meson compile -C builddir-cli
 
 This build does not require GTK, libadwaita or WebKit. On macOS it also uses
 the system Foundation framework. Use `-Dcli=false` for a GUI-only build.
-On Linux, install `shared-mime-info` so the terminal can recognize dropped images.
 Interactive terminals open the TUI with a welcome in the Parla tab, connection
 activity, notifications, and a summary of unread conversations. Type `/help`
 for commands and keyboard shortcuts. Click contacts or tabs to
@@ -200,10 +199,9 @@ picker. Use the arrows and Enter, click a profile, or switch directly with
 Click a message to select it. Drag across messages or Shift-click to select
 a range. With `/select`, move with `j`/`k`, extend with `J`/`K`, and confirm
 with Enter. `/reply text` quotes the focused message or defaults to the last
-incoming message. `/reply` alone opens a single-message picker. Drop a local
-picture into an open conversation to attach it as `[Image]`. Type a caption
-if you want one, then press Enter to send. Image and file attachments link
-to local files.
+incoming message. `/reply` alone opens a single-message picker. Drop one or
+more local files into an open conversation to attach them. Type an optional
+caption, then press Enter to send. Attachments in chat link to local files.
 Use `/copy` to pick messages, confirm with Enter, then run `/paste` in the
 destination chat. `/forward` opens the message picker and prompts for
 a destination chat. Use `/forward CHAT` or `/forward ACCOUNT_ID:CHAT` to send

@@ -129,11 +129,11 @@ preserving your other reactions. `/unreact EMOJI` removes that reaction;
 the emoji. Reactions from other people are unaffected. `/react` alone also
 enters message selection mode. Command results are printed in Parla.
 
-Drop a local image into an open conversation, or paste its absolute path.
-Terminals that provide shell-escaped paths or local file URLs are supported.
-The draft shows `[Image]` beside your optional caption. Press Enter to send
-or Escape to remove the attachments. When you drop several images, Parla
-sends them in order and includes the caption with the first image.
+Drop one or more local files into an open conversation, or paste their absolute
+paths. Plain paths, shell-escaped paths, and local file URLs work. The draft
+shows `[File]` for general attachments and `[Image]` for an image-only queue.
+Press Enter to send or Escape to remove the attachments. Parla sends files in
+drop order and includes your optional caption with the first file.
 
 Local attachments use OSC 8 links. Images display as `[Image]` and other
 files display by name. Use your terminal's link-opening gesture (often
