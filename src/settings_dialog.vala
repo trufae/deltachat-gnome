@@ -1018,12 +1018,13 @@ namespace Dc {
             }
 
             try {
-                yield rpc.batch_set_config ("proxy_url", url, rpc.account_id);
+                int account_id = rpc.account_id;
+                yield rpc.batch_set_config ("proxy_url", url, account_id);
                 yield rpc.batch_set_config ("proxy_enabled",
                                             enabled ? "1" : "0",
-                                            rpc.account_id);
-                yield rpc.stop_io (rpc.account_id);
-                yield rpc.start_io (rpc.account_id);
+                                            account_id);
+                var core = ((Dc.Application) app_window.application).core;
+                if (core.rpc == rpc) yield core.restart_account_io (account_id);
 
                 proxy_switch_row.subtitle = enabled
                     ? _("Enabled for current profile")

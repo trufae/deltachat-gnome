@@ -11,6 +11,7 @@ namespace Dc {
     }
 
     public class Window : Adw.ApplicationWindow {
+        private CoreSession core;
         public bool backup_busy { get; private set; default = false; }
         private bool connecting_rpc = false;
 
@@ -136,6 +137,7 @@ namespace Dc {
         private Gtk.Box profile_unread_badge;
         private Gtk.Popover account_popover;
         private Gtk.ListBox account_menu_list;
+        private Adw.SwitchRow airplane_mode_row;
         /* Signature of the data last rendered in the account menu plus a
            generation counter, so overlapping reloads can't fight: stale
            runs bail out and no-change runs never touch the widgets
@@ -364,7 +366,8 @@ namespace Dc {
 #endif
             chat_store = new GLib.ListStore (typeof (ChatEntry));
             views = new HashTable<int, ConversationView> (direct_hash, direct_equal);
-            settings = app.core.settings;
+            core = app.core;
+            settings = core.settings;
             AudioPlayer.prefer_system = settings.system_audio_player;
             settings.notify["system-audio-player"].connect (() => {
                 AudioPlayer.prefer_system = settings.system_audio_player;
@@ -379,6 +382,10 @@ namespace Dc {
                Application.apply_background). */
             this.add_css_class ("parla-custom-bg");
             build_ui ();
+            core.notify["is-offline"].connect (sync_offline_controls);
+            core.notify["changing-io"].connect (sync_offline_controls);
+            notify["backup-busy"].connect (sync_offline_controls);
+            sync_offline_controls ();
             native_file_drop_target = new NativeFileDropTarget (this);
             native_file_drop_target.path_dropped.connect (handle_native_file_drop);
             MessageRow.style = settings.message_style;
@@ -599,6 +606,10 @@ namespace Dc {
             if (conn == null) return;
             tray = new TrayIcon (conn);
 #endif
+            tray.offline_toggle_requested.connect ((offline) => {
+                set_offline.begin (offline);
+            });
+            tray.set_offline_mode (core.is_offline, can_change_offline_mode ());
             tray.show_on_current_desktop_requested.connect (
                 show_from_tray_on_current_desktop);
             tray.window_toggle_requested.connect (
@@ -619,6 +630,33 @@ namespace Dc {
             tray.set_notifications_enabled (settings.notifications_enabled);
             tray.set_window_visible (is_window_visible ());
             return tray.show ();
+        }
+
+        private bool can_change_offline_mode () {
+            return rpc != null && rpc.is_connected && !connecting_rpc
+                && !backup_busy && !core.changing_io;
+        }
+
+        private void sync_offline_controls () {
+            bool enabled = can_change_offline_mode ();
+            airplane_mode_row.sensitive = enabled;
+            airplane_mode_row.active = core.is_offline;
+            if (tray != null) tray.set_offline_mode (core.is_offline, enabled);
+        }
+
+        private async void set_offline (bool offline) {
+            if (offline == core.is_offline) return;
+            if (!can_change_offline_mode ()) {
+                sync_offline_controls ();
+                return;
+            }
+            try {
+                yield core.set_offline (offline);
+                if (events != null) events.refresh_connectivity ();
+            } catch (Error e) {
+                warning ("Failed to change mail sync mode: %s", e.message);
+                show_toast (_("Failed to change mail sync mode: ") + e.message);
+            }
         }
 
         private void minimize_to_tray () {
@@ -1175,6 +1213,20 @@ namespace Dc {
             account_menu_list.row_activated.connect (on_account_menu_row_activated);
             box.append (account_menu_list);
 
+            airplane_mode_row = new Adw.SwitchRow ();
+            airplane_mode_row.title = _("Airplane Mode");
+            airplane_mode_row.subtitle = _("Pause mail sync for all profiles");
+            airplane_mode_row.add_prefix (new Gtk.Image.from_icon_name ("airplane-mode-symbolic"));
+            airplane_mode_row.notify["active"].connect (() => {
+                set_offline.begin (airplane_mode_row.active);
+            });
+
+            var mode_list = new Gtk.ListBox ();
+            mode_list.selection_mode = Gtk.SelectionMode.NONE;
+            mode_list.add_css_class ("boxed-list");
+            mode_list.append (airplane_mode_row);
+            box.append (mode_list);
+
             popover.child = box;
             return popover;
         }
@@ -1182,8 +1234,12 @@ namespace Dc {
         private async void try_connect () {
             if (backup_busy || connecting_rpc) return;
             connecting_rpc = true;
+            sync_offline_controls ();
             try { yield connect_now (); }
-            finally { connecting_rpc = false; }
+            finally {
+                connecting_rpc = false;
+                sync_offline_controls ();
+            }
         }
 
         private async void connect_now () {
@@ -1193,8 +1249,6 @@ namespace Dc {
             /* Reset any error widget left from a previous failed attempt. */
             show_empty_status ("parla-welcome", _("Welcome to Parla"),
                 _("Select a chat to start messaging"));
-
-            var core = ((Dc.Application) application).core;
 
             /* Try to connect */
             try {
@@ -1227,6 +1281,7 @@ namespace Dc {
                 sidebar_title.subtitle = "";
                 sidebar_header.tooltip_text = null;
                 set_connection_status (false, _("Disconnected — ") + reason);
+                sync_offline_controls ();
             });
 
             /* If we're running Parla's own downloaded server, optionally check

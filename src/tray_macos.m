@@ -16,7 +16,7 @@
  * NSStatusItem-based tray for macOS. The item carries a template image
  * (black + alpha, embedded below as PNG bytes) so AppKit recolors it for
  * the light/dark menu bar and the highlighted state, and a plain NSMenu
- * mirroring the SNI dbusmenu on GNOME: Show/Hide, Notifications, Quit.
+ * mirroring the SNI dbusmenu on GNOME.
  *
  * AppKit delivers menu actions on the main thread but inside the
  * menu-tracking run loop; every callback is re-queued with g_idle_add so
@@ -26,6 +26,7 @@
 @interface ParlaTrayController : NSObject
 - (void)toggleWindow:(id)sender;
 - (void)toggleNotifications:(id)sender;
+- (void)toggleOffline:(id)sender;
 - (void)quit:(id)sender;
 @end
 
@@ -34,14 +35,18 @@ static struct {
 	ParlaMacosTrayAction window_show;
 	ParlaMacosTrayAction quit;
 	ParlaMacosTrayToggle notifications_toggle;
+	ParlaMacosTrayToggle offline_toggle;
 	gpointer user_data;
 
 	ParlaTrayController *controller;
 	NSStatusItem *item;
 	NSMenuItem *toggle_menu_item;
 	NSMenuItem *notifications_menu_item;
+	NSMenuItem *offline_menu_item;
 	BOOL window_visible;
 	BOOL notifications_on;
+	BOOL offline;
+	BOOL offline_toggle_enabled;
 } tray;
 
 static gboolean
@@ -80,6 +85,15 @@ idle_notifications_toggle (gpointer data)
 	return G_SOURCE_REMOVE;
 }
 
+static gboolean
+idle_offline_toggle (gpointer data)
+{
+	if (tray.offline_toggle != NULL) {
+		tray.offline_toggle (GPOINTER_TO_INT (data), tray.user_data);
+	}
+	return G_SOURCE_REMOVE;
+}
+
 @implementation ParlaTrayController
 
 - (void)toggleWindow:(id)sender
@@ -98,6 +112,13 @@ idle_notifications_toggle (gpointer data)
 {
 	g_idle_add (idle_notifications_toggle,
 	            GINT_TO_POINTER (tray.notifications_on ? 0 : 1));
+}
+
+- (void)toggleOffline:(id)sender
+{
+	if (tray.offline_toggle_enabled) {
+		g_idle_add (idle_offline_toggle, GINT_TO_POINTER (!tray.offline));
+	}
 }
 
 - (void)quit:(id)sender
@@ -233,12 +254,14 @@ parla_macos_tray_init (ParlaMacosTrayAction window_toggle,
                        ParlaMacosTrayAction window_show,
                        ParlaMacosTrayAction quit,
                        ParlaMacosTrayToggle notifications_toggle,
+                       ParlaMacosTrayToggle offline_toggle,
                        gpointer             user_data)
 {
 	tray.window_toggle = window_toggle;
 	tray.window_show = window_show;
 	tray.quit = quit;
 	tray.notifications_toggle = notifications_toggle;
+	tray.offline_toggle = offline_toggle;
 	tray.user_data = user_data;
 	tray.window_visible = YES;
 	tray.notifications_on = YES;
@@ -254,6 +277,12 @@ parla_tray_toggle_title (void)
 {
 	return [NSString stringWithUTF8String:
 		tray.window_visible ? _("Hide Parla") : _("Show Parla")];
+}
+
+static NSString *
+parla_tray_offline_title (void)
+{
+	return [NSString stringWithUTF8String:tray.offline ? _("Go Online") : _("Go Offline")];
 }
 
 gboolean
@@ -283,6 +312,13 @@ parla_macos_tray_show (void)
 	[tray.notifications_menu_item
 		setState:tray.notifications_on ? NSControlStateValueOn
 		                               : NSControlStateValueOff];
+
+	tray.offline_menu_item =
+		[menu addItemWithTitle:parla_tray_offline_title ()
+		                action:@selector (toggleOffline:)
+		         keyEquivalent:@""];
+	[tray.offline_menu_item setTarget:tray.controller];
+	[tray.offline_menu_item setEnabled:tray.offline_toggle_enabled];
 
 	[menu addItem:[NSMenuItem separatorItem]];
 
@@ -320,6 +356,7 @@ parla_macos_tray_hide (void)
 	tray.item = nil;
 	tray.toggle_menu_item = nil;
 	tray.notifications_menu_item = nil;
+	tray.offline_menu_item = nil;
 }
 
 void
@@ -369,6 +406,15 @@ parla_macos_tray_set_notifications_enabled (gboolean enabled)
 	[tray.notifications_menu_item
 		setState:tray.notifications_on ? NSControlStateValueOn
 		                               : NSControlStateValueOff];
+}
+
+void
+parla_macos_tray_set_offline_mode (gboolean offline, gboolean toggle_enabled)
+{
+	tray.offline = offline ? YES : NO;
+	tray.offline_toggle_enabled = toggle_enabled ? YES : NO;
+	[tray.offline_menu_item setTitle:parla_tray_offline_title ()];
+	[tray.offline_menu_item setEnabled:tray.offline_toggle_enabled];
 }
 
 #endif

@@ -8,8 +8,7 @@ namespace Dc {
         public RpcClient rpc { get; private set; }
         public string? server_path { get; private set; }
         public bool is_offline { get; private set; }
-
-        private bool changing_io;
+        public bool changing_io { get; private set; }
 
         public CoreSession () {
             settings = new SettingsManager ();
@@ -62,7 +61,19 @@ namespace Dc {
         }
 
         public async void start_io () throws Error {
-            if (!is_offline) yield set_offline (false);
+            if (!is_offline && !changing_io) yield set_offline (false);
+        }
+
+        public async void restart_account_io (int account_id) throws Error {
+            if (is_offline || changing_io) return;
+            var client = rpc;
+            changing_io = true;
+            try {
+                yield client.stop_io (account_id);
+                yield client.start_io (account_id);
+            } finally {
+                changing_io = false;
+            }
         }
 
         /** Pause or resume background mail IO for all profiles in this session. */

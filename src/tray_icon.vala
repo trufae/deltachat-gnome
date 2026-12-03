@@ -114,9 +114,12 @@ namespace Dc {
         private const int32 ID_SHOW = 1;
         private const int32 ID_NOTIFY = 2;
         private const int32 ID_QUIT = 3;
+        private const int32 ID_OFFLINE = 4;
 
         private bool notifications_on = true;
         private bool window_visible = false;
+        private bool offline = false;
+        private bool offline_toggle_enabled = false;
         private uint32 revision = 1;
 
         public uint32 version { get { return 3; } }
@@ -134,11 +137,22 @@ namespace Dc {
         public signal void quit_requested ();
         [DBus (visible = false)]
         public signal void notifications_toggle_requested (bool enabled);
+        [DBus (visible = false)]
+        public signal void offline_toggle_requested (bool offline);
 
         [DBus (visible = false)]
         public void set_notifications_enabled (bool enabled) {
             if (notifications_on == enabled) return;
             notifications_on = enabled;
+            revision++;
+            layout_updated (revision, 0);
+        }
+
+        [DBus (visible = false)]
+        public void set_offline_mode (bool offline, bool toggle_enabled) {
+            if (this.offline == offline && offline_toggle_enabled == toggle_enabled) return;
+            this.offline = offline;
+            offline_toggle_enabled = toggle_enabled;
             revision++;
             layout_updated (revision, 0);
         }
@@ -156,6 +170,7 @@ namespace Dc {
             case ID_SHOW:
                 return window_visible ? _("Minimize to tray") : _("Show Parla");
             case ID_NOTIFY: return _("Notifications");
+            case ID_OFFLINE: return offline ? _("Go Online") : _("Go Offline");
             default: return _("Quit");
             }
         }
@@ -167,7 +182,8 @@ namespace Dc {
                     new Variant.string ("submenu"));
             } else {
                 props.add ("{sv}", "label", new Variant.string (label_for (id)));
-                props.add ("{sv}", "enabled", new Variant.boolean (true));
+                props.add ("{sv}", "enabled",
+                    new Variant.boolean (id != ID_OFFLINE || offline_toggle_enabled));
                 props.add ("{sv}", "visible", new Variant.boolean (true));
                 if (id == ID_NOTIFY) {
                     props.add ("{sv}", "toggle-type",
@@ -184,6 +200,7 @@ namespace Dc {
             if (id == 0) {
                 children.add ("v", layout_node (ID_SHOW));
                 children.add ("v", layout_node (ID_NOTIFY));
+                children.add ("v", layout_node (ID_OFFLINE));
                 children.add ("v", layout_node (ID_QUIT));
             }
             return new Variant ("(i@a{sv}@av)",
@@ -204,10 +221,10 @@ namespace Dc {
                                           out Variant props) throws GLib.Error {
             var b = new VariantBuilder (new VariantType ("a(ia{sv})"));
             int32[] wanted = (ids.length == 0)
-                ? new int32[] { ID_SHOW, ID_NOTIFY, ID_QUIT }
+                ? new int32[] { ID_SHOW, ID_NOTIFY, ID_OFFLINE, ID_QUIT }
                 : ids;
             foreach (int32 id in wanted) {
-                if (id == ID_SHOW || id == ID_NOTIFY || id == ID_QUIT) {
+                if (id == ID_SHOW || id == ID_NOTIFY || id == ID_OFFLINE || id == ID_QUIT) {
                     b.add ("(i@a{sv})", id, item_props (id));
                 }
             }
@@ -217,11 +234,7 @@ namespace Dc {
         [DBus (name = "GetProperty")]
         public void get_dbus_property (int32 id, string name,
                                        out Variant value) throws GLib.Error {
-            if (name == "label") {
-                value = new Variant.variant (new Variant.string (label_for (id)));
-            } else {
-                value = new Variant.variant (new Variant.boolean (true));
-            }
+            value = item_props (id).lookup_value (name, null) ?? new Variant.boolean (true);
         }
 
         public void event (int32 id, string event_id, Variant data,
@@ -233,6 +246,9 @@ namespace Dc {
                 break;
             case ID_NOTIFY:
                 notifications_toggle_requested (!notifications_on);
+                break;
+            case ID_OFFLINE:
+                if (offline_toggle_enabled) offline_toggle_requested (!offline);
                 break;
             case ID_QUIT:
                 quit_requested ();
@@ -289,6 +305,7 @@ namespace Dc {
             string? activation_token);
         public signal void quit_requested ();
         public signal void notifications_toggle_requested (bool enabled);
+        public signal void offline_toggle_requested (bool offline);
 
         public TrayIcon (DBusConnection connection) {
             conn = connection;
@@ -306,6 +323,13 @@ namespace Dc {
                 item.take_activation_token ();
                 Idle.add (() => {
                     notifications_toggle_requested (v);
+                    return Source.REMOVE;
+                });
+            });
+            menu.offline_toggle_requested.connect ((offline) => {
+                item.take_activation_token ();
+                Idle.add (() => {
+                    offline_toggle_requested (offline);
                     return Source.REMOVE;
                 });
             });
@@ -330,6 +354,10 @@ namespace Dc {
 
         public void set_notifications_enabled (bool enabled) {
             menu.set_notifications_enabled (enabled);
+        }
+
+        public void set_offline_mode (bool offline, bool toggle_enabled) {
+            menu.set_offline_mode (offline, toggle_enabled);
         }
 
         public void set_window_visible (bool window_visible) {

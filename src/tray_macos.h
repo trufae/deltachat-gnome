@@ -23,6 +23,7 @@ void parla_macos_tray_init (ParlaMacosTrayAction window_toggle,
                             ParlaMacosTrayAction window_show,
                             ParlaMacosTrayAction quit,
                             ParlaMacosTrayToggle notifications_toggle,
+                            ParlaMacosTrayToggle offline_toggle,
                             gpointer             user_data);
 
 gboolean parla_macos_tray_show (void);
@@ -37,3 +38,4 @@ void parla_macos_window_set_visible (GtkWindow *window, gboolean visible);
 /* Keep the menu labels/checkmark in sync with the app state. */
 void parla_macos_tray_set_window_visible (gboolean visible);
 void parla_macos_tray_set_notifications_enabled (gboolean enabled);
+void parla_macos_tray_set_offline_mode (gboolean offline, gboolean toggle_enabled);

@@ -24,6 +24,7 @@ namespace Dc {
                                               RawAction window_show,
                                               RawAction quit,
                                               RawToggle notifications_toggle,
+                                              RawToggle offline_toggle,
                                               void* user_data);
         [CCode (cheader_filename = "tray_macos.h",
                 cname = "parla_macos_tray_show")]
@@ -45,6 +46,10 @@ namespace Dc {
         [CCode (cheader_filename = "tray_macos.h",
                 cname = "parla_macos_tray_set_notifications_enabled")]
         private static extern void tray_set_notifications_enabled (bool enabled);
+        [CCode (cheader_filename = "tray_macos.h",
+                cname = "parla_macos_tray_set_offline_mode")]
+        private static extern void tray_set_offline_mode (bool offline,
+                                                          bool toggle_enabled);
 
         public signal void show_on_current_desktop_requested (
             string? activation_token);
@@ -52,6 +57,7 @@ namespace Dc {
             string? activation_token);
         public signal void quit_requested ();
         public signal void notifications_toggle_requested (bool enabled);
+        public signal void offline_toggle_requested (bool offline);
 
         /* The shim callbacks carry no closure, so they reach the single
            instance (the window creates exactly one) through this static. */
@@ -60,7 +66,8 @@ namespace Dc {
         public MacosTray () {
             instance = this;
             tray_init (on_raw_window_toggle, on_raw_window_show,
-                       on_raw_quit, on_raw_notifications_toggle, null);
+                       on_raw_quit, on_raw_notifications_toggle,
+                       on_raw_offline_toggle, null);
         }
 
         ~MacosTray () {
@@ -88,6 +95,10 @@ namespace Dc {
             }
         }
 
+        private static void on_raw_offline_toggle (bool offline, void* user_data) {
+            if (instance != null) instance.offline_toggle_requested (offline);
+        }
+
         public bool show () {
             return tray_show ();
         }
@@ -102,6 +113,10 @@ namespace Dc {
 
         public void set_notifications_enabled (bool enabled) {
             tray_set_notifications_enabled (enabled);
+        }
+
+        public void set_offline_mode (bool offline, bool toggle_enabled) {
+            tray_set_offline_mode (offline, toggle_enabled);
         }
     }
 }
