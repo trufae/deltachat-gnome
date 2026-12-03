@@ -56,6 +56,23 @@ with tempfile.TemporaryDirectory(prefix="parla-cli-") as folder:
     assert sent[0:2] == [2, 10] and sent[2]["text"] == text, sent
     assert settings.read_text(encoding="utf-8") == original  # Reading never rewrites GUI preferences.
 
+    output = run("/offline\naccount 1\nchats\n/online\nquit\n")
+    assert "Mail sync paused for all accounts." in output, output
+    assert "Mail sync enabled for all accounts." in output, output
+    assert "10\tShared chat\t2 unread" in output, output
+    calls = [json.loads(line) for line in log.read_text(encoding="utf-8").splitlines()[1:-1]]
+    assert [(c["method"], c["params"]) for c in calls if c["method"] in (
+        "select_account", "start_io_for_all_accounts", "stop_io_for_all_accounts",
+        "get_chatlist_entries",
+    )] == [
+        ("select_account", [2]),
+        ("start_io_for_all_accounts", []),
+        ("stop_io_for_all_accounts", []),
+        ("select_account", [1]),
+        ("get_chatlist_entries", [1, 2, None, None]),
+        ("start_io_for_all_accounts", []),
+    ]
+
     # EOF, a fresh store, environment path precedence, and repeat launches.
     run("")
     output = run("settings\nquit\n", DC_ACCOUNTS_PATH=str(root / "override"))

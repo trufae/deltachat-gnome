@@ -56,11 +56,13 @@ internal class CliTerminal : Object {
         public AccountState (int id) { this.id = id; }
     }
     private const string[] COMMANDS = { "account", "accounts", "bottom", "clear", "close", "color", "contacts", "copy", "delete", "edit", "forward", "help",
-        "info", "invite", "join", "list", "msg", "name", "part", "paste", "qr", "query", "quit", "react", "refresh", "reply", "select",
+        "info", "invite", "join", "list", "msg", "name", "offline", "online", "part", "paste", "qr", "query", "quit", "react", "refresh", "reply", "select",
         "set", "theme", "unreact", "version", "window" };
     private const string HELP_TEXT = """# Parla commands
 /help [COMMAND]             Show help
 /account [ID|next|prev]      List or switch accounts; /accounts also lists them
+/offline                    Pause mail sync for all accounts
+/online                     Resume mail sync for all accounts
 /name [NAME]                Show or change the current profile name. /name "" clears it
 /contacts                   Open or focus the Contacts tab
 /list [FILTER]              List conversations in this account
@@ -294,7 +296,8 @@ Image/file links use terminal hyperlinks.
                     "Editing #%d (Enter updates, Esc cancels)".printf (edit.id);
             chat = editing + " · " + chat;
         }
-        state.view.set_status ("%s · Account %d %s · %s".printf (state.connection, state.id, state.address, chat));
+        string connection = core.is_offline ? "Offline (paused)" : state.connection;
+        state.view.set_status ("%s · Account %d %s · %s".printf (connection, state.id, state.address, chat));
     }
 
     private void update_display_name (AccountState state, string value) {
@@ -353,10 +356,10 @@ Image/file links use terminal hyperlinks.
     }
 
     private async void load_connection (AccountState state) {
-        if (state.id <= 0) return;
+        if (state.id <= 0 || core.is_offline) return;
         try {
             int connectivity = yield core.rpc.get_connectivity (state.id);
-            if (!running) return;
+            if (!running || core.is_offline) return;
             string connection = connectivity >= 4000 ? "Connected" : connectivity >= 3000 ? "Syncing" :
                 connectivity >= 2000 ? "Connecting" : connectivity >= 1000 ? "Offline" : "Connection unknown";
             if (connection == state.connection) return;
@@ -369,7 +372,7 @@ Image/file links use terminal hyperlinks.
             activity (state, connection, detail, connectivity >= 1000 && connectivity < 2000 ? Style.ERROR : Style.INFO);
             update_status (state);
         } catch (Error e) {
-            if (running && state.connection != "Connection unknown") {
+            if (running && !core.is_offline && state.connection != "Connection unknown") {
                 state.connection = "Connection unknown";
                 activity (state, "Connection", "Status unavailable: " + e.message, Style.ERROR);
                 update_status (state);
@@ -1397,6 +1400,15 @@ Image/file links use terminal hyperlinks.
                 case "/quit": terminal.close (); return;
                 case "/version": reply (state, "Parla " + Parla.VERSION); return;
                 case "/help": reply (state, HELP_TEXT); return;
+                case "/offline": case "/online":
+                    if (arg != "") throw new IOError.INVALID_ARGUMENT ("Usage: " + command);
+                    bool offline = command == "/offline";
+                    yield core.set_offline (offline);
+                    if (!running) return;
+                    reply (state, offline ? "Mail sync paused for all accounts." : "Mail sync enabled for all accounts.");
+                    if (!offline) yield load_connection (current);
+                    if (running) update_status (current);
+                    return;
                 case "/set": setting (state, buffer, arg); return;
                 case "/color": color (state, buffer, arg); return;
                 case "/theme": theme (state, buffer, arg); return;

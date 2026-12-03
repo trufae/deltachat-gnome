@@ -27,7 +27,10 @@ try {
 Use the typed methods on `core.rpc` for chats, messages and account management;
 `call()` is the raw JSON-RPC escape hatch. `prepare_accounts()` selects the saved
 default profile, applies attachment download preferences and starts all-account
-IO. `start_io()` reapplies that policy after switching or creating a profile.
+IO. `start_io()` reapplies that policy after switching or creating a profile
+when sync is enabled. Use `yield core.set_offline (true)` to pause background
+mail IO for every account and `yield core.set_offline (false)` to resume it.
+`core.is_offline` reports the session's pause setting.
 `check_parla_update()` and `check_core_update()` return an available version or
 null and respect the saved, build-time and environment update policy.
 `RpcInstaller` remains available for frontends that offer installation.

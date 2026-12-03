@@ -155,6 +155,10 @@ namespace Dc {
             yield call ("start_io_for_all_accounts", Params.begin ().build ());
         }
 
+        public async void stop_io_for_all_accounts () throws Error {
+            yield call ("stop_io_for_all_accounts", Params.begin ().build ());
+        }
+
         public async int get_connectivity (int acct_id) throws Error {
             return yield call_int ("get_connectivity",
                 Params.begin ().add_int (acct_id).build ());

@@ -17,6 +17,8 @@ private async string? read_line () {
 
 private const string HELP = """accounts                   List profiles
 account ID                 Select a configured profile
+/offline                   Pause mail sync for all profiles
+/online                    Resume mail sync for all profiles
 chats [QUERY]              List chats
 messages CHAT_ID           Show the last 50 messages
 send CHAT_ID TEXT          Send a text message
@@ -58,6 +60,12 @@ private async void command (CoreSession core, string line) throws Error {
             core.settings.startup_update_checks_enabled ().to_string ());
         return;
     case "updates": yield check_updates (core); return;
+    case "/offline": case "/online":
+        if (arg != "") throw new IOError.INVALID_ARGUMENT ("Usage: " + words[0]);
+        bool offline = words[0] == "/offline";
+        yield core.set_offline (offline);
+        stdout.puts (offline ? "Mail sync paused for all accounts.\n" : "Mail sync enabled for all accounts.\n");
+        return;
     case "accounts": print_json (yield rpc.get_all_accounts ()); return;
     case "account":
         int id = positive_id (arg);

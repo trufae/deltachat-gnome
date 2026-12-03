@@ -7,6 +7,9 @@ namespace Dc {
         public SettingsManager settings { get; private set; }
         public RpcClient rpc { get; private set; }
         public string? server_path { get; private set; }
+        public bool is_offline { get; private set; }
+
+        private bool changing_io;
 
         public CoreSession () {
             settings = new SettingsManager ();
@@ -32,7 +35,7 @@ namespace Dc {
                              settings.effective_accounts_path ());
         }
 
-        /** Select the saved default profile and start IO for all profiles.
+        /** Select the saved default profile and start IO unless paused.
          * An empty store is valid: the frontend can then offer account setup.
          */
         public async void prepare_accounts (out string? description,
@@ -59,8 +62,25 @@ namespace Dc {
         }
 
         public async void start_io () throws Error {
-            yield apply_auto_download_limit ();
-            yield rpc.start_io_for_all_accounts ();
+            if (!is_offline) yield set_offline (false);
+        }
+
+        /** Pause or resume background mail IO for all profiles in this session. */
+        public async void set_offline (bool offline) throws Error {
+            if (changing_io)
+                throw new IOError.PENDING (_("An I/O change is already in progress"));
+            changing_io = true;
+            try {
+                if (offline) {
+                    yield rpc.stop_io_for_all_accounts ();
+                } else {
+                    yield apply_auto_download_limit ();
+                    yield rpc.start_io_for_all_accounts ();
+                }
+                is_offline = offline;
+            } finally {
+                changing_io = false;
+            }
         }
 
         /** Best-effort checks respect the same build, environment and saved

@@ -61,6 +61,11 @@ exits. `/close`, `/part`, and a bare `/query` close the current tab. Reopening a
 restores its draft, history and scroll position for this session.
 Use `//text` to send a literal leading slash.
 
+`/offline` pauses background mail sync for every account. You can still read
+local chats and queue outgoing messages. `/online` resumes sync and sends queued
+messages. The mode applies to the current session and stays in effect when you
+switch accounts. Both commands also work with piped input.
+
 `/account` lists configured accounts; `/account ID`, `/account next` and
 `/account prev` switch between them. Account views retain their chat tabs and
 drafts; input recall is shared across all tabs and accounts. `/query NAME|ADDRESS|ID`

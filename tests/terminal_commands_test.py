@@ -646,6 +646,18 @@ with tempfile.TemporaryDirectory(prefix="parla-commands-") as folder:
         assert terminal.lines[1] == anchored, "activity moved the scrolled viewport"
         terminal.command("/bottom")
         terminal.until("An asynchronous error")
+
+        terminal.command("/offline")
+        terminal.until("Mail sync paused for all accounts.")
+        terminal.until("Offline (paused) · Account 2")
+        assert [call["params"] for call in requests("stop_io_for_all_accounts")] == [[]]
+        terminal.command("/account 1")
+        terminal.until("Offline (paused) · Account 1")
+        assert len(requests("start_io_for_all_accounts")) == 1
+        terminal.command("/online")
+        terminal.until("Mail sync enabled for all accounts.")
+        terminal.until("Connected · Account 1")
+        assert [call["params"] for call in requests("start_io_for_all_accounts")] == [[], []]
     finally:
         terminal.close()
     saved = (Path(folder) / "parla/terminal.ini").read_text()
