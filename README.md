@@ -192,8 +192,10 @@ to the next or previous tab.
 Esc+x or middle-click closes a tab. Ctrl-W deletes a word, Ctrl-B/F pages through
 messages, and Up/Down recall shared input history. Tab completes `/commands`
 and `@members`.
-Command output goes to the Parla tab. `/account` switches profiles,
-`/query name|address` opens or starts a direct chat; `/query` alone closes the current tab.
+Command output goes to the Parla tab. `/account` and `/accounts` open the profile
+picker. Use the arrows and Enter, click a profile, or switch directly with
+`/account ID`, `/account next`, or `/account prev`.
+`/query name|address` opens or starts a direct chat. `/query` alone closes the current tab.
 `/invite` displays a QR/link.
 Click a message to select it. Drag across messages or Shift-click to select
 a range. With `/select`, move with `j`/`k`, extend with `J`/`K`, and confirm

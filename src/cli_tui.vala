@@ -60,7 +60,7 @@ internal class CliTerminal : Object {
         "set", "theme", "unreact", "version", "window" };
     private const string HELP_TEXT = """# Parla commands
 /help [COMMAND]             Show help
-/account [ID|next|prev]      List or switch accounts; /accounts also lists them
+/account [ID|next|prev]      Open the account picker or switch directly (/accounts also works)
 /offline                    Pause mail sync for all accounts
 /online                     Resume mail sync for all accounts
 /name [NAME]                Show or change the current profile name. /name "" clears it
@@ -94,6 +94,7 @@ Ctrl-G switches between Contacts and command input. In the list, j/k or arrows m
 Type / to filter contacts by name. Up/Down moves, Enter opens, and Esc clears the filter.
 Enter after /close closes Contacts.
 In contacts: ? shows keys, g groups private/group chats, a toggles A–Z/recent, p pins/unpins.
+In the account picker, use j/k or arrows to move, Enter or click to switch, and Esc to close.
 Esc+1..9 selects a tab. Esc+0 selects tab 10. Esc+x or middle-click closes a tab.
 Ctrl-N/P or Alt-Right/Left switch tabs. Ctrl-W deletes the word before the caret.
 Ctrl-B/F or Page Up/Down scroll history; the wheel scrolls one row.
@@ -154,6 +155,7 @@ Image/file links use terminal hyperlinks.
         state.view.pasted.connect ((buffer, text) => attach_images (state, buffer, text));
         state.view.contact_activated.connect ((contact) => open_chat (state, contact.id, contact.name));
         state.view.contact_pin_requested.connect ((contact, pinned) => pin_chat.begin (state, contact, pinned));
+        state.view.account_activated.connect ((id) => select_account.begin (state, id));
         state.view.message_selected.connect (() => update_status (state));
         state.view.input_cancelled.connect ((buffer) => {
             var history = state.histories[buffer.id];
@@ -714,14 +716,23 @@ Image/file links use terminal hyperlinks.
         return text.str;
     }
 
-    private async void list_accounts (AccountState state, Buffer buffer) throws Error {
+    private async void show_accounts (AccountState state, Buffer buffer) throws Error {
         yield load_accounts ();
-        var text = new StringBuilder ("Accounts:\n");
+        AccountChoice[] choices = {};
         foreach (int id in account_ids) {
             string address = (yield core.rpc.get_account_address (id)) ?? "";
-            text.append_printf ("%s%d  %s\n", id == current.id ? "* " : "  ", id, address);
+            choices += new AccountChoice (id, address);
         }
-        reply (state, text.str);
+        if (running && state == current && state.view.active_buffer == buffer && !switching)
+            state.view.show_accounts ((owned) choices, state.id);
+    }
+
+    private async void select_account (AccountState state, int id) {
+        try {
+            yield switch_account (id.to_string ());
+        } catch (Error e) {
+            if (running) reply (state, "Error: " + e.message);
+        }
     }
 
     private async void switch_account (string value) throws Error {
@@ -732,14 +743,14 @@ Image/file links use terminal hyperlinks.
             int id = 0;
             if (value == "next" || value == "prev") {
                 if (account_ids.length == 0) throw new IOError.NOT_FOUND ("No configured accounts");
-                int index = 0;
+                int index = -1;
                 for (int i = 0; i < account_ids.length; i++) if (account_ids[i] == current.id) index = i;
-                id = account_ids[(index + (value == "next" ? 1 : account_ids.length - 1)) % account_ids.length];
+                bool next = value == "next";
+                if (index < 0) id = account_ids[next ? 0 : account_ids.length - 1];
+                else id = account_ids[(index + (next ? 1 : account_ids.length - 1)) % account_ids.length];
             } else if (!int.try_parse (value, out id) || id <= 0)
                 throw new IOError.INVALID_ARGUMENT ("Usage: /account ID|next|prev");
-            bool found = false;
-            foreach (int configured in account_ids) if (configured == id) found = true;
-            if (!found) throw new IOError.NOT_FOUND ("Account is not configured");
+            if (!(id in account_ids)) throw new IOError.NOT_FOUND ("Account is not configured");
             if (id == current.id) return;
             string address = (yield core.rpc.get_account_address (id)) ?? "";
             var target = state_for (id);
@@ -1180,9 +1191,9 @@ Image/file links use terminal hyperlinks.
                 if (words[1] == "theme") colors = Theme.PRESETS;
                 foreach (var value in colors) result += "/color " + words[1] + " " + value;
             }
-        } else if (words[0] == "/account") {
-            result = { "/account next", "/account prev" };
-            foreach (int id in account_ids) result += "/account " + id.to_string ();
+        } else if (words[0] == "/account" || words[0] == "/accounts") {
+            result = { words[0] + " next", words[0] + " prev" };
+            foreach (int id in account_ids) result += words[0] + " " + id.to_string ();
         } else if (words[0] == "/help") {
             foreach (var command in COMMANDS) result += "/help " + command;
         } else if (words[0] == "/query" || words[0] == "/join" || words[0] == "/msg" || words[0] == "/window" || words[0] == "/forward") {
@@ -1447,9 +1458,8 @@ Image/file links use terminal hyperlinks.
                     return;
                 case "/invite": case "/qr": yield invite (state, buffer, arg); return;
                 case "/reply": case "/react": case "/unreact": yield message_action (state, buffer, command, arg); return;
-                case "/accounts": yield list_accounts (state, buffer); return;
-                case "/account":
-                    if (arg == "") yield list_accounts (state, buffer); else yield switch_account (arg);
+                case "/account": case "/accounts":
+                    if (arg == "") yield show_accounts (state, buffer); else yield switch_account (arg);
                     return;
                 case "/refresh":
                     yield load_self_name (state);

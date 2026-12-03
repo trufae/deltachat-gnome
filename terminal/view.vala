@@ -288,6 +288,15 @@ namespace Parla.Terminal {
         }
     }
 
+    public class AccountChoice : Object {
+        public int id { get; construct; }
+        public string address { get; construct; }
+
+        public AccountChoice (int id, string address) {
+            Object (id: id, address: address);
+        }
+    }
+
     /** BitchX-style layout and interaction, independent of terminal IO and RPC.
      * All methods and signals belong to the default GLib main context. */
     public class View : Object {
@@ -308,6 +317,7 @@ Esc+1..9 (0 for 10): switch tab · Ctrl-P/N or Alt-Left/Right: previous/next
         public signal void input_cancelled (Buffer buffer);
         public signal void contact_activated (Contact contact);
         public signal void contact_pin_requested (Contact contact, bool pinned);
+        public signal void account_activated (int id);
         public signal void quit_requested ();
         public signal void redraw_requested ();
         public signal void tab_changed (Buffer buffer);
@@ -332,6 +342,10 @@ Esc+1..9 (0 for 10): switch tab · Ctrl-P/N or Alt-Left/Right: previous/next
         private bool contacts_focus = false;
         private bool contacts_filtering = false;
         private bool contacts_help_visible = false;
+        private AccountChoice[]? account_choices;
+        private int current_account;
+        private int selected_account;
+        private int first_painted_account;
         private bool escape_pending = false;
         private string selection_action = "";
         private MessageSelection? previous_message_selection;
@@ -490,6 +504,42 @@ Esc+1..9 (0 for 10): switch tab · Ctrl-P/N or Alt-Left/Right: previous/next
             if (contacts_focus) return;
             contacts_focus = true;
             body_dirty = footer_dirty = true;
+            invalidated ();
+        }
+
+        public void show_accounts (owned AccountChoice[] items, int current_id) {
+            account_choices = (owned) items;
+            current_account = current_id;
+            selected_account = 0;
+            first_painted_account = -1;
+            for (int i = 0; i < account_choices.length; i++) {
+                if (account_choices[i].id == current_id) {
+                    selected_account = i;
+                    break;
+                }
+            }
+            dragging_messages = escape_pending = false;
+            set_completion_hint ("");
+            body_dirty = footer_dirty = true;
+            invalidated ();
+        }
+
+        private void close_accounts () {
+            account_choices = null;
+            body_dirty = footer_dirty = true;
+            invalidated ();
+        }
+
+        private void activate_account () {
+            if (account_choices.length == 0) return;
+            int id = account_choices[selected_account].id;
+            close_accounts ();
+            if (id != current_account) account_activated (id);
+        }
+
+        private void move_account_selection (int step) {
+            selected_account = (selected_account + step).clamp (0, int.max (0, account_choices.length - 1));
+            body_dirty = true;
             invalidated ();
         }
 
@@ -660,6 +710,17 @@ Esc+1..9 (0 for 10): switch tab · Ctrl-P/N or Alt-Left/Right: previous/next
         }
 
         public void handle_key (Key key, string text = "") {
+            if (account_choices != null && key != Key.QUIT && key != Key.REDRAW) {
+                if (key == Key.ESCAPE || key == Key.CLOSE_TAB) close_accounts ();
+                else if (key == Key.ENTER) activate_account ();
+                else if (key == Key.UP || (key == Key.TEXT && text == "k")) move_account_selection (-1);
+                else if (key == Key.DOWN || (key == Key.TEXT && text == "j")) move_account_selection (1);
+                else if (key == Key.PAGE_UP || key == Key.PAGE_DOWN) {
+                    int page = frame == null ? 1 : int.max (1, frame.height - 3);
+                    move_account_selection (key == Key.PAGE_UP ? -page : page);
+                }
+                return;
+            }
             var buffer = active_buffer;
             dragging_messages = false;
             // Also accept a deliberate Esc then digit, after the input timeout.
@@ -803,7 +864,7 @@ Esc+1..9 (0 for 10): switch tab · Ctrl-P/N or Alt-Left/Right: previous/next
 
         internal bool handle_paste (string text) {
             var buffer = active_buffer;
-            if (buffer == null || contacts_focus || selecting_messages || !pasted (buffer, text)) return false;
+            if (buffer == null || account_choices != null || contacts_focus || selecting_messages || !pasted (buffer, text)) return false;
             escape_pending = false;
             dragging_messages = false;
             set_completion_hint ("");
@@ -844,6 +905,19 @@ Esc+1..9 (0 for 10): switch tab · Ctrl-P/N or Alt-Left/Right: previous/next
         public void handle_mouse (MouseEvent event) {
             if (frame == null) return;
             bool in_frame = event.x >= 0 && event.y >= 0 && event.x < frame.width && event.y < frame.height;
+            if (account_choices != null) {
+                if (!in_frame || !event.pressed || event.motion) return;
+                if (event.button == MouseButton.WHEEL_UP) move_account_selection (-1);
+                else if (event.button == MouseButton.WHEEL_DOWN) move_account_selection (1);
+                else if (event.button == MouseButton.LEFT && first_painted_account >= 0 && event.y >= 2 && event.y < frame.height - 1) {
+                    int index = first_painted_account + event.y - 2;
+                    if (index < account_choices.length) {
+                        selected_account = index;
+                        activate_account ();
+                    }
+                }
+                return;
+            }
             var buffer = active_buffer;
             string hit = in_frame && buffer != null && buffer == painted_buffer && event.y >= 1 && event.y <= body_height &&
                 event.x < frame.width - info_width ? message_hits[event.y] : "";
@@ -940,11 +1014,20 @@ Esc+1..9 (0 for 10): switch tab · Ctrl-P/N or Alt-Left/Right: previous/next
                 message_hits = new string[height];
                 tabs_dirty = body_dirty = footer_dirty = true;
             }
+            if (tabs_dirty) {
+                frame.set_row (0, draw_tabs (width));
+                tabs_dirty = false;
+            }
+            if (account_choices != null) {
+                if (body_dirty || footer_dirty) paint_accounts ();
+                body_dirty = footer_dirty = false;
+                return frame;
+            }
             var buffer = active_buffer;
             int new_info = info_visible && buffer != null && buffer.closable && !contacts_tab_active && width >= 72 ?
                 int.min (28, width / 3) : 0;
             if (info_width != new_info) { info_width = new_info; body_dirty = true; }
-            if (!footer_dirty && !body_dirty && !tabs_dirty) return frame;
+            if (!footer_dirty && !body_dirty) return frame;
             int cx = 0, cy = 0;
             int available = int.max (1, height - 3);
             string prompt = prompt_label (buffer, width) + "› ";
@@ -971,10 +1054,6 @@ Esc+1..9 (0 for 10): switch tab · Ctrl-P/N or Alt-Left/Right: previous/next
             bool paint_contact_list = body_dirty || (contacts_focus && footer_dirty);
             bool input_inactive = contacts_focus && !contacts_filtering;
             frame.cursor_visible = !input_inactive && selection_action == "";
-            if (tabs_dirty) {
-                frame.set_row (0, draw_tabs (width));
-                tabs_dirty = false;
-            }
             if (body_dirty) {
                 painted_buffer = buffer;
                 for (int i = 0; i < message_hits.length; i++) message_hits[i] = "";
@@ -1126,6 +1205,34 @@ Esc+1..9 (0 for 10): switch tab · Ctrl-P/N or Alt-Left/Right: previous/next
                 x++;
             }
             return row;
+        }
+
+        private void paint_accounts () {
+            int visible = int.max (1, frame.height - 3);
+            first_painted_account = first_painted_account.clamp (int.max (0, selected_account - visible + 1), selected_account);
+            frame.cursor_visible = false;
+            for (int y = 1; y < frame.height; y++) {
+                Row row;
+                int index = first_painted_account + y - 2;
+                if (y == frame.height - 1) {
+                    row = new Row (frame.width, Style.INPUT);
+                    row.text (0, account_choices.length > 0 ? "↑/↓ or j/k move · Enter switch · Esc close" : "Esc close", Style.INPUT | Style.DIM);
+                } else if (y == 1) {
+                    row = new Row (frame.width, Style.CONTACT);
+                    row.text (1, "Accounts", Style.INFO | Style.BOLD);
+                } else if (index < account_choices.length) {
+                    var account = account_choices[index];
+                    bool active = account.id == current_account;
+                    Style style = active ? Style.ACTIVE_CONTACT | Style.BOLD : Style.CONTACT;
+                    if (index == selected_account) style |= Style.SELECTED;
+                    row = new Row (frame.width, style);
+                    row.text (1, "%s%d  %s".printf (active ? "* " : "  ", account.id, account.address), style);
+                } else {
+                    row = new Row (frame.width, Style.CONTACT);
+                    if (y == 2 && account_choices.length == 0) row.text (1, "No configured accounts", Style.INFO | Style.BOLD);
+                }
+                frame.set_row (y, row);
+            }
         }
 
         private void paint_contacts () {

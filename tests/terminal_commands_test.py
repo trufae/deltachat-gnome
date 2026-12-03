@@ -668,6 +668,38 @@ with tempfile.TemporaryDirectory(prefix="parla-commands-") as folder:
         assert "Contacts" not in terminal.lines[1]
         terminal.until("1 conversation")  # Wait for the startup chat-list RPC.
         assert not terminal.pump(0.3), "idle refresh after restoring settings"
+
+        # Both aliases open the same picker. Closing it restores the chat.
+        switches = len(requests("select_account"))
+        terminal.command("/query 10")
+        terminal.until("Account 1 history")
+        terminal.command("/account")
+        terminal.until("* 1  user1@example.org")
+        terminal.until("2  user2@example.org")
+        assert "Account 1 history" not in terminal.screen
+        terminal.send("\x1b")
+        terminal.until("Account 1 history")
+        assert len(requests("select_account")) == switches
+
+        terminal.command("/accounts")
+        terminal.until("Enter switch")
+        terminal.send("\x1b[B\r")
+        terminal.until("Account 2 user2@example.org")
+        terminal.command("/account")
+        terminal.until("* 2  user2@example.org")
+        row = next(i for i, line in enumerate(terminal.lines) if "1  user1@example.org" in line)
+        terminal.send(f"\x1b[<0;8;{row + 1}M")
+        terminal.until("Account 1 history")
+
+        terminal.command("/account next")
+        terminal.until("Account 2 user2@example.org")
+        terminal.command("/account next")
+        terminal.until("Account 1 user1@example.org")
+        terminal.command("/account prev")
+        terminal.until("Account 2 user2@example.org")
+        terminal.command("/accounts prev")
+        terminal.until("Account 1 user1@example.org")
+        assert [call["params"] for call in requests("select_account")[switches:]] == [[2], [1], [2], [1], [2], [1]]
     finally:
         terminal.close()
 
@@ -677,6 +709,10 @@ with tempfile.TemporaryDirectory(prefix="parla-commands-") as folder:
         terminal.until("No configured account")
         assert "Welcome to Parla" in terminal.screen
         assert "No configured account" in terminal.lines[-2]
+        terminal.command("/accounts")
+        terminal.until("No configured accounts")
+        terminal.send("\x1b")
+        terminal.until("Welcome to Parla")
         terminal.command("/window contacts")
         terminal.until("No conversations yet")
         assert "Use /query ADDRESS to start a chat." in terminal.screen

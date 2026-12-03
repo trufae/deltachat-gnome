@@ -179,7 +179,7 @@ if get_option('cli') and not android
       dependencies: parla_terminal_dep, install: false)
     test('cli-options', cli_options_test)
     test('terminal-pty', python, args: [files('tests/terminal_pty_test.py'), parla_cli, core_session_test], timeout: 30)
-    test('terminal-commands', python, args: [files('tests/terminal_commands_test.py'), parla_cli, core_session_test], timeout: 45)
+    test('terminal-commands', python, args: [files('tests/terminal_commands_test.py'), parla_cli, core_session_test], timeout: 60)
   endif
 endif
 

@@ -66,9 +66,13 @@ local chats and queue outgoing messages. `/online` resumes sync and sends queued
 messages. The mode applies to the current session and stays in effect when you
 switch accounts. Both commands also work with piped input.
 
-`/account` lists configured accounts; `/account ID`, `/account next` and
-`/account prev` switch between them. Account views retain their chat tabs and
-drafts; input recall is shared across all tabs and accounts. `/query NAME|ADDRESS|ID`
+`/account` and `/accounts` open a picker with the ID and address of every
+configured account. The picker highlights the current account and marks it
+with `*`. Use `j`/`k` or the arrows to move, Enter or click to switch, and
+Esc to close the picker. Switch directly with `/account ID`, `/account next`,
+or `/account prev`. Next and previous wrap at the ends of the list.
+Account views retain their chat tabs and drafts, and input recall is shared
+across all tabs and accounts. `/query NAME|ADDRESS|ID`
 opens an existing conversation or starts a direct chat with a contact, adding
 an unknown address to contacts when needed. Names accept an optional `@`
 prefix; `#NAME` and numeric IDs refer to existing chats. Ambiguous contact
