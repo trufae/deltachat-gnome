@@ -104,6 +104,46 @@ public int run_chat_navigation_ui_test () {
     return 0;
 }
 
+private async Adw.ActionRow? find_profile_action (Dc.Window window, ConversationView group,
+                                                  string action) {
+    string tooltip = _("View profile for %s").printf ("Sender");
+    var avatar = (Gtk.Button) search_widget (group, typeof (Gtk.Button), tooltip);
+    assert (avatar != null && avatar.child is Adw.Avatar);
+    avatar.clicked ();
+
+    var profile = window.visible_dialog as ChatInfoDialog;
+    assert (profile != null);
+    for (int i = 0; i < 100; i++) {
+        var label = search_widget (profile, typeof (Gtk.Label), action);
+        if (label != null) return label.get_ancestor (typeof (Adw.ActionRow)) as Adw.ActionRow;
+        yield nap (20);
+    }
+    return null;
+}
+
+private async void check_contact_profile (Dc.Window window) {
+    window.settings.save_bubble_avatar_display (BubbleAvatarDisplay.BOTH);
+    var group = window.current_view ();
+    string tooltip = _("View profile for %s").printf ("Sender");
+    for (int i = 0; i < 100 && search_widget (group, typeof (Gtk.Button), tooltip) == null; i++)
+        yield nap (20);
+    var start = yield find_profile_action (window, group, _("Start Chat"));
+    assert (start != null);
+    assert (search_widget (window.visible_dialog, typeof (Gtk.Label), "sender@example.org") != null);
+    assert (window.current_chat_id == 10 && window.chat_store.get_n_items () == 12);
+    start.activated ();
+    for (int i = 0; i < 100 && window.current_chat_id != 22; i++) yield nap (20);
+    assert (window.current_chat_id == 22);
+    assert (window.visible_dialog == null);
+
+    assert (window.select_chat_by_id (10));
+    yield nap (100);
+    var open = yield find_profile_action (window, group, _("Open Chat"));
+    assert (open != null);
+    open.activated ();
+    assert (window.current_chat_id == 22);
+}
+
 /* Uses the offline account fixture from chat_lifetime_test.py --navigation. */
 private async void check_chat_navigation_window (Dc.Application app, Dc.Window window) {
     for (int i = 0; i < 200 && window.chat_store.get_n_items () != 12; i++) yield nap (25);
@@ -147,6 +187,7 @@ private async void check_chat_navigation_window (Dc.Application app, Dc.Window w
     assert (split.desktop.sidebar.has_css_class ("sidebar-compact"));
     assert (window.settings.sidebar_mode == SidebarMode.COMPACT);
     assert (draft.buffer.text == "Draft survives going back");
+    yield check_contact_profile (window);
     app.rpc.stop ();
     window.destroy ();
 }
@@ -156,6 +197,7 @@ public int run_chat_navigation_window_test () {
     Gtk.Settings.get_default ().gtk_enable_animations = false;
     var settings = new SettingsManager ();
     settings.save_sidebar_mode (SidebarMode.COMPACT);
+    settings.save_message_style (MessageStyle.BUBBLES);
     var app = new Dc.Application ();
     app.flags |= ApplicationFlags.NON_UNIQUE;
     try { app.register (null); }
@@ -165,6 +207,6 @@ public int run_chat_navigation_window_test () {
     var loop = new MainLoop ();
     check_chat_navigation_window.begin (app, window, () => { loop.quit (); });
     loop.run ();
-    stdout.printf ("Chat window: breakpoint, back, row activation, draft/focus and compact preference passed.\n");
+    stdout.printf ("Chat window: navigation, draft/focus, compact preference and contact profile passed.\n");
     return 0;
 }

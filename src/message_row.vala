@@ -274,6 +274,8 @@ namespace Dc {
         private const string MESSAGE_DATA = "parla-message-row-message";
         private const string TASK_RAW_DATA = "parla-message-row-task-raw";
         private const string TASK_INDEX_DATA = "parla-message-row-task-index";
+        private const string PROFILE_CONTACT_ID = "parla-profile-contact-id";
+        private const string PROFILE_ADDRESS = "parla-profile-address";
         private const string REACTION_POPOVER_DATA =
             "parla-message-row-reaction-popover";
         private const string REACTION_HIDE_DATA =
@@ -308,7 +310,7 @@ namespace Dc {
            clickable mention links; null in direct chats and when unavailable. */
         private MentionRoster? mention_roster = null;
         private MentionRoster? reaction_roster = null;
-        private int account_id = 0;
+        public int account_id { get; private set; }
 
         public signal void quote_clicked (int quoted_msg_id);
         public signal void action_requested (string action, Gtk.Widget anchor);
@@ -316,6 +318,7 @@ namespace Dc {
         public signal void full_message_view_requested (int msg_id);
         public signal void selection_toggled (int msg_id, bool selected);
         public signal void checkbox_toggle_requested (int msg_id, string new_text);
+        public signal void contact_profile_requested (int contact_id, string? address);
 
         public void highlight () {
             this.add_css_class ("message-new");
@@ -647,11 +650,8 @@ namespace Dc {
                 gutter.width_request = 36;
                 content.append (gutter);
             } else {
-                var avatar = presence_avatar (36, sender,
-                    msg.is_outgoing ? self_avatar_path : msg.sender_avatar_path,
-                    false, "message-avatar");
+                var avatar = build_sender_avatar (msg, 36, sender);
                 avatar.valign = Gtk.Align.START;
-                avatar.tooltip_text = msg.sender_address ?? sender;
                 content.append (avatar);
             }
 
@@ -913,22 +913,59 @@ namespace Dc {
             }
         }
 
-        private static Gtk.Widget build_bubble_avatar (Message msg) {
+        private Gtk.Widget build_bubble_avatar (Message msg) {
             string text = msg.is_outgoing
                 ? ((self_display_name != null && self_display_name.length > 0)
                     ? self_display_name : "me")
                 : (msg.sender_name ?? msg.sender_address ?? "?");
-            var avatar = presence_avatar (20, text,
-                msg.is_outgoing ? self_avatar_path : msg.sender_avatar_path,
-                false, "message-avatar");
+            var avatar = build_sender_avatar (msg, 20, text);
             avatar.valign = Gtk.Align.END;
-            avatar.tooltip_text = text;
             if (msg.is_outgoing) {
                 avatar.margin_start = 4;
             } else {
                 avatar.margin_end = 4;
             }
             return avatar;
+        }
+
+        private Gtk.Widget build_sender_avatar (Message msg, int size, string name) {
+            var avatar = presence_avatar (size, name,
+                msg.is_outgoing ? self_avatar_path : msg.sender_avatar_path,
+                false, "message-avatar");
+            return profile_avatar (avatar, name,
+                msg.is_outgoing ? 1 : msg.sender_contact_id, msg.sender_address);
+        }
+
+        private Gtk.Widget profile_avatar (Gtk.Widget avatar, string name, int contact_id,
+                                           string? address = null) {
+            if (contact_id <= 0 && (address == null || address == "")) {
+                avatar.tooltip_text = name;
+                return avatar;
+            }
+
+            var button = new Gtk.Button ();
+            button.child = avatar;
+            button.add_css_class ("flat");
+            button.add_css_class ("circular");
+            button.add_css_class ("profile-avatar-button");
+            button.set_cursor_from_name ("pointer");
+            button.tooltip_text = _("View profile for %s").printf (name);
+#if A11Y
+            button.update_property (Gtk.AccessibleProperty.LABEL, button.tooltip_text, -1);
+#endif
+            button.set_data<int> (PROFILE_CONTACT_ID, contact_id);
+            button.set_data<string?> (PROFILE_ADDRESS, address);
+            Signal.connect_object (button, "clicked", (Callback) on_profile_avatar_clicked,
+                this, (ConnectFlags) 0);
+            return button;
+        }
+
+        private static void on_profile_avatar_clicked (Gtk.Button button, MessageRow row) {
+            int contact_id = button.get_data<int> (PROFILE_CONTACT_ID);
+            string? address = button.get_data<string?> (PROFILE_ADDRESS);
+            var popover = button.get_ancestor (typeof (Gtk.Popover)) as Gtk.Popover;
+            if (popover != null) popover.popdown ();
+            row.contact_profile_requested (contact_id, address);
         }
 
         private void append_bubble_image (Gtk.Box bubble, Message msg) {
@@ -2189,7 +2226,8 @@ namespace Dc {
 
             var row = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 6);
             row.add_css_class ("reaction-user-row");
-            row.append (presence_avatar (22, name, avatar_path, false));
+            var avatar = presence_avatar (22, name, avatar_path, false);
+            row.append (profile_avatar (avatar, name, contact_id));
 
             var label = new Gtk.Label (name);
             label.add_css_class ("reaction-user-name");

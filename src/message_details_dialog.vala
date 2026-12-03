@@ -140,7 +140,7 @@ namespace Dc {
             button.sensitive = sender_details_available ();
             button.clicked.connect (() => {
                 this.close ();
-                actions.open_sender_profile.begin (msg.id);
+                actions.open_sender_profile (msg.id);
             });
 
             var row = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 12);

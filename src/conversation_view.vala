@@ -415,6 +415,9 @@ namespace Dc {
                 Signal.connect_object (row, "checkbox-toggle-requested",
                     (Callback) on_row_checkbox_toggle_requested,
                     this, (ConnectFlags) 0);
+                Signal.connect_object (row, "contact-profile-requested",
+                    (Callback) on_row_contact_profile_requested,
+                    this, (ConnectFlags) 0);
                 if (msg.highlighted) {
                     msg.highlighted = false;
                     row.highlight ();
@@ -586,7 +589,7 @@ namespace Dc {
                 /* These are real buttons, not message-row activation areas.
                    Deny the capture gesture for this pointer sequence so the
                    first click reaches the button unambiguously. */
-                if (pointer_on_css (x, y, { "message-full-text-button",
+                if (pointer_on_css (x, y, { "message-full-text-button", "profile-avatar-button",
                                             "webxdc-card" })) {
                     dc.set_state (Gtk.EventSequenceState.DENIED);
                     dc_last_id = -1;
@@ -842,6 +845,12 @@ namespace Dc {
                 ConversationView view) {
             if (!view.closed)
                 view.msg_actions.edit_message.begin (msg_id, new_text);
+        }
+
+        private static void on_row_contact_profile_requested (
+                MessageRow row, int contact_id, string? address, ConversationView view) {
+            if (!view.closed && !view.selection_mode)
+                view.window.show_contact_profile (row.account_id, contact_id, address);
         }
 
         private static void unbind_message_list_item (Object obj) {

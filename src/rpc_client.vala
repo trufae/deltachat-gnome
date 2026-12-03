@@ -749,13 +749,18 @@ namespace Dc {
 
         public async int get_or_create_chat_by_contact_for (int acct_id,
                                                              int contact_id) throws Error {
+            int chat_id = yield get_chat_id_by_contact_for (acct_id, contact_id);
+            if (chat_id > 0) return chat_id;
+
+            return yield call_int ("create_chat_by_contact_id",
+                Params.begin ().add_int (acct_id).add_int (contact_id).build ());
+        }
+
+        public async int get_chat_id_by_contact_for (int acct_id,
+                                                      int contact_id) throws Error {
             var result = yield call ("get_chat_id_by_contact_id",
                 Params.begin ().add_int (acct_id).add_int (contact_id).build ());
-            if (result != null && !result.is_null () && result.get_int () > 0)
-                return (int) result.get_int ();
-            result = yield call ("create_chat_by_contact_id",
-                Params.begin ().add_int (acct_id).add_int (contact_id).build ());
-            return (int) result.get_int ();
+            return result == null || result.is_null () ? 0 : (int) result.get_int ();
         }
 
         public async int create_group (string name, bool protect = true) throws Error {

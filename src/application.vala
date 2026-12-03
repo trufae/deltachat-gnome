@@ -598,6 +598,11 @@ namespace Dc {
             .message-avatar {
                 margin-bottom: 1px;
             }
+            button.profile-avatar-button {
+                min-width: 0;
+                min-height: 0;
+                padding: 0;
+            }
             .presence-avatar-ring {
                 padding: 2px;
                 border-radius: 9999px;

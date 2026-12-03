@@ -2493,6 +2493,15 @@ namespace Dc {
             if (chat_id > 0 && chat_menu != null) chat_menu.show_info (chat_id);
         }
 
+        public void show_contact_profile (int account_id, int contact_id, string? address = null) {
+            if (account_id <= 0 || account_id != rpc.account_id) return;
+            if (contact_id == 1) {
+                show_profile_for_account (account_id);
+            } else if (chat_menu != null && (contact_id > 0 || (address != null && address != ""))) {
+                chat_menu.show_info (0, contact_id, address);
+            }
+        }
+
         /* Queue a notification for a new message or reaction: batch rapid
            arrivals into one banner per chat and check the chat's mute state
            when the batch is flushed. Behavioral contract: docs/notifications.md */
@@ -3362,6 +3371,37 @@ namespace Dc {
                    request, stale list) — reload and try once more. */
                 yield load_chats ();
                 select_chat_by_id (chat_id);
+            }
+        }
+
+        public async void open_chat_from_details (int acct_id, int chat_id) {
+            if (acct_id != rpc.account_id || chat_id <= 0 || select_chat_by_id (chat_id)) return;
+
+            try {
+                var ids = new Json.Array ();
+                ids.add_int_element (chat_id);
+                var items = yield rpc.get_chatlist_items_by_entries_for (acct_id, ids);
+                if (acct_id != rpc.account_id) return;
+
+                string key = chat_id.to_string ();
+                if (items == null || !items.has_member (key)) {
+                    show_toast (_("Chat is no longer available"));
+                    return;
+                }
+                var entry = RpcParsers.parse_chat_item (chat_id, items.get_object_member (key));
+                if (showing_archived != entry.is_archived) {
+                    showing_archived = entry.is_archived;
+                    search_entry.text = "";
+                    update_archived_toggle ();
+                }
+                yield load_chats ();
+                if (acct_id != rpc.account_id || select_chat_by_id (chat_id)) return;
+
+                mark_current_chat_row (null);
+                open_chat (chat_id, entry);
+            } catch (Error e) {
+                if (acct_id == rpc.account_id)
+                    show_toast (_("Could not open chat: ") + e.message);
             }
         }
 

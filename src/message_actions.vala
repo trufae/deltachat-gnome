@@ -492,7 +492,7 @@ namespace Dc {
                 send_reaction.begin (msg_id, "\xf0\x9f\x91\x8d");
                 break;
             case 3: /* Open user profile */
-                open_sender_profile.begin (msg_id);
+                open_sender_profile (msg_id);
                 break;
             case 4: /* Nothing */
                 break;
@@ -513,28 +513,11 @@ namespace Dc {
             dialog.present (window);
         }
 
-        public async void open_sender_profile (int msg_id) {
+        public void open_sender_profile (int msg_id) {
             var m = find_message (message_store, msg_id);
             if (m == null) return;
-
-            int account_id = rpc.account_id;
-            try {
-                int contact_id = m.is_outgoing ? 1 : m.sender_contact_id;
-                string? address = m.sender_address;
-                if (contact_id <= 0 && address != null && address.length > 0) {
-                    contact_id = yield rpc.get_or_create_contact_for (account_id, address);
-                }
-                if (contact_id <= 0) return;
-
-                int chat_id = yield rpc.get_or_create_chat_by_contact_for (
-                    account_id, contact_id);
-                if (rpc.account_id != account_id) return;
-                if (chat_id > 0) {
-                    window.show_chat_info (chat_id);
-                }
-            } catch (Error e) {
-                window.show_toast (_("Could not open contact details: ") + e.message);
-            }
+            window.show_contact_profile (account_id,
+                m.is_outgoing ? 1 : m.sender_contact_id, m.sender_address);
         }
     }
 }

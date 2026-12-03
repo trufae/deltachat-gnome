@@ -22,6 +22,7 @@ import zlib
 
 def fake_core():
     revision = 0
+    direct_chat = None
     for line in sys.stdin:
         request = json.loads(line)
         method, params = request["method"], request["params"]
@@ -35,10 +36,11 @@ def fake_core():
         elif method == "is_configured":
             result = True
         elif method == "get_chatlist_entries":
-            result = [] if params[1] == 1 else list(range(10, 22))
+            result = [] if params[1] == 1 else list(range(10, 23 if direct_chat else 22))
         elif method == "get_chatlist_items_by_entries":
             revision += 1
-            result = {str(i): dict(id=i, name=f"Chat {i}", chatType="Single",
+            result = {str(i): dict(id=i, name="Sender" if i == direct_chat else f"Chat {i}",
+                                  chatType="Group" if i == 10 else "Single",
                                   summaryText2=f"Message {revision}",
                                   avatarPath=os.environ["PARLA_TEST_AVATAR"])
                       for i in params[1]}
@@ -46,14 +48,31 @@ def fake_core():
             result = []
         elif method == "get_full_chat_by_id":
             result = dict(id=params[1], name=f"Chat {params[1]}", chatType="Group", contactIds=[])
+            if params[1] == direct_chat:
+                result.update(name="Sender", chatType="Single", contactIds=[42])
+        elif method == "get_contact":
+            assert params == [1, 42], params
+            result = dict(displayName="Sender", address="sender@example.org",
+                          profileImage=os.environ["PARLA_TEST_AVATAR"])
+        elif method == "get_chat_id_by_contact_id":
+            assert params == [1, 42], params
+            result = direct_chat
+        elif method == "create_chat_by_contact_id":
+            assert params == [1, 42] and direct_chat is None, params
+            result = direct_chat = 22
         elif method == "get_message_ids":
             result = list(range(params[1] * 100, params[1] * 100 + 30))
         elif method == "get_messages":
-            result = {str(i): dict(id=i, chatId=i // 100, text=f"Message {i}",
-                                  timestamp=1700000000 + i, state=16, viewType="Image",
-                                  file=os.environ["PARLA_TEST_AVATAR"], fileMime="image/png",
-                                  sender=dict(id=42, displayName="Sender"))
-                      for i in params[1]}
+            result = {}
+            for i in params[1]:
+                message = dict(id=i, chatId=i // 100, text=f"Message {i}",
+                               timestamp=1700000000 + i, state=16, viewType="Text",
+                               sender=dict(id=42, displayName="Sender",
+                                           profileImage=os.environ["PARLA_TEST_AVATAR"]))
+                if message["chatId"] != direct_chat:
+                    message.update(viewType="Image", file=os.environ["PARLA_TEST_AVATAR"],
+                                   fileMime="image/png")
+                result[str(i)] = message
         elif method == "get_connectivity":
             result = 1000
         elif method == "get_config":

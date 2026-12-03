@@ -547,8 +547,9 @@ namespace Dc {
             dialog.present (window);
         }
 
-        public void show_info (int chat_id) {
-            var dialog = new ChatInfoDialog (window, rpc, chat_id);
+        public void show_info (int chat_id, int contact_id = 0, string? address = null) {
+            var dialog = new ChatInfoDialog (window, rpc, chat_id, contact_id, address);
+            weak ChatInfoDialog info_dialog = dialog;
 
             dialog.chat_deleted.connect ((cid) => {
                 window.show_toast (_("Chat deleted"));
@@ -559,7 +560,7 @@ namespace Dc {
 
             dialog.chat_changed.connect (() => {
                 window.request_reload_chats ();
-                if (window.current_chat_id == chat_id)
+                if (window.current_chat_id == info_dialog.chat_id)
                     window.request_messages_reload ();
             });
 

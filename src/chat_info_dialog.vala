@@ -16,7 +16,7 @@ namespace Dc {
 
         private unowned Window app_window;
         private RpcClient rpc;
-        private int chat_id;
+        public int chat_id { get; private set; }
         private int account_id;
         private bool dialog_closed = false;
         private Gtk.DropDown timer_combo;
@@ -83,12 +83,13 @@ namespace Dc {
             return row;
         }
 
-        public ChatInfoDialog (Window window, RpcClient rpc, int chat_id) {
+        public ChatInfoDialog (Window window, RpcClient rpc, int chat_id,
+                               int contact_id = 0, string? address = null) {
             this.app_window = window;
             this.rpc = rpc;
             this.chat_id = chat_id;
             this.account_id = rpc.account_id;
-            this.title = _("Chat Details");
+            this.title = chat_id > 0 ? _("Chat Details") : _("Contact Details");
             this.content_width = 360;
             this.content_height = 500;
 
@@ -148,7 +149,7 @@ namespace Dc {
 
             ulong timer_handler = app_window.chat_ephemeral_timer_changed.connect (
                 (acct, chat, timer) => {
-                    if (acct != account_id || chat != chat_id) return;
+                    if (acct != account_id || chat != this.chat_id) return;
                     timer_revision++;
                     current_timer = timer;
                     refresh_timer ();
@@ -157,7 +158,7 @@ namespace Dc {
                 dialog_closed = true;
                 app_window.disconnect (timer_handler);
             });
-            load_info.begin (spinner);
+            load_info.begin (spinner, contact_id, address);
         }
 
         private void refresh_timer () {
@@ -196,11 +197,37 @@ namespace Dc {
             }
         }
 
-        private async void load_info (Gtk.Spinner spinner) {
+        private async void load_info (Gtk.Spinner spinner, int contact_id, string? address) {
             try {
+                if (chat_id == 0) {
+                    if (contact_id <= 0 && address != null) {
+                        contact_id = yield rpc.lookup_contact_for (account_id, address);
+                        if (dialog_closed || rpc.account_id != account_id) return;
+                    }
+                    if (contact_id > 0) {
+                        chat_id = yield rpc.get_chat_id_by_contact_for (account_id, contact_id);
+                        if (dialog_closed || rpc.account_id != account_id) return;
+                    }
+                    if (chat_id <= 0) {
+                        var contact = new Contact ();
+                        if (contact_id > 0) {
+                            var obj = yield rpc.get_contact_for (account_id, contact_id);
+                            if (dialog_closed || rpc.account_id != account_id) return;
+                            if (obj == null) throw new IOError.NOT_FOUND (_("Contact is no longer available"));
+                            contact = RpcParsers.parse_contact (contact_id, obj);
+                        } else {
+                            contact.address = address ?? "";
+                        }
+                        spinner.visible = false;
+                        show_contact_without_chat (contact);
+                        return;
+                    }
+                }
+
                 var chat = yield rpc.get_full_chat_by_id_for (
                     account_id, chat_id);
-                if (chat == null || dialog_closed) return;
+                if (dialog_closed || rpc.account_id != account_id) return;
+                if (chat == null) throw new IOError.NOT_FOUND (_("Chat is no longer available"));
                 if (timer_revision == 0) current_timer = json_int (chat, "ephemeralTimer");
 
                 spinner.visible = false;
@@ -229,26 +256,7 @@ namespace Dc {
                         dm_contact_id = (int) ids.get_int_element (0);
                 }
 
-                var avatar = new Adw.Avatar (80, name, true);
-                avatar.custom_image = load_avatar (profile_image);
-                if (profile_image != null && profile_image.length > 0) {
-                    /* A real button so the fullscreen preview is also
-                       reachable with the keyboard. */
-                    string img = profile_image;
-                    var avatar_btn = new Gtk.Button ();
-                    avatar_btn.child = avatar;
-                    avatar_btn.add_css_class ("flat");
-                    avatar_btn.add_css_class ("circular");
-                    avatar_btn.halign = Gtk.Align.CENTER;
-                    avatar_btn.tooltip_text = _("View image");
-                    avatar_btn.clicked.connect (() => {
-                        viewer.show_list ({ img }, 0);
-                    });
-                    content.append (avatar_btn);
-                } else {
-                    avatar.halign = Gtk.Align.CENTER;
-                    content.append (avatar);
-                }
+                append_avatar (name, profile_image);
 
                 if (can_edit_members) {
                     var change_avatar_btn = flat_button (_("Change Avatar"));
@@ -352,14 +360,7 @@ namespace Dc {
 
                 var ephem_list = boxed_list ();
                 add_action_row (ephem_list, _("Open Chat"), _("Open this conversation"),
-                    "mail-message-new-symbolic", () => {
-                    var dialogs = app_window.get_dialogs ();
-                    for (uint i = dialogs.get_n_items (); i > 0; i--) {
-                        var details = dialogs.get_item (i - 1) as ChatInfoDialog;
-                        if (details != null) details.close ();
-                    }
-                    app_window.open_chat_from_notification.begin (account_id, chat_id);
-                });
+                    "mail-message-new-symbolic", () => open_chat (chat_id));
                 add_action_row (ephem_list,
                     _("View Media"),
                     _("Browse apps and media shared in this chat"),
@@ -401,8 +402,8 @@ namespace Dc {
 
                     for (uint i = 0; i < ids.get_length (); i++) {
                         int cid = (int) ids.get_int_element (i);
-                        var contact_obj = yield rpc.get_contact_for (
-                            rpc.account_id, cid);
+                        var contact_obj = yield rpc.get_contact_for (account_id, cid);
+                        if (dialog_closed || rpc.account_id != account_id) return;
                         var contact = contact_obj != null
                             ? RpcParsers.parse_contact (cid, contact_obj)
                             : null;
@@ -469,12 +470,97 @@ namespace Dc {
                 content.append (deletion_list);
 
             } catch (Error e) {
+                if (dialog_closed) return;
                 spinner.visible = false;
                 var err = new Gtk.Label (_("Failed to load: ") + e.message);
                 err.add_css_class ("dim-label");
                 err.wrap = true;
                 content.append (err);
             }
+        }
+
+        private void append_avatar (string name, string? profile_image) {
+            var avatar = new Adw.Avatar (80, name, true);
+            avatar.custom_image = load_avatar (profile_image);
+            avatar.halign = Gtk.Align.CENTER;
+            if (profile_image == null || profile_image.length == 0) {
+                content.append (avatar);
+                return;
+            }
+
+            var button = new Gtk.Button ();
+            button.child = avatar;
+            button.add_css_class ("flat");
+            button.add_css_class ("circular");
+            button.halign = Gtk.Align.CENTER;
+            button.tooltip_text = _("View image");
+            button.clicked.connect (() => viewer.show_list ({ profile_image }, 0));
+            content.append (button);
+        }
+
+        private void show_contact_without_chat (Contact contact) {
+            string name = contact_label (contact);
+            append_avatar (name, contact.profile_image);
+
+            var title = new Gtk.Label (name);
+            title.add_css_class ("title-1");
+            title.wrap = true;
+            title.justify = Gtk.Justification.CENTER;
+            content.append (title);
+
+            if (contact.address != "" && contact.address != name) {
+                var address = new Gtk.Label (contact.address);
+                address.add_css_class ("dim-label");
+                address.wrap = true;
+                address.selectable = true;
+                address.justify = Gtk.Justification.CENTER;
+                content.append (address);
+            }
+            if (contact.status != null && contact.status != "") {
+                var status = new Gtk.Label (contact.status);
+                status.wrap = true;
+                status.justify = Gtk.Justification.CENTER;
+                content.append (status);
+            }
+
+            var actions = boxed_list ();
+            var start = action_row (_("Start Chat"), _("Open a direct conversation"),
+                "mail-message-new-symbolic");
+            weak Adw.ActionRow start_row = start;
+            start.activated.connect (() => start_chat.begin (contact, start_row));
+            actions.append (start);
+            content.append (actions);
+        }
+
+        private async void start_chat (Contact contact, Adw.ActionRow row) {
+            if (dialog_closed || rpc.account_id != account_id || !row.sensitive) return;
+            row.sensitive = false;
+            try {
+                int contact_id = contact.id;
+                if (contact_id <= 0) {
+                    contact_id = yield rpc.get_or_create_contact_for (account_id, contact.address);
+                    if (dialog_closed || rpc.account_id != account_id) return;
+                }
+                int direct_chat_id = yield rpc.get_or_create_chat_by_contact_for (account_id, contact_id);
+                if (dialog_closed || rpc.account_id != account_id) return;
+                if (direct_chat_id <= 0) throw new IOError.FAILED (_("Could not create chat"));
+                open_chat (direct_chat_id);
+            } catch (Error e) {
+                if (!dialog_closed && rpc.account_id == account_id)
+                    show_error (this, _("Could not open chat: ") + e.message);
+            } finally {
+                row.sensitive = true;
+            }
+        }
+
+        private void open_chat (int target_chat_id) {
+            if (rpc.account_id != account_id) return;
+            var dialogs = app_window.get_dialogs ();
+            for (uint i = dialogs.get_n_items (); i > 0; i--) {
+                var details = dialogs.get_item (i - 1) as ChatInfoDialog;
+                if (details != null) details.close ();
+            }
+            app_window.open_chat_from_details.begin (account_id, target_chat_id);
         }
 
         private async void set_mute (int seconds) {
@@ -491,7 +577,7 @@ namespace Dc {
 
             if (is_group) {
                 row.tooltip_text = _("View contact details");
-                row.activated.connect (() => show_contact_details.begin (contact));
+                row.activated.connect (() => app_window.show_contact_profile (account_id, contact.id));
 
                 var context_menu = new ContextMenuGestures (row, app_window.settings);
                 context_menu.requested.connect ((x, y, long_press) => {
@@ -539,7 +625,8 @@ namespace Dc {
 
             var details_btn = new PopoverButton (popover, _("View Contact Details"));
             details_btn.sensitive = contact.id > 0;
-            details_btn.selected.connect (() => show_contact_details.begin (contact));
+            details_btn.selected.connect (() =>
+                app_window.show_contact_profile (account_id, contact.id));
             box.append (details_btn);
 
             if (contact.address.length > 0) {
@@ -558,19 +645,6 @@ namespace Dc {
             }
 
             popover.popup ();
-        }
-
-        private async void show_contact_details (Contact contact) {
-            if (contact.id <= 0) return;
-            int account_id = rpc.account_id;
-            try {
-                int contact_chat_id = yield rpc.get_or_create_chat_by_contact_for (
-                    account_id, contact.id);
-                if (rpc.account_id != account_id || contact_chat_id <= 0) return;
-                app_window.show_chat_info (contact_chat_id);
-            } catch (Error e) {
-                show_error (this, _("Could not open contact details: ") + e.message);
-            }
         }
 
         private Adw.ActionRow build_contact_block_row (Contact contact) {
