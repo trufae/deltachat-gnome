@@ -1400,9 +1400,8 @@ Image/file links use terminal hyperlinks.
                 if (!running) return;
                 string path = attachments[sent].path;
                 string name = Path.get_basename (path);
-                string? view_type = AttachmentTypes.infer_outgoing_view_type (path, name);
                 string? text = sent == 0 && caption.strip () != "" ? caption : null;
-                if ((yield core.rpc.send_msg_for (state.id, chat_id, text, path, name, 0, view_type)) <= 0)
+                if ((yield core.rpc.send_msg_for (state.id, chat_id, text, path, name)) <= 0)
                     throw new IOError.FAILED ("Core did not return a sent message ID");
             }
         } catch (Error e) {

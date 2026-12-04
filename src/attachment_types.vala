@@ -3,9 +3,8 @@ namespace Dc {
     /** Semantic Delta Chat view types for outgoing attachments. */
     public class AttachmentTypes : Object {
 
-        /** Infer semantic types that are intrinsic to an attachment format.
-            Stickers are deliberately excluded: callers must mark them from
-            the sticker-specific UI action, independently of their encoding. */
+        /** Select the engine's handler for an ordinary attachment.
+            Stickers are marked explicitly by the sticker action. */
         public static string? infer_outgoing_view_type (
                 string? file_path, string? file_name = null) {
             if (has_xdc_extension (file_path)
@@ -13,6 +12,11 @@ namespace Dc {
                 return "Webxdc";
             }
             if (is_vcard (file_path, file_name)) return "Vcard";
+            // Core only strips EXIF when a photo starts out as an Image.
+            string name = (file_name ?? file_path ?? "").down ();
+            if (name.has_suffix (".jpg") || name.has_suffix (".jpeg")
+                || name.has_suffix (".jpe") || name.has_suffix (".png")
+                || name.has_suffix (".webp")) return "Image";
             return null;
         }
 

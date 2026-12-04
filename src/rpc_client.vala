@@ -508,6 +508,10 @@ namespace Dc {
                                         string? file_name = null,
                                         int quoted_msg_id = 0,
                                         string? view_type = null) throws Error {
+            string? outgoing_type = view_type;
+            if (outgoing_type == null && file_path != null) {
+                outgoing_type = AttachmentTypes.infer_outgoing_view_type (file_path, file_name);
+            }
             var p = Params.begin ()
                 .add_int (acct_id)
                 .add_int (chat_id)
@@ -517,7 +521,7 @@ namespace Dc {
                 .set_string_member ("filename", file_name)
                 /* MessageData spells this field without an underscore, so
                    its JSON name is `viewtype`, not `viewType`. */
-                .set_string_member ("viewtype", view_type);
+                .set_string_member ("viewtype", outgoing_type);
             if (quoted_msg_id > 0) {
                 p.set_int_member ("quotedMessageId", quoted_msg_id);
             } else {

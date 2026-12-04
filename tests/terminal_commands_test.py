@@ -241,6 +241,7 @@ with tempfile.TemporaryDirectory(prefix="parla-commands-") as folder:
         assert len(requests("send_msg")) == sent + 1 and image[:2] == [1, 10]
         assert image[2]["text"] is None and image[2]["file"] == str(attachment)
         assert image[2]["filename"] == "test image.png"
+        assert image[2]["viewtype"] == "Image"
         assert terminal.lines[-1].strip() == chat_prompt
 
         terminal.send("A caption")

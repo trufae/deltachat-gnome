@@ -2526,12 +2526,9 @@ namespace Dc {
         private async void do_send (PendingSend job) {
             try {
                 string? send_text = job.text.length > 0 ? job.text : null;
-                string? view_type = job.view_type
-                    ?? AttachmentTypes.infer_outgoing_view_type (
-                        job.file_path, job.file_name);
                 int msg_id = yield rpc.send_msg (chat_id,
                     send_text, job.file_path, job.file_name,
-                    job.quote_msg_id, view_type);
+                    job.quote_msg_id, job.view_type);
                 if (msg_id > 0) {
                     var msg = yield rpc.fetch_message (msg_id);
                     if (msg != null) {
