@@ -109,13 +109,16 @@ namespace Dc {
             returns false and copies nothing. */
         public static bool add_sticker (string pack,
                                         string source_path) throws Error {
+            var src = File.new_for_path (source_path);
+            if (src.query_file_type (FileQueryInfoFlags.NOFOLLOW_SYMLINKS)
+                    != FileType.REGULAR)
+                throw new IOError.INVALID_ARGUMENT (_("Select a regular sticker file"));
             string display = Path.get_basename (source_path);
             if (has_display_name (pack, display)) return false;
             DirUtils.create_with_parents (get_stickers_dir (), 0755);
-            var src = File.new_for_path (source_path);
             var dst = File.new_for_path (
                 sticker_path (build_file_name (pack, "", display)));
-            src.copy (dst, FileCopyFlags.NONE);
+            src.copy (dst, FileCopyFlags.NOFOLLOW_SYMLINKS);
             return true;
         }
 
@@ -151,10 +154,14 @@ namespace Dc {
         private static GLib.GenericArray<Sticker> list_all () {
             var found = new GLib.GenericArray<Sticker> ();
             try {
-                var dir = Dir.open (get_stickers_dir ());
-                string? name;
-                while ((name = dir.read_name ()) != null) {
-                    var sticker = parse (name);
+                var dir = File.new_for_path (get_stickers_dir ());
+                var files = dir.enumerate_children (
+                    FileAttribute.STANDARD_NAME + "," + FileAttribute.STANDARD_TYPE,
+                    FileQueryInfoFlags.NOFOLLOW_SYMLINKS);
+                FileInfo? info;
+                while ((info = files.next_file ()) != null) {
+                    if (info.get_file_type () != FileType.REGULAR) continue;
+                    var sticker = parse (info.get_name ());
                     if (sticker != null) found.add (sticker);
                 }
             } catch (Error e) { /* no stickers dir yet */ }
