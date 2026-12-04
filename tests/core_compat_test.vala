@@ -23,6 +23,8 @@ private async void nap (uint milliseconds) {
 private int run_fake_server (string mode) {
     int event_number = 0;
     int64 pending_seen = 0;
+    int64 held_id = 0;
+    string? held_result = null;
     int first_unread = 0;
     var requests = new Json.Array ();
     string? line;
@@ -41,6 +43,23 @@ private int run_fake_server (string mode) {
         string result;
         switch (method) {
         case "get_system_info": result = "{}"; break;
+        case "get_full_chat_by_id":
+        case "get_config":
+            result = method == "get_config" ? "\"Work\"" : """{"name":"Team","isMuted":false}""";
+            // Hold the first lookup so the test can withdraw an item meanwhile.
+            if (mode == "delayed-notification" && held_result == null) {
+                held_id = request.get_int_member ("id");
+                held_result = result;
+                continue;
+            }
+            break;
+        case "release_held":
+            assert (held_id != 0);
+            stdout.printf ("{\"jsonrpc\":\"2.0\",\"id\":%s,\"result\":%s}\n",
+                held_id.to_string (), held_result);
+            held_id = 0;
+            result = "null";
+            break;
         case "get_all_accounts":
             result = "[{\"id\":2},{\"id\":1}]";
             break;
@@ -94,6 +113,11 @@ private int run_fake_server (string mode) {
                 : "[]";
             break;
         case "get_next_event":
+            if (mode == "delete-notification") {
+                if (event_number++ > 0) continue;
+                result = """{"contextId":2,"event":{"kind":"MsgDeleted","chatId":10,"msgId":7}}""";
+                break;
+            }
             if (mode == "read-events") {
                 string[] kinds = { "MsgsNoticed", "ChatlistItemChanged", "ChatlistChanged" };
                 if (event_number >= kinds.length) continue;
@@ -298,6 +322,91 @@ private async void check_pin_events () {
 private void test_pin_events () {
     var loop = new MainLoop ();
     check_pin_events.begin (() => { loop.quit (); });
+    loop.run ();
+}
+
+private async void check_background_notification_deletion () {
+    var rpc = new RpcClient ();
+    try { yield rpc.start ({ test_executable, "--fake-core", "delete-notification" }); }
+    catch (Error e) { error ("Start core: %s", e.message); }
+    rpc.account_id = 1;
+    var events = new EventHandler (rpc);
+    bool signaled = false;
+    events.notification_message_deleted.connect ((account_id, msg_id) => {
+        assert (account_id == 2 && msg_id == 7);
+        signaled = true;
+        rpc.stop ();
+    });
+    yield events.start ();
+    assert (signaled);
+}
+
+private void test_background_notification_deletion () {
+    var loop = new MainLoop ();
+    check_background_notification_deletion.begin (() => loop.quit ());
+    loop.run ();
+}
+
+/* A message withdrawn while its banner waits on core must not suppress the
+   banner for the messages that remain. */
+private async void check_notification_rebuild (bool group) {
+    var rpc = new RpcClient ();
+    try { yield rpc.start ({ test_executable, "--fake-core", "delayed-notification" }); }
+    catch (Error e) { error ("Start core: %s", e.message); }
+    rpc.account_id = 1;
+    var settings = new SettingsManager ();
+    settings.notifications_enabled = true;
+    // The group path waits on the profile name, the chat path on chat info.
+    settings.show_notification_contents = group;
+    var composer = new NotificationComposer (settings);
+    int banners = 0;
+    string title = "";
+    string body = "";
+    int[] ids = {};
+    composer.banner.connect ((acct_id, chat_id, t, b, msg_ids) => {
+        assert (acct_id == 2 && chat_id == (group ? 0 : 10));
+        banners++;
+        title = t;
+        body = b;
+        ids = msg_ids;
+    });
+    var items = new GenericArray<PendingNotification> ();
+    for (int i = 0; i < (group ? 5 : 2); i++) {
+        var item = new PendingNotification ();
+        item.acct_id = 2;
+        item.chat_id = group ? 10 * (i + 1) : 10;
+        item.msg_id = 7 + i;
+        items.add (item);
+    }
+    bool done = false;
+    composer.compose.begin (rpc, 2, items, (obj, res) => {
+        composer.compose.end (res);
+        done = true;
+    });
+    items.get (0).withdrawn = true;
+    try { yield rpc.call ("release_held", Params.begin ().build ()); }
+    catch (Error e) { error ("Release: %s", e.message); }
+    for (int i = 0; i < 100 && !done; i++) yield nap (10);
+    assert (done && banners == 1 && !(7 in ids));
+    if (group) {
+        assert (ids.length == 4);
+        assert (title == "[Work] 4 new messages" && body == "In 4 chats");
+    } else {
+        assert (ids.length == 1 && ids[0] == 8);
+        assert (title == "New message" && body == "New message");
+    }
+    rpc.stop ();
+}
+
+private void test_notification_rebuild_chat () {
+    var loop = new MainLoop ();
+    check_notification_rebuild.begin (false, () => loop.quit ());
+    loop.run ();
+}
+
+private void test_notification_rebuild_group () {
+    var loop = new MainLoop ();
+    check_notification_rebuild.begin (true, () => loop.quit ());
     loop.run ();
 }
 
@@ -572,6 +681,9 @@ public int main (string[] args) {
     Test.add_func ("/core-compat/pin-events", test_pin_events);
     Test.add_func ("/core-compat/read-events", test_read_events);
     Test.add_func ("/core-compat/mention-notification-privacy", test_mention_notification_privacy);
+    Test.add_func ("/core-compat/background-notification-deletion", test_background_notification_deletion);
+    Test.add_func ("/core-compat/notification-rebuild-chat", test_notification_rebuild_chat);
+    Test.add_func ("/core-compat/notification-rebuild-group", test_notification_rebuild_group);
     Test.add_func ("/core-compat/onboarding", test_onboarding);
     Test.add_func ("/core-compat/unread-calls", test_unread_calls);
     Test.add_func ("/core-compat/message-retry", test_message_retry);

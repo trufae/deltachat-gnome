@@ -216,15 +216,11 @@ namespace Dc {
         private bool reconnecting_rpc = false;
         /* New-message/reaction events waiting to be shown as notifications;
            batched so a mailbox fetch produces one banner per chat. */
-        private class PendingNotification {
-            public int acct_id;
-            public int chat_id;
-            public int msg_id;
-            public int contact_id;   /* reaction sender, 0 for a message */
-            public string? reaction; /* reaction emoji, null for a message */
-        }
         private GenericArray<PendingNotification> pending_notifications =
             new GenericArray<PendingNotification> ();
+        private GenericSet<PendingNotification> notification_work =
+            new GenericSet<PendingNotification> (direct_hash, direct_equal);
+        private NotificationComposer notification_composer;
         private uint notification_flush_timer = 0;
         private uint font_update_source = 0;
 
@@ -368,6 +364,10 @@ namespace Dc {
             views = new HashTable<int, ConversationView> (direct_hash, direct_equal);
             core = app.core;
             settings = core.settings;
+            notification_composer = new NotificationComposer (settings);
+            notification_composer.banner.connect ((acct_id, chat_id, title, body, ids) => {
+                if (events != null) events.send_chat_notification (acct_id, chat_id, title, body, ids);
+            });
             AudioPlayer.prefer_system = settings.system_audio_player;
             settings.notify["system-audio-player"].connect (() => {
                 AudioPlayer.prefer_system = settings.system_audio_player;
@@ -1323,6 +1323,13 @@ namespace Dc {
                 queue_chat_notification (acct_id, chat_id, msg_id,
                                          contact_id, reaction);
             });
+            events.notification_message_deleted.connect ((acct_id, msg_id) => {
+                notification_work.foreach ((item) => {
+                    if (item.acct_id == acct_id && item.msg_id == msg_id)
+                        item.withdrawn = true;
+                });
+            });
+            events.notification_chat_noticed.connect (withdraw_pending_notifications);
             events.chat_messages_changed.connect ((acct_id, chat_id) => {
                 on_chat_messages_changed (acct_id, chat_id);
             });
@@ -1400,7 +1407,10 @@ namespace Dc {
            flag the chat in the sidebar and fire a notification that ignores mute
            (mentions should always reach the user). Includes every transport
            address for background accounts as well. */
-        private async void check_mention (int acct_id, int chat_id, int msg_id) {
+        private async void check_mention (PendingNotification item) {
+            int acct_id = item.acct_id;
+            int chat_id = item.chat_id;
+            int msg_id = item.msg_id;
             string[] keys = acct_id == rpc.account_id
                 ? self_mention_keys_cache
                 : yield background_self_keys (acct_id);
@@ -1412,7 +1422,7 @@ namespace Dc {
             } catch (Error e) {
                 return;
             }
-            if (msg == null || msg.is_outgoing) return;
+            if (item.withdrawn || msg == null || msg.is_outgoing) return;
             if (!Mentions.mentions_self (msg.text, keys)) return;
 
             /* Already looking at it: nothing to flag or notify. */
@@ -1429,7 +1439,7 @@ namespace Dc {
                 string title, body;
                 format_mention_notification (settings.show_notification_contents,
                     msg.sender_name ?? msg.sender_address, msg.text, out title, out body);
-                events.send_mention_notification (acct_id, chat_id, title, body);
+                events.send_mention_notification (acct_id, chat_id, title, body, msg_id);
             }
         }
 
@@ -1708,6 +1718,7 @@ namespace Dc {
             var app = (Dc.Application) this.application;
             /* Close views while their old RPC object is still valid. */
             discard_all_views ();
+            notification_work.foreach ((item) => { item.withdrawn = true; });
             app.reset_rpc_client ();
             rpc = app.rpc;
             message_results.set_rpc (rpc);
@@ -2294,6 +2305,7 @@ namespace Dc {
             if (!is_chat_visible (chat_id)) return;
             int account_id = rpc.account_id;
             clear_chat_mention (chat_id);
+            withdraw_pending_notifications (account_id, chat_id);
             try {
                 yield rpc.marknoticed_chat (chat_id);
             } catch (Error e) {
@@ -2520,13 +2532,10 @@ namespace Dc {
                desktop banner. Hidden, minimized or unfocused: notify. */
             if (is_window_visible () && this.is_active) return;
 
-            var p = new PendingNotification ();
-            p.acct_id = acct_id;
-            p.chat_id = chat_id;
-            p.msg_id = msg_id;
-            p.contact_id = contact_id;
-            p.reaction = reaction;
-            pending_notifications.add (p);
+            var item = track_notification (acct_id, chat_id, msg_id);
+            item.contact_id = contact_id;
+            item.reaction = reaction;
+            pending_notifications.add (item);
 
             if (notification_flush_timer > 0) return;
             notification_flush_timer = Timeout.add (400, () => {
@@ -2536,140 +2545,43 @@ namespace Dc {
             });
         }
 
+        /* The chat was read: banners still being composed for it must not appear. */
+        private void withdraw_pending_notifications (int acct_id, int chat_id) {
+            notification_work.foreach ((item) => {
+                if (item.acct_id == acct_id && item.chat_id == chat_id) item.withdrawn = true;
+            });
+        }
+
+        private PendingNotification track_notification (int acct_id, int chat_id, int msg_id) {
+            var item = new PendingNotification ();
+            item.acct_id = acct_id;
+            item.chat_id = chat_id;
+            item.msg_id = msg_id;
+            notification_work.add (item);
+            return item;
+        }
+
         private async void flush_chat_notifications () {
             var items = pending_notifications;
             pending_notifications = new GenericArray<PendingNotification> ();
-            if (events == null || !settings.notifications_enabled) return;
-
-            int[] acct_ids = {};
-            for (uint i = 0; i < items.length; i++) {
-                int acct_id = items.get (i).acct_id;
-                if (!has_int (acct_ids, acct_id)) acct_ids += acct_id;
-            }
-
-            foreach (int acct_id in acct_ids) {
-                var acct_items = new GenericArray<PendingNotification> ();
-                for (uint i = 0; i < items.length; i++) {
-                    var item = items.get (i);
-                    if (item.acct_id == acct_id) acct_items.add (item);
-                }
-                yield notify_account_items (acct_id, acct_items);
-            }
-        }
-
-        private async void notify_account_items (int acct_id,
-                GenericArray<PendingNotification> items) {
-            int[] chat_ids = {};
-            int messages = 0;
-            for (uint i = 0; i < items.length; i++) {
-                var item = items.get (i);
-                if (item.reaction == null) messages++;
-                if (!has_int (chat_ids, item.chat_id)) chat_ids += item.chat_id;
-            }
-
-            /* A storm across many chats (e.g. catching up after being
-               offline) collapses into one account-wide group banner. */
-            if (chat_ids.length > 3) {
-                string title = ngettext ("%d new message", "%d new messages", messages)
-                    .printf (messages);
-                if (settings.show_notification_contents)
-                    title = yield prefix_background_account (acct_id, title);
-                if (!settings.show_notification_contents) title = _("New message");
-                events.send_chat_notification (acct_id, 0, title,
-                    ngettext ("In %d chat", "In %d chats", chat_ids.length)
-                        .printf (chat_ids.length));
-                return;
-            }
-
-            foreach (int chat_id in chat_ids) {
-                var group = new GenericArray<PendingNotification> ();
-                for (uint i = 0; i < items.length; i++) {
-                    var item = items.get (i);
-                    if (item.chat_id == chat_id) group.add (item);
-                }
-                yield notify_chat_group (acct_id, chat_id, group);
-            }
-        }
-
-        private async void notify_chat_group (int acct_id, int chat_id,
-                GenericArray<PendingNotification> group) {
-            string? chat_name = null;
             try {
-                var chat_obj = yield rpc.get_full_chat_by_id_for (acct_id, chat_id);
-                if (chat_obj != null) {
-                    /* Core emits IncomingMsg for muted chats too; official
-                       clients drop those at notification time (mentions in
-                       them are covered by the mention notification). */
-                    if (json_bool (chat_obj, "isMuted")) return;
-                    chat_name = json_str (chat_obj, "name");
-                }
-            } catch (Error e) { /* compose without chat info */ }
+                if (events == null || !settings.notifications_enabled) return;
 
-            int messages = 0;
-            PendingNotification? msg_item = null;
-            for (uint i = 0; i < group.length; i++) {
-                if (group.get (i).reaction == null) {
-                    messages++;
-                    msg_item = group.get (i);
+                int[] acct_ids = {};
+                foreach (unowned var item in items) {
+                    if (!has_int (acct_ids, item.acct_id)) acct_ids += item.acct_id;
                 }
-            }
 
-            bool show = settings.show_notification_contents;
-            string generic = messages == 0 ? _("New reaction") : _("New message");
-            string title = chat_name ?? generic;
-            string body = generic;
-            if (messages > 1) {
-                body = ngettext ("%d new message", "%d new messages", messages)
-                    .printf (messages);
-            } else if (messages == 1 && show) {
-                try {
-                    var msg = yield rpc.fetch_message_for (acct_id,
-                                                           msg_item.msg_id);
-                    if (msg != null) {
-                        string sender = msg.sender_name
-                            ?? msg.sender_address ?? title;
-                        title = (chat_name != null && chat_name.length > 0
-                                 && chat_name != sender)
-                            ? "%s (%s)".printf (sender, chat_name) : sender;
-                        body = (msg.text != null && msg.text.length > 0)
-                            ? msg.text
-                            : (msg.file_name != null && msg.file_name.length > 0)
-                            ? msg.file_name : _("New message");
+                foreach (int acct_id in acct_ids) {
+                    var acct_items = new GenericArray<PendingNotification> ();
+                    foreach (var item in items) {
+                        if (item.acct_id == acct_id) acct_items.add (item);
                     }
-                } catch (Error e) { /* keep the generic body */ }
-            } else if (messages == 0 && show) {
-                /* Only reactions: announce the latest one. */
-                var r = group.get (group.length - 1);
-                string reactor = "";
-                try {
-                    var c = yield rpc.get_contact_for (acct_id, r.contact_id);
-                    if (c != null) reactor = json_str (c, "displayName") ?? "";
-                } catch (Error e) { /* name is optional */ }
-                body = reactor.length > 0
-                    ? _("%s reacted %s").printf (reactor, r.reaction)
-                    : _("Reacted %s").printf (r.reaction);
+                    yield notification_composer.compose (rpc, acct_id, acct_items);
+                }
+            } finally {
+                foreach (unowned var item in items) notification_work.remove (item);
             }
-
-            if (show) title = yield prefix_background_account (acct_id, title);
-            if (!show || !settings.show_notification_contents) {
-                title = generic;
-                if (messages <= 1) body = generic;
-            }
-            events.send_chat_notification (acct_id, chat_id, title, body);
-        }
-
-        /* Tag notifications from background accounts so the user can tell
-           which profile they belong to. */
-        private async string prefix_background_account (int acct_id, string title) {
-            if (acct_id == rpc.account_id) return title;
-            try {
-                string? name = yield rpc.get_config ("displayname", acct_id);
-                if (name == null || name.length == 0)
-                    name = yield rpc.get_account_address (acct_id);
-                if (name != null && name.length > 0)
-                    return "[%s] %s".printf (name, title);
-            } catch (Error e) { /* fall back to the plain title */ }
-            return title;
         }
 
         private static bool has_int (int[] haystack, int needle) {
@@ -2680,11 +2592,13 @@ namespace Dc {
         }
 
         private async void on_incoming_msg (int acct_id, int chat_id, int msg_id) {
-            check_mention.begin (acct_id, chat_id, msg_id);
-            if (acct_id != rpc.account_id) {
-                queue_chat_notification (acct_id, chat_id, msg_id);
-                return;
-            }
+            var mention = track_notification (acct_id, chat_id, msg_id);
+            check_mention.begin (mention, (obj, res) => {
+                check_mention.end (res);
+                notification_work.remove (mention);
+            });
+            queue_chat_notification (acct_id, chat_id, msg_id);
+            if (acct_id != rpc.account_id) return;
 
             var view = views.lookup (chat_id);
             bool handled = false;
@@ -2698,7 +2612,6 @@ namespace Dc {
                     request_messages_reload ();
                 }
             }
-            queue_chat_notification (acct_id, chat_id, msg_id);
             request_reload_chats ();
         }
 

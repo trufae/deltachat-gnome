@@ -6,9 +6,9 @@ client (`third_party/deltachat-desktop/.../system-integration/notifications.ts`)
 core semantics in `third_party/core`.
 
 Code: `src/event_handler.vala` (dispatch, send/withdraw, ids, startup
-reconcile), `src/window.vala` (`queue_chat_notification`, flush, composition,
+reconcile), `src/window.vala` (`queue_chat_notification`, flush,
 `check_mention`, `notice_chat`, `is_chat_visible`), `src/conversation_view.vala`
-(seen-marking).
+(seen-marking), `src/notification_composer.vala` (composition).
 
 **App focused** = `window.visible && window.is_active` (hide-to-tray clears
 `visible`).
@@ -62,12 +62,16 @@ Click
 
 Withdrawal
 - **W1** `MsgsNoticed(chat)` (read here or on another device) withdraws the
-  chat's banner, its mention banner and the account group banner.
+  chat's banner, its mention banner and the account group banner. Banners
+  for that chat still queued or being composed are dropped.
 - **W2** Opening a chat (`notice_chat`) withdraws the same ids directly —
   covers reaction banners, which never produce `MsgsNoticed`.
 - **W3** Startup reconcile withdraws every id of every account.
 - **W4** Seen-marking: visible chat → seen immediately; current-but-unfocused
   chat → deferred until looked at, so its banner stays valid.
+- **W5** `MsgDeleted` withdraws any banner that represents the deleted message
+  in that profile, including mention and group banners. A banner still queued
+  or being composed is rebuilt from the remaining messages.
 
 Mentions (`check_mention`, independent)
 - **X1** Incoming text matching own display name / addresses = mention.
