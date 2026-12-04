@@ -240,6 +240,7 @@ sources = files(
   'src/application.vala',
   'src/icon_fallback.vala',
   'src/window.vala',
+  'src/notification_composer.vala',
   'src/chat_split_view.vala',
   'src/vcard_dialog.vala',
   'src/search_results_view.vala',

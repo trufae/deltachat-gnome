@@ -20,6 +20,18 @@ namespace Dc {
         /* -1 means the notification server has not been queried yet. */
         private int notification_actions_supported = -1;
 
+        private class NotificationMessages {
+            public int account_id;
+            public int[] ids;
+
+            public NotificationMessages (int account_id, int[] ids) {
+                this.account_id = account_id;
+                this.ids = ids;
+            }
+        }
+        private HashTable<string, NotificationMessages> notification_messages =
+            new HashTable<string, NotificationMessages> (str_hash, str_equal);
+
         public int active_chat_id { get; set; default = 0; }
         public bool syncing {
             get { return connectivity_account == rpc.account_id && connectivity == 3000; }
@@ -32,6 +44,8 @@ namespace Dc {
         public signal void incoming_reaction_received (int acct_id, int chat_id,
                                                        int msg_id, int contact_id,
                                                        string reaction);
+        public signal void notification_message_deleted (int acct_id, int msg_id);
+        public signal void notification_chat_noticed (int acct_id, int chat_id);
         public signal void chat_messages_changed (int acct_id, int chat_id);
         public signal void chat_ephemeral_timer_changed (int acct_id, int chat_id, int64 timer);
         public signal void account_unread_changed (int acct_id);
@@ -131,11 +145,20 @@ namespace Dc {
                         continue;
                     }
                     if (kind == "MsgsNoticed") {
-                        clear_notifications_for_chat (ctx,
-                            (int) event.get_int_member ("chatId"));
+                        int noticed_chat = (int) event.get_int_member ("chatId");
+                        clear_notifications_for_chat (ctx, noticed_chat);
+                        notification_chat_noticed (ctx, noticed_chat);
                         account_unread_changed (ctx);
                         if (ctx == rpc.account_id) schedule_chats_reload ();
                         continue;
+                    }
+
+                    if (kind == "MsgDeleted") {
+                        int msg_id = (int) json_int (event, "msgId");
+                        if (msg_id > 0) {
+                            clear_notifications_for_message (ctx, msg_id);
+                            notification_message_deleted (ctx, msg_id);
+                        }
                     }
 
                     if (ctx != rpc.account_id) {
@@ -296,13 +319,15 @@ namespace Dc {
            has read. chat_id 0 is the account-wide group banner.
            Behavioral contract: docs/notifications.md */
         public void send_chat_notification (int acct_id, int chat_id,
-                                            string title, string body) {
+                                            string title, string body, int[] msg_ids) {
             if (app == null || acct_id <= 0) return;
             var n = new GLib.Notification (title);
             n.set_body (body);
             n.set_priority (GLib.NotificationPriority.NORMAL);
             set_open_chat_action (n, acct_id, chat_id);
-            app.send_notification (notification_id (acct_id, chat_id), n);
+            string id = notification_id (acct_id, chat_id);
+            notification_messages.replace (id, new NotificationMessages (acct_id, msg_ids));
+            app.send_notification (id, n);
         }
 
         public void clear_notifications_for_chat (int acct_id, int chat_id) {
@@ -317,13 +342,15 @@ namespace Dc {
            dedicated, high-priority notification separate from the unread-count
            one (which is suppressed for muted chats). */
         public void send_mention_notification (int acct_id, int chat_id,
-                                               string title, string body) {
+                                               string title, string body, int msg_id) {
             if (app == null || acct_id <= 0 || chat_id <= 0) return;
             var n = new GLib.Notification (title);
             n.set_body (body);
             n.set_priority (GLib.NotificationPriority.HIGH);
             set_open_chat_action (n, acct_id, chat_id);
-            app.send_notification (mention_notification_id (acct_id, chat_id), n);
+            string id = mention_notification_id (acct_id, chat_id);
+            notification_messages.replace (id, new NotificationMessages (acct_id, { msg_id }));
+            app.send_notification (id, n);
         }
 
         private void set_open_chat_action (GLib.Notification notification,
@@ -395,8 +422,22 @@ namespace Dc {
             return "dc-msg-%d-%d".printf (acct_id, msg_id);
         }
 
+        private void clear_notifications_for_message (int acct_id, int msg_id) {
+            clear_notifications (acct_id, msg_id);
+        }
+
+        private void clear_notifications (int acct_id, int msg_id) {
+            notification_messages.foreach_remove ((id, messages) => {
+                if (messages.account_id != acct_id) return false;
+                if (msg_id != 0 && !(msg_id in messages.ids)) return false;
+                if (app != null) app.withdraw_notification (id);
+                return true;
+            });
+        }
+
         private void withdraw_notification_id (string id) {
             if (app == null || id.length == 0) return;
+            notification_messages.remove (id);
             app.withdraw_notification (id);
         }
 
