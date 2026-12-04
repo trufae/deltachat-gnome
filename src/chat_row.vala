@@ -153,7 +153,7 @@ namespace Dc {
         private FileDropTarget? file_drop_target;
 
         public signal bool accept_file_drop ();
-        public signal void file_dropped (string path, string name);
+        public signal void file_dropped (LocalFile file);
         public signal void file_drop_failed (string message);
         public signal bool accept_message_drop (MessageDrag message);
         public signal void message_dropped (MessageDrag message);
@@ -279,7 +279,7 @@ namespace Dc {
                open an attachment draft. The window validates the chat. */
             file_drop_target = new FileDropTarget (this, "chat-drop-active", true);
             file_drop_target.accept.connect (() => accept_file_drop ());
-            file_drop_target.dropped.connect ((path, name) => file_dropped (path, name));
+            file_drop_target.dropped.connect ((file) => file_dropped (file));
             file_drop_target.failed.connect ((message) => file_drop_failed (message));
             file_drop_target.accept_message.connect ((message) => accept_message_drop (message));
             file_drop_target.message_dropped.connect ((message) => message_dropped (message));

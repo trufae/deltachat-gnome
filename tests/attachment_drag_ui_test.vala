@@ -180,6 +180,27 @@ private async void check_forward_drop (Dc.Application app, Dc.Window window) {
         assert (data.get_string_member ("text") == "Picture caption");
         assert (data.get_string_member ("file") == Environment.get_variable ("PARLA_TEST_IMAGE"));
         assert (window.current_chat_id == 10 && editor.buffer.text == "Unfinished draft");
+
+        var source = File.new_for_uri (
+            "resource:///io/github/trufae/Parla/icons/scalable/apps/parla-welcome.svg");
+        var local = yield LocalFile.from_file (source);
+        string path = local.path;
+        assert (local.temporary && view.can_accept_dropped_file ());
+        view.attach_dropped_file (local);
+        assert (!local.temporary);
+        local = null;
+        assert (FileUtils.test (path, FileTest.EXISTS));
+        view.cancel_active_compose_mode ();
+        assert (!FileUtils.test (path, FileTest.EXISTS));
+
+        view.set_contact_request (true);
+        assert (!view.can_accept_dropped_file ());
+        local = yield LocalFile.from_file (source);
+        path = local.path;
+        view.attach_dropped_file (local);
+        assert (local.temporary);
+        local = null;
+        assert (!FileUtils.test (path, FileTest.EXISTS));
     } catch (Error e) {
         error ("Forward drop: %s", e.message);
     }
