@@ -556,8 +556,8 @@ namespace Dc {
         private void handle_native_file_drop (string path, double x, double y) {
             var chat_row = chat_row_at_point (x, y);
             if (chat_row != null) {
-                attach_file_to_chat (chat_row.chat_id, path,
-                                     Path.get_basename (path));
+                var view = select_attachment_chat (chat_row.chat_id);
+                if (view != null) view.attach_dropped_file_path (path);
                 return;
             }
 
@@ -2113,9 +2113,10 @@ namespace Dc {
                 window.rpc.account_id, row.chat_id);
         }
 
-        private static void on_chat_row_file_dropped (ChatRow row, string path,
-                                                      string name, Window window) {
-            window.attach_file_to_chat (row.chat_id, path, name);
+        private static void on_chat_row_file_dropped (ChatRow row, LocalFile file,
+                                                      Window window) {
+            var view = window.select_attachment_chat (row.chat_id);
+            if (view != null) view.attach_dropped_file (file);
         }
 
         private void on_chat_row_file_drop_failed (string message) {
@@ -2130,23 +2131,17 @@ namespace Dc {
             return view == null || view.can_accept_dropped_file ();
         }
 
-        private void attach_file_to_chat (int chat_id, string path,
-                                          string name) {
+        private ConversationView? select_attachment_chat (int chat_id) {
             if (!can_attach_file_to_chat (chat_id)) {
                 show_toast (_("Attach failed: cannot attach here"));
-                return;
+                return null;
             }
-            if (!select_chat_by_id (chat_id)) {
-                show_toast (_("Attach failed: chat is unavailable"));
-                return;
+            if (select_chat_by_id (chat_id)) {
+                var view = current_view ();
+                if (view != null) return view;
             }
-
-            var view = current_view ();
-            if (view == null) {
-                show_toast (_("Attach failed: chat is unavailable"));
-                return;
-            }
-            view.attach_dropped_file (path, name);
+            show_toast (_("Attach failed: chat is unavailable"));
+            return null;
         }
 
         private ChatRow? chat_row_at_point (double x, double y) {

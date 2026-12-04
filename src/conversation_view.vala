@@ -1317,11 +1317,14 @@ namespace Dc {
         }
 
         public void attach_dropped_file_path (string path) {
-            attach_local_file (path, Path.get_basename (path));
+            if (!validate_local_attachment (path)) return;
+            attach_local_file (path, Path.get_basename (path), false);
         }
 
-        public void attach_dropped_file (string path, string name) {
-            attach_local_file (path, name);
+        public void attach_dropped_file (LocalFile file) {
+            if (!validate_local_attachment (file.path)) return;
+            bool temporary = file.temporary;
+            attach_local_file (file.take_path (), file.name, temporary);
         }
 
         public bool can_accept_dropped_file () {
@@ -2703,17 +2706,21 @@ namespace Dc {
                 compose_bar.can_accept_attachment ();
         }
 
-        private void attach_local_file (string path, string name) {
+        private bool validate_local_attachment (string path) {
             if (!can_accept_file_attachment ()) {
                 window.show_toast (_("Attach failed: cannot attach here"));
-                return;
+                return false;
             }
             if (path.strip ().length == 0 ||
                 !GLib.FileUtils.test (path, GLib.FileTest.EXISTS)) {
                 window.show_toast (_("Attach failed: file not found"));
-                return;
+                return false;
             }
-            compose_bar.set_pending_attachment (path, name);
+            return true;
+        }
+
+        private void attach_local_file (string path, string name, bool temporary) {
+            compose_bar.set_pending_attachment (path, name, temporary);
             compose_bar.grab_entry_focus ();
         }
 
@@ -2722,7 +2729,7 @@ namespace Dc {
             track_signal (file_drop_target, file_drop_target.accept.connect (
                 can_accept_file_attachment));
             track_signal (file_drop_target, file_drop_target.dropped.connect (
-                attach_local_file));
+                attach_dropped_file));
             track_signal (file_drop_target, file_drop_target.failed.connect ((message) => {
                 window.show_toast (_("Attach failed: ") + message);
             }));

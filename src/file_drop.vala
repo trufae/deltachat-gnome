@@ -69,7 +69,7 @@ namespace Dc {
         private bool forward_messages;
 
         public signal bool accept ();
-        public signal void dropped (string path, string name);
+        public signal void dropped (LocalFile file);
         public signal void failed (string message);
         public signal bool accept_message (MessageDrag message);
         public signal void message_dropped (MessageDrag message);
@@ -179,22 +179,9 @@ namespace Dc {
         }
 
         private async bool emit_local_file (GLib.File file) throws Error {
-            string? path = file.get_path ();
-            string name = file.get_basename () ?? "attachment";
-            if (path == null) {
-                GLib.FileIOStream stream;
-                var tmp = GLib.File.new_tmp ("parla-XXXXXX", out stream);
-                stream.close ();
-                yield file.copy_async (tmp, FileCopyFlags.OVERWRITE,
-                                       Priority.DEFAULT, null, null);
-                path = tmp.get_path ();
-            }
-
-            if (path == null) {
-                failed (_("file has no local path"));
-                return false;
-            }
-            dropped (path, name);
+            var local = yield LocalFile.from_file (file);
+            if (!accept ()) return false;
+            dropped (local);
             return true;
         }
 
