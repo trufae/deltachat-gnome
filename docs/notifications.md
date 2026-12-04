@@ -51,8 +51,8 @@ Composition (per chat, at flush)
 - **C2** One message + contents allowed: title "Sender (Chat)", body = text |
   file name | "New message". Several: body "N new messages" (this flush only).
 - **C3** Reactions only: latest wins; "X reacted <emoji>" / "New reaction".
-- **C4** Contents hidden: generic bodies, no sender/text (title stays chat
-  name, which in DMs equals the contact).
+- **C4** Contents hidden: generic titles and bodies, including for mentions
+  and background profiles. No chat name, sender, profile label or message text.
 
 Click
 - **A1** Default action `app.open-chat(acct, chat)`: present window, switch
@@ -80,7 +80,6 @@ Settings: `notifications_enabled` (S1, tray-toggleable),
 
 ## Accepted quirks
 
-- **Q1** Mention bodies ignore `show_notification_contents`.
 - **Q2** X2 checks `is_active` but not `visible` (unlike `is_chat_visible`).
 - **Q3** Group banner (B2) doesn't filter muted chats.
 - **Q4** "N new messages" counts the flush, not the chat's total fresh count.
