@@ -31,6 +31,20 @@ int main () {
     check (SaveFolder.unique_destination (folder, "photo.jpg")
            .get_basename () == "photo.jpg", "fresh name is unchanged");
 
+    foreach (string name in new string[] {
+        "../photo.jpg", "/elsewhere/photo.jpg", "elsewhere\\photo.jpg"
+    }) {
+        var dest = SaveFolder.unique_destination (folder, name);
+        check (dest.equal (folder.get_child ("photo.jpg")),
+               "path components cannot escape the chosen folder");
+    }
+    foreach (string name in new string[] { "", ".", "..", ".. ", "/", "\\", "C:", "C:\\", "C:/", "photo.jpg:stream" }) {
+        var dest = SaveFolder.unique_destination (folder, name);
+        var parent = dest.get_parent ();
+        check (parent != null && parent.equal (folder)
+               && dest.get_basename () == "Attachment", "unsafe names get a fallback");
+    }
+
     touch (dir, "photo.jpg");
     check (SaveFolder.unique_destination (folder, "photo.jpg")
            .get_basename () == "photo (2).jpg", "first collision gets (2)");
