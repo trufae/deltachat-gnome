@@ -67,6 +67,7 @@ instructions are in [docs/website.md](docs/website.md).
 - **Sticker packs** — send stickers, collect received ones, and manage your own local packs.
 - **Voice-message transcription** — transcribe downloaded voice messages locally with the Whisper command-line tool when it is installed; results stay in memory and are not sent or saved with the message.
 - **Optional Markdown rendering** — **bold**, *italic*, ~~strikethrough~~, `inline code`, fenced code blocks, headings, tables, and auto-linkified URLs.
+- **Link previews** are fetched for eligible HTTPS URLs only. HTTP links still open normally.
 - **In-chat search** (Ctrl+F, Command+F on macOS) across the full history, with previous/next matches and scroll restoration.
 - **Sidebar search** finds chats and messages together, including archived conversations, in the selected profile.
 - **Save attachments** to disk from the message context menu.

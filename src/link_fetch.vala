@@ -1,10 +1,46 @@
 namespace Dc.Link {
+    /* Core resolves hostnames and follows redirects internally. This check
+       applies only to URLs handed directly to it, not to the connected peer. */
+    private bool allowed_fetch_url (string url) {
+        try {
+            var uri = Uri.parse (url, UriFlags.NONE);
+            var host = uri.get_host ();
+            if (uri.get_scheme () != "https" || uri.get_userinfo () != null
+                    || host == null || host == "") return false;
+            string name = host.down ();
+            if (name.has_suffix (".")) name = name.substring (0, name.length - 1);
+            if (name == "localhost" || name.has_suffix (".localhost")
+                    || name.has_suffix (".local")) return false;
+            var addr = new InetAddress.from_string (name);
+            if (addr == null) return !Hostname.is_ip_address (name);
+            if (addr.is_any || addr.is_loopback || addr.is_link_local
+                    || addr.is_site_local || addr.is_multicast) return false;
+            unowned uint8[] octets = addr.to_bytes ();
+            if (addr.family == SocketFamily.IPV4) {
+                return octets[0] != 0 && octets[0] != 10
+                    && !(octets[0] == 100 && (octets[1] & 0xc0) == 64)
+                    && !(octets[0] == 172 && (octets[1] & 0xf0) == 16)
+                    && !(octets[0] == 192 && octets[1] == 168)
+                    && octets[0] < 224;
+            }
+            /* Accept global-unicast literals, excluding transition and
+               documentation prefixes whose reachability is ambiguous. */
+            return (octets[0] & 0xe0) == 0x20
+                && !(octets[0] == 0x20 && octets[1] == 0x02)
+                && !(octets[0] == 0x20 && octets[1] == 0x01
+                     && ((octets[2] == 0 && octets[3] == 0)
+                         || (octets[2] == 0x0d && octets[3] == 0xb8)));
+        } catch (UriError e) {
+            return false;
+        }
+    }
+
     /** Fetches through core for account proxy/cache. Returns null without a
         usable image; the caller owns the returned image's temp file. */
     public async Preview? thumbnail (RpcClient rpc, string url,
                                      bool clean_image_urls) {
-        if (!url.has_prefix ("https://") && !url.has_prefix ("http://"))
-            return null;
+        if (!allowed_fetch_url (url)) return null;
+        int account_id = rpc.account_id;
         string? mimetype;
         uint8[] body;
         try {
@@ -13,6 +49,7 @@ namespace Dc.Link {
             debug ("link preview: %s: %s", url, e.message);
             return null;
         }
+        if (rpc.account_id != account_id) return null;
         Preview? meta = null;
         string mt = (mimetype ?? "").down ();
         if (mt.has_prefix ("image/")) {
@@ -33,11 +70,14 @@ namespace Dc.Link {
         string[] candidates = first == image_url
             ? new string[] { image_url } : new string[] { first, image_url };
         foreach (string candidate in candidates) {
+            if (rpc.account_id != account_id) return null;
+            if (!allowed_fetch_url (candidate)) continue;
             string? path = null;
             try {
                 uint8[] image = body;
                 if (candidate != url || !mt.has_prefix ("image/"))
                     image = yield rpc.get_http_response (candidate, out mimetype);
+                if (rpc.account_id != account_id) return null;
                 if (image.length == 0 || image.length > MAX_IMAGE_BYTES) continue;
                 var loader = new Gdk.PixbufLoader ();
                 try {

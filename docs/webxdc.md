@@ -51,6 +51,8 @@ can always turn apps off at runtime in Settings → Advanced.
 
 ## How it works
 
+App source links open in the browser when the URL uses HTTP or HTTPS.
+
 `src/webxdc.vala` owns the core RPC connection and JS API. Its platform-neutral
 `Host` (`src/webxdc_host.vala`) launches one sandbox per instance. Only the
 separate `parla-webxdc` executable links the web engine; it has no core,

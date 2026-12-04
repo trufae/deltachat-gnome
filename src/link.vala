@@ -371,6 +371,17 @@ namespace Dc {
             return meta;
         }
 
+        public bool is_web_url (string url) {
+            try {
+                var uri = Uri.parse (url, UriFlags.NONE);
+                string? host = uri.get_host ();
+                return (uri.get_scheme () == "https" || uri.get_scheme () == "http")
+                    && host != null && host != "";
+            } catch (UriError e) {
+                return false;
+            }
+        }
+
         /** Resolves `href` against `base_url`; only http(s) results are
             accepted. */
         internal string? resolve_url (string base_url, string href) {
