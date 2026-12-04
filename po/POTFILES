@@ -35,6 +35,7 @@ src/quick_switch_dialog.vala
 src/relay_picker.vala
 src/rpc_installer.vala
 src/rpc_transport.vala
+src/save_folder.vala
 src/search_results_view.vala
 src/settings.vala
 src/settings_dialog.vala

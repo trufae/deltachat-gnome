@@ -2377,7 +2377,7 @@ namespace Dc {
 
         public async void save_attachment (string src_path, string? name) {
             var dialog = new Gtk.FileDialog ();
-            dialog.initial_name = name ?? Path.get_basename (src_path);
+            dialog.initial_name = SaveFolder.attachment_name (name ?? src_path);
             try {
                 var dest = yield dialog.save (this, null);
                 if (dest == null) return;
