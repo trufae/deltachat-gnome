@@ -20,9 +20,53 @@ private async void nap (uint milliseconds) {
     yield;
 }
 
+#if WEBXDC
+private async void check_webxdc_cards () {
+    var rpc = new RpcClient ();
+    try {
+        yield rpc.start ({ test_executable, "--fake-core" });
+        var settings = new SettingsManager ();
+        Webxdc.setup (rpc, settings);
+        rpc.account_id = 1;
+        var card = yield Webxdc.card_info (1, 7);
+        assert (card.name == "Profile 1");
+        rpc.account_id = 2;
+        card = yield Webxdc.card_info (2, 7);
+        assert (card.name == "Profile 2");
+
+        // A pending card response must not recreate cache state after removal.
+        rpc.account_id = 1;
+        bool card_finished = false;
+        Webxdc.card_info.begin (1, 8, (obj, res) => {
+            var removed = Webxdc.card_info.end (res);
+            assert (removed.name == null);
+            card_finished = true;
+        });
+        Webxdc.forget_account (rpc, 1);
+        yield rpc.call ("release_card", Params.begin ().build ());
+        rpc.account_id = 2;
+        card = yield Webxdc.card_info (2, 8);
+        assert (card.name == "Profile 2" && card_finished);
+    } catch (Error e) {
+        error ("%s", e.message);
+    }
+    rpc.stop ();
+}
+
+private void test_webxdc_cards () {
+    var loop = new MainLoop ();
+    check_webxdc_cards.begin ((obj, res) => {
+        check_webxdc_cards.end (res);
+        loop.quit ();
+    });
+    loop.run ();
+}
+#endif
+
 private int run_fake_server (string mode) {
     int event_number = 0;
     int64 pending_seen = 0;
+    int64 pending_card = 0;
     int64 held_id = 0;
     string? held_result = null;
     int first_unread = 0;
@@ -43,6 +87,21 @@ private int run_fake_server (string mode) {
         string result;
         switch (method) {
         case "get_system_info": result = "{}"; break;
+        case "get_webxdc_info":
+            int account_id = (int) args.get_int_element (0);
+            if (account_id == 1 && args.get_int_element (1) == 8) {
+                pending_card = request.get_int_member ("id");
+                continue;
+            }
+            result = """{"name":"Profile %d"}""".printf (account_id);
+            break;
+        case "release_card":
+            assert (pending_card != 0);
+            stdout.printf ("{\"jsonrpc\":\"2.0\",\"id\":%s,\"result\":{\"name\":\"Old profile\"}}\n",
+                pending_card.to_string ());
+            pending_card = 0;
+            result = "null";
+            break;
         case "get_full_chat_by_id":
         case "get_config":
             result = method == "get_config" ? "\"Work\"" : """{"name":"Team","isMuted":false}""";
@@ -688,6 +747,9 @@ public int main (string[] args) {
     Test.add_func ("/core-compat/unread-calls", test_unread_calls);
     Test.add_func ("/core-compat/message-retry", test_message_retry);
     Test.add_func ("/core-compat/message-search", test_message_search);
+#if WEBXDC
+    Test.add_func ("/core-compat/webxdc-cards", test_webxdc_cards);
+#endif
     Test.add_func ("/core-compat/webxdc-realtime", test_webxdc_realtime);
     Test.add_func ("/core-compat/webxdc-realtime-bytes", test_webxdc_realtime_bytes);
     return Test.run ();

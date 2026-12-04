@@ -85,7 +85,7 @@ namespace Dc {
         private bool saved_read_receipts_enabled = true;
 
         public signal void profile_updated ();
-        public signal void account_deleted (int acct_id);
+        public signal void account_deleted (int acct_id, bool was_active);
 
         public ProfileDialog (RpcClient rpc, SettingsManager settings,
                               EventHandler events, int acct_id = 0) {
@@ -593,10 +593,10 @@ namespace Dc {
         private async void do_delete_account () {
             try {
                 yield rpc.remove_account (account_id);
-                if (rpc.account_id == account_id) {
-                    rpc.account_id = 0;
-                }
-                account_deleted (account_id);
+                Webxdc.forget_account (rpc, account_id);
+                bool was_active = rpc.account_id == account_id;
+                if (was_active) rpc.account_id = 0;
+                account_deleted (account_id, was_active);
                 this.close ();
             } catch (Error e) {
                 show_error (this, e.message);

@@ -2397,6 +2397,7 @@ namespace Dc {
         public async void prompt_webxdc_app (Gtk.Widget parent,
                                              RpcClient app_rpc,
                                              Message msg) {
+            int account_id = app_rpc.account_id;
             bool can_start = Webxdc.AVAILABLE && Webxdc.enabled ();
             string app_name = msg.display_file_name (_("App"));
             if (app_name.down ().has_suffix (".xdc")) {
@@ -2437,10 +2438,12 @@ namespace Dc {
             dialog.close_response = "cancel";
 
             string response = yield dialog.choose (parent, null);
-            if (response == "cancel") return;
+            if (response == "cancel" || rpc != app_rpc
+                    || app_rpc.account_id != account_id) return;
 
-            var local_msg = yield ensure_webxdc_file (app_rpc, msg);
-            if (local_msg == null) return;
+            var local_msg = yield ensure_webxdc_file (app_rpc, account_id, msg);
+            if (local_msg == null || rpc != app_rpc
+                    || app_rpc.account_id != account_id) return;
             if (response == "start") {
                 Webxdc.open (this, app_rpc, local_msg);
             } else if (response == "download") {
@@ -2465,14 +2468,16 @@ namespace Dc {
                     && !(yield switch_account (acct_id))) {
                 return false;
             }
-            var local_msg = yield ensure_webxdc_file (rpc, msg);
-            if (local_msg == null) return false;
-            Webxdc.open (this, rpc, local_msg);
+            var app_rpc = rpc;
+            if (app_rpc.account_id != acct_id) return false;
+            var local_msg = yield ensure_webxdc_file (app_rpc, acct_id, msg);
+            if (local_msg == null || rpc != app_rpc || app_rpc.account_id != acct_id) return false;
+            Webxdc.open (this, app_rpc, local_msg);
             return true;
         }
 
         private async Message? ensure_webxdc_file (RpcClient app_rpc,
-                                                    Message msg) {
+                                                   int account_id, Message msg) {
             if (msg.has_local_file) return msg;
             if (msg.is_downloading_full_message) {
                 show_toast (_("The app file is still downloading"));
@@ -2486,7 +2491,9 @@ namespace Dc {
             try {
                 show_toast (_("Downloading app…"));
                 yield app_rpc.download_full_message (msg.id);
-                var downloaded = yield app_rpc.fetch_message (msg.id);
+                if (rpc != app_rpc || app_rpc.account_id != account_id) return null;
+                var downloaded = yield app_rpc.fetch_message_for (account_id, msg.id);
+                if (rpc != app_rpc || app_rpc.account_id != account_id) return null;
                 if (downloaded != null && downloaded.has_local_file) {
                     return downloaded;
                 }
@@ -3047,15 +3054,14 @@ namespace Dc {
         private void show_profile_for_account (int acct_id) {
             if (acct_id <= 0) return;
 
-            bool edits_current_account = acct_id == rpc.account_id;
             var dialog = new ProfileDialog (rpc, settings, events, acct_id);
             dialog.profile_updated.connect (() => {
-                if (edits_current_account) {
+                if (acct_id == rpc.account_id) {
                     load_profile_avatar.begin ();
                 }
             });
-            dialog.account_deleted.connect ((deleted_id) => {
-                after_profile_deleted.begin (deleted_id, edits_current_account);
+            dialog.account_deleted.connect ((deleted_id, was_active) => {
+                after_profile_deleted.begin (deleted_id, was_active);
             });
             dialog.present (this);
         }
@@ -3063,6 +3069,10 @@ namespace Dc {
         private async void after_profile_deleted (int deleted_id,
                                                   bool was_current_account) {
             bool switched_account = false;
+            notification_work.foreach ((item) => {
+                if (item.acct_id == deleted_id) item.withdrawn = true;
+            });
+            if (events != null) events.clear_notifications_for_account (deleted_id);
 
             if (was_current_account) {
                 switched_account = yield switch_to_first_configured_account (
