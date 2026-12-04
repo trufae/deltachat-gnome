@@ -875,17 +875,17 @@ namespace Dc {
             /* Icon and real name only exist inside the archive, so this
                stays generic until the app is downloaded. */
             if (ready && Webxdc.AVAILABLE) {
-                load_webxdc_card_info (msg.id, name, icon);
+                load_webxdc_card_info (account_id, msg.id, name, icon);
             }
             connect_action_button (btn, "webxdc");
             return btn;
         }
 
-        private static void load_webxdc_card_info (int msg_id, Gtk.Label name,
+        private static void load_webxdc_card_info (int account_id, int msg_id, Gtk.Label name,
                                                    Gtk.Image icon) {
             WeakRef name_ref = WeakRef (name);
             WeakRef icon_ref = WeakRef (icon);
-            Webxdc.card_info.begin (msg_id, (obj, res) => {
+            Webxdc.card_info.begin (account_id, msg_id, (obj, res) => {
                 var info = Webxdc.card_info.end (res);
                 var live_name = name_ref.get () as Gtk.Label;
                 var live_icon = icon_ref.get () as Gtk.Image;

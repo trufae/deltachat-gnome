@@ -73,7 +73,8 @@ namespace Dc {
                 return;
             }
 
-            int[] app_ids = Webxdc.running_apps (rpc.account_id, chat_id);
+            int account_id = rpc.account_id;
+            int[] app_ids = Webxdc.running_apps (account_id, chat_id);
             if (app_ids.length == 0) {
                 hide_bar ();
                 return;
@@ -83,8 +84,8 @@ namespace Dc {
             next_content.add_css_class ("webxdc-bar");
 
             foreach (int app_id in app_ids) {
-                var info = yield Webxdc.card_info (app_id);
-                if (closed || generation != load_generation) return;
+                var info = yield Webxdc.card_info (account_id, app_id);
+                if (closed || generation != load_generation || rpc.account_id != account_id) return;
                 if (!Webxdc.is_running (app_id)) continue;
                 next_content.append (build_row (app_id, info));
             }

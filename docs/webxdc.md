@@ -73,8 +73,10 @@ frame, disconnected peer, or startup timeout closes the instance.
   gallery under **Apps**. Clicking either opens the same dialog with
   **Start App**, **Download File**, and **Cancel**; starting or saving first
   fetches an archive that is beyond the auto-download limit. A downloaded
-  card shows the app's real name and icon read from the archive. Running
-  instances are still limited to one window per app.
+  card shows the app's real name and icon read from the archive. Cards and
+  downloads belong to the profile that owns the message. Removing a profile
+  clears its cards and closes its app windows. Running instances are still
+  limited to one window per app.
 - Besides the compile-time option there is a runtime switch: **Settings →
   Advanced → In-Chat Apps** (`webxdc_apps` in `settings.ini`). Disabled,
   the app card stays recognizable and the dialog explains why it cannot

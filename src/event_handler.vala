@@ -422,6 +422,10 @@ namespace Dc {
             return "dc-msg-%d-%d".printf (acct_id, msg_id);
         }
 
+        public void clear_notifications_for_account (int acct_id) {
+            clear_notifications (acct_id, 0);
+        }
+
         private void clear_notifications_for_message (int acct_id, int msg_id) {
             clear_notifications (acct_id, msg_id);
         }
