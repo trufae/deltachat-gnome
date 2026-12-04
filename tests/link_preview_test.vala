@@ -22,13 +22,16 @@ namespace Dc {
         public uint8[] image;
         public uint8[] cleaned = "<html>Access denied</html>".data;
         public int requests = 0;
+        public int account_id = 1;
+        public string image_reference = "/image.jpg?token=ok";
 
         public async uint8[] get_http_response (string url, out string? mimetype) throws Error {
             requests++;
             mimetype = "image/jpeg";
             if (url.has_suffix ("/page")) {
                 mimetype = "text/html";
-                return "<meta property='og:image' content='/image.jpg?token=ok'>".data;
+                string html = "<meta property='og:image' content='%s'>".printf (image_reference);
+                return html.data;
             }
             return url.has_suffix ("?token=ok") ? image : cleaned;
         }
@@ -98,6 +101,10 @@ async int main () {
         check_eq (meta.title, title, "Unicode title and truncated trailing tag");
     }
 
+    check_true (Link.is_web_url ("https://example.org/source"), "web source URL allowed");
+    foreach (string url in new string[] { "file:///source", "mailto:a@b.org", "https:/source" })
+        check_true (!Link.is_web_url (url), "non-web source URL rejected");
+
     /* Non-http image references are rejected. */
     check_eq (Link.resolve_url ("https://a.example/", "data:image/png;base64,AAAA"),
         null, "data: image rejected");
@@ -155,6 +162,27 @@ async int main () {
         meta = yield Link.thumbnail (rpc, "https://site.example/image.jpg?token=ok", false);
         check_true (meta != null && rpc.requests == 1, "direct image fetched once");
         if (meta != null) GLib.FileUtils.unlink (meta.image_path);
+        foreach (string url in new string[] {
+            "http://site.example/page", "https://localhost./page",
+            "https://127.0.0.1/page", "https://10.23.1.1/page",
+            "https://169.254.1.1/page", "https://100.64.1.1/page",
+            "https://224.0.0.1/page", "https://[fc00::1]/page",
+            "https://[::ffff:192.168.1.1]/page", "https://[::192.168.1.1]/page",
+            "https://[2002::1]/page", "https://[2001::1]/page",
+            "https://[2001:db8::1]/page", "https://[fec0::1]/page"
+        }) {
+            rpc.requests = 0;
+            check_true ((yield Link.thumbnail (rpc, url, false)) == null && rpc.requests == 0,
+                "disallowed page is never fetched: " + url);
+        }
+        foreach (string url in new string[] {
+            "http://site.example/image.jpg", "https://127.0.0.1/image.jpg"
+        }) {
+            rpc.image_reference = url;
+            rpc.requests = 0;
+            check_true ((yield Link.thumbnail (rpc, "https://site.example/page", true)) == null
+                && rpc.requests == 1, "disallowed image is never fetched: " + url);
+        }
         rpc.image = new uint8[(int) Link.MAX_IMAGE_BYTES + 1];
         check_true ((yield Link.thumbnail (rpc, "https://site.example/image.jpg?token=ok", false)) == null,
             "oversized direct image rejected");

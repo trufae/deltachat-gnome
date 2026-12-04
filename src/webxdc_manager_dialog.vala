@@ -284,7 +284,7 @@ namespace Dc {
             }
             if (entry.source_code_url == null) {
                 var url = json_str (info, "sourceCodeUrl");
-                if (url != null && url.length > 0) {
+                if (url != null && Link.is_web_url (url)) {
                     entry.source_code_url = url;
                 }
             }
