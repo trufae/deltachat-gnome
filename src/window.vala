@@ -1390,6 +1390,12 @@ namespace Dc {
             if (rpc.account_id == acct_id) self_mention_keys_cache = keys;
         }
 
+        internal static void format_mention_notification (bool show, string? sender, string? text,
+                                                            out string title, out string body) {
+            title = show ? "@ " + (sender ?? _("New mention")) : _("New mention");
+            body = show && text != null && text.length > 0 ? text : _("Mentioned you");
+        }
+
         /* Detect whether an incoming message mentions the local user and, if so,
            flag the chat in the sidebar and fire a notification that ignores mute
            (mentions should always reach the user). Includes every transport
@@ -1420,12 +1426,10 @@ namespace Dc {
             }
 
             if (events != null && settings.notifications_enabled) {
-                string title = msg.sender_name ?? msg.sender_address
-                    ?? _("New mention");
-                string body = (msg.text != null && msg.text.length > 0)
-                    ? msg.text : _("Mentioned you");
-                events.send_mention_notification (acct_id, chat_id,
-                    "@ " + title, body);
+                string title, body;
+                format_mention_notification (settings.show_notification_contents,
+                    msg.sender_name ?? msg.sender_address, msg.text, out title, out body);
+                events.send_mention_notification (acct_id, chat_id, title, body);
             }
         }
 
@@ -2566,9 +2570,11 @@ namespace Dc {
             /* A storm across many chats (e.g. catching up after being
                offline) collapses into one account-wide group banner. */
             if (chat_ids.length > 3) {
-                string title = yield prefix_background_account (acct_id,
-                    ngettext ("%d new message", "%d new messages", messages)
-                        .printf (messages));
+                string title = ngettext ("%d new message", "%d new messages", messages)
+                    .printf (messages);
+                if (settings.show_notification_contents)
+                    title = yield prefix_background_account (acct_id, title);
+                if (!settings.show_notification_contents) title = _("New message");
                 events.send_chat_notification (acct_id, 0, title,
                     ngettext ("In %d chat", "In %d chats", chat_ids.length)
                         .printf (chat_ids.length));
@@ -2609,8 +2615,9 @@ namespace Dc {
             }
 
             bool show = settings.show_notification_contents;
-            string title = chat_name ?? _("New message");
-            string body = messages == 0 ? _("New reaction") : _("New message");
+            string generic = messages == 0 ? _("New reaction") : _("New message");
+            string title = chat_name ?? generic;
+            string body = generic;
             if (messages > 1) {
                 body = ngettext ("%d new message", "%d new messages", messages)
                     .printf (messages);
@@ -2643,7 +2650,11 @@ namespace Dc {
                     : _("Reacted %s").printf (r.reaction);
             }
 
-            title = yield prefix_background_account (acct_id, title);
+            if (show) title = yield prefix_background_account (acct_id, title);
+            if (!show || !settings.show_notification_contents) {
+                title = generic;
+                if (messages <= 1) body = generic;
+            }
             events.send_chat_notification (acct_id, chat_id, title, body);
         }
 

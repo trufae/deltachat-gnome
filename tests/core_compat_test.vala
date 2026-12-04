@@ -433,6 +433,14 @@ private void test_unread_calls () {
     loop.run ();
 }
 
+private void test_mention_notification_privacy () {
+    string title, body;
+    Window.format_mention_notification (false, "Sender", "Private text", out title, out body);
+    assert (title == "New mention" && body == "Mentioned you");
+    Window.format_mention_notification (true, "Sender", "Private text", out title, out body);
+    assert (title == "@ Sender" && body == "Private text");
+}
+
 public int main (string[] args) {
     if (args.length == 6 && args[1] == "--startup-updates") {
         var settings = new SettingsManager ();
@@ -563,6 +571,7 @@ public int main (string[] args) {
     Test.add_func ("/core-compat/account-addresses", test_account_addresses);
     Test.add_func ("/core-compat/pin-events", test_pin_events);
     Test.add_func ("/core-compat/read-events", test_read_events);
+    Test.add_func ("/core-compat/mention-notification-privacy", test_mention_notification_privacy);
     Test.add_func ("/core-compat/onboarding", test_onboarding);
     Test.add_func ("/core-compat/unread-calls", test_unread_calls);
     Test.add_func ("/core-compat/message-retry", test_message_retry);
