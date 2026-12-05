@@ -37,11 +37,13 @@ private void test_table_with_inline_markup_and_link () {
     string markup = Dc.Markdown.format (
         "| Thing | URL |\n" +
         "| --- | --- |\n" +
-        "| **bold** | https://example.com |");
+        "| **bold** | https://example.com |\n" +
+        "| A \\| B | home |");
 
     assert (markup.contains ("<tt>Thing"));
     assert (markup.contains ("<b>bold</b>"));
     assert (markup.contains ("<a href=\"https://example.com\">"));
+    assert (markup.contains ("A | B | home"));
     assert_valid_pango_markup (markup);
 }
 

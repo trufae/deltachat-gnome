@@ -75,6 +75,9 @@ namespace Parla.Terminal {
         private bool trim_continuations = false;
         private int minimum_columns = 0;
         private bool is_separator = false;
+        private GenericArray<MarkdownGrid>? grids;
+        private Cell[] grid_layout = {};
+        private int grid_layout_columns = 0;
 
         /** Preserve diagrams such as QR codes instead of wrapping their rows. */
         public Text.block (string value, int minimum_columns, Style style = Style.NORMAL) {
@@ -129,10 +132,15 @@ namespace Parla.Terminal {
             append (value);
         }
 
-        private static string? safe_link (string uri) {
-            if (uri.length > 8192 || !(uri.has_prefix ("file://") || uri.has_prefix ("https://") || uri.has_prefix ("http://"))) return null;
-            int index = 0; unichar c;
-            while (uri.get_next_char (ref index, out c)) if (c.iscntrl ()) return null;
+        internal static string? safe_link (string uri, bool allow_file = true) {
+            if (uri.length > 8192 || !uri.validate ()) return null;
+            string scheme = uri.down ();
+            if (!(scheme.has_prefix ("https://") || scheme.has_prefix ("http://") ||
+                  scheme.has_prefix ("mailto:") || (allow_file && scheme.has_prefix ("file://")))) return null;
+            int index = 0;
+            unichar c;
+            while (uri.get_next_char (ref index, out c))
+                if (c.iscntrl () || c.isspace ()) return null;
             return uri;
         }
 
@@ -150,96 +158,80 @@ namespace Parla.Terminal {
             append (compact ? "> " : ">\n", Style.DIM | Style.TIME);
             body_start = glyphs.length;
             trim_continuations = compact;
-            var body = render_markdown ? new Text.markdown (markdown) : new Text.plain (markdown);
-            foreach (var original in body.glyphs) {
-                var cell = original;
-                cell.style |= Style.MESSAGE;
-                glyphs += cell;
-            }
+            bool ends_with_grid = false;
+            if (render_markdown) ends_with_grid = append_markdown (markdown, Style.MESSAGE);
+            else append (markdown, Style.MESSAGE);
             if (attachment_label != "") {
                 if (markdown != "") append ("\n");
                 append (attachment_label, Style.MESSAGE | Style.UNDERLINE | Style.ACCENT, safe_link (attachment_uri));
             }
-            if (state != "") append (" " + state, Style.DIM);
+            if (state != "") append ((ends_with_grid && attachment_label == "" ? "\n" : " ") + state, Style.DIM);
         }
 
         public Text.markdown (string value) {
-            bool fenced = false;
+            append_markdown (value, Style.NORMAL);
+        }
+
+        private bool append_markdown (string value, Style body_style) {
+            string fence = "";
             string[] lines = value.make_valid ().split ("\n");
             for (int i = 0; i < lines.length; i++) {
                 string line = lines[i];
-                if (line.strip ().has_prefix ("```")) {
-                    fenced = !fenced;
-                    append (fenced ? "┌ code" : "└", Style.DIM);
-                } else if (fenced) {
-                    append (line, Style.CODE);
+                string trimmed = line.strip ();
+                if (fence == "" && (trimmed.has_prefix ("```") || trimmed.has_prefix ("~~~"))) {
+                    fence = trimmed.substring (0, 3);
+                    append ("┌ code", body_style | Style.DIM);
+                } else if (fence != "") {
+                    if (trimmed.has_prefix (fence)) {
+                        fence = "";
+                        append ("└", body_style | Style.DIM);
+                    } else append (line, body_style | Style.CODE);
                 } else {
-                    Style style = Style.NORMAL;
+                    int end;
+                    var table = Dc.MarkdownTable.parse (lines, i, out end);
+                    if (table != null) {
+                        if (glyphs.length > 0 && glyphs[glyphs.length - 1].text != "\n") append ("\n");
+                        if (grids == null) grids = new GenericArray<MarkdownGrid> ();
+                        grids.add (new MarkdownGrid (table, glyphs.length, body_style));
+                        if (end == lines.length) return true;
+                        append ("\n");
+                        i = end - 1;
+                        continue;
+                    }
+
+                    Style style = body_style;
                     int heading = 0;
                     while (heading < line.length && line[heading] == '#') heading++;
                     if (heading > 0 && heading <= 6 && heading < line.length && line[heading] == ' ') {
                         line = line.substring (heading + 1);
-                        style = Style.BOLD | Style.ACCENT;
+                        style |= Style.BOLD | Style.ACCENT;
                     } else if (line.has_prefix ("> ")) {
-                        append ("│ ", Style.DIM);
+                        append ("│ ", style | Style.DIM);
                         line = line.substring (2);
-                        style = Style.DIM;
+                        style |= Style.DIM;
                     } else if (line.has_prefix ("- ") || line.has_prefix ("* ")) {
-                        append ("• ");
+                        append ("• ", style);
                         line = line.substring (2);
                     }
-                    inline_text (line, style);
+                    MarkdownInline.append (this, line, style);
                 }
                 if (i + 1 < lines.length) append ("\n");
             }
+            return false;
         }
 
-        private void inline_text (string value, Style base_style) {
-            int start = 0;
-            int i = 0;
-            int length = value.length;
-            while (i < length) {
-                string? marker = null;
-                Style extra = Style.NORMAL;
-                if (value[i] == '`') { marker = "`"; extra = Style.CODE; }
-                else if (value[i] == '*' && i + 1 < length && value[i + 1] == '*') { marker = "**"; extra = Style.BOLD; }
-                else if (value[i] == '*') { marker = "*"; extra = Style.ITALIC; }
-                if (marker != null) {
-                    int end = value.index_of (marker, i + marker.length);
-                    if (end > i + marker.length) {
-                        append (value.substring (start, i - start), base_style);
-                        string inner = value.substring (i + marker.length, end - i - marker.length);
-                        if (extra == Style.BOLD) inline_text (inner, base_style | extra);
-                        else append (inner, base_style | extra);
-                        i = end + marker.length;
-                        start = i;
-                        continue;
-                    }
-                } else if (value[i] == '[') {
-                    int mid = value.index_of ("](", i + 1);
-                    int end = mid < 0 ? -1 : value.index_of (")", mid + 2);
-                    if (end >= 0) {
-                        append (value.substring (start, i - start), base_style);
-                        append (value.substring (i + 1, mid - i - 1), base_style | Style.UNDERLINE);
-                        append (" (" + value.substring (mid + 2, end - mid - 2) + ")", Style.DIM);
-                        i = end + 1;
-                        start = i;
-                        continue;
-                    }
-                }
-                i++;
-            }
-            append (value.substring (start), base_style);
+        internal void add_glyph (Cell cell) {
+            glyphs += cell;
         }
 
-        private void append (string value, Style style = Style.NORMAL, string? link = null) {
+        internal void append (string value, Style style = Style.NORMAL, string? link = null) {
             string valid = value.make_valid ();
             int index = 0;
             unichar c;
             while (valid.get_next_char (ref index, out c)) {
                 if (c == '\t') {
                     for (int j = 0; j < 4; j++)
-                        glyphs += Cell () { text = " ", style = style, width = 1 };
+                        glyphs += Cell () { text = " ", style = style, width = 1, link = link };
                     continue;
                 }
                 if (c != '\n' && (c.iscntrl () || c == 0x7f)) continue;
@@ -254,11 +246,25 @@ namespace Parla.Terminal {
             }
         }
 
-        private int skip_continuation_space (int index) {
+        private void layout_grids (int columns) {
+            if (grid_layout_columns == columns) return;
+            int indent = int.min (continuation_indent, int.max (0, columns - 2));
+            var layout = new Text.plain ("");
+            int i = 0;
+            foreach (var grid in grids) {
+                for (; i < grid.position; i++) layout.add_glyph (glyphs[i]);
+                grid.render (layout, columns - indent);
+            }
+            for (; i < glyphs.length; i++) layout.add_glyph (glyphs[i]);
+            grid_layout = (owned) layout.glyphs;
+            grid_layout_columns = columns;
+        }
+
+        private int skip_continuation_space (Cell[] content, int index) {
             if (!trim_continuations || index < body_start) return index;
             // Explicit line breaks and code indentation carry meaning.
-            while (index < glyphs.length && glyphs[index].text != "\n" &&
-                   !(Style.CODE in glyphs[index].style) && glyphs[index].text.get_char ().isspace ())
+            while (index < content.length && content[index].text != "\n" &&
+                   !(Style.CODE in content[index].style) && content[index].text.get_char ().isspace ())
                 index++;
             return index;
         }
@@ -267,19 +273,21 @@ namespace Parla.Terminal {
             if (is_separator) return 1;
             if (columns < minimum_columns) return narrow_notice ().line_count (columns);
             columns = int.max (1, columns);
+            if (grids != null) layout_grids (columns);
+            unowned Cell[] content = grids == null ? glyphs : grid_layout;
             int lines = 1, x = 0;
-            for (int i = 0; i < glyphs.length; i++) {
-                if (glyphs[i].text == "\n" || x + int.min (glyphs[i].width, columns) > columns) {
-                    i = skip_continuation_space (i);
-                    if (i == glyphs.length) break;
+            for (int i = 0; i < content.length; i++) {
+                if (content[i].text == "\n" || x + int.min (content[i].width, columns) > columns) {
+                    i = skip_continuation_space (content, i);
+                    if (i == content.length) break;
                     lines++;
                     x = i >= body_start ? int.min (continuation_indent, int.max (0, columns - 2)) : 0;
-                    if (glyphs[i].text == "\n") {
-                        i = skip_continuation_space (i + 1) - 1;
+                    if (content[i].text == "\n") {
+                        i = skip_continuation_space (content, i + 1) - 1;
                         continue;
                     }
                 }
-                x += int.min (glyphs[i].width, columns);
+                x += int.min (content[i].width, columns);
             }
             return lines;
         }
@@ -296,23 +304,30 @@ namespace Parla.Terminal {
                 if (first_row == 0) rows.add (separator_row (columns));
                 return rows;
             }
+            Cell[] layout = {};
+            if (grids != null) {
+                layout_grids (columns);
+                layout = (owned) grid_layout;
+                grid_layout_columns = 0;
+            }
+            unowned Cell[] content = grids == null ? glyphs : layout;
             Row? row = first_row == 0 ? new Row (columns) : null;
             int x = 0, y = 0;
-            for (int i = 0; i < glyphs.length; i++) {
-                if (glyphs[i].text == "\n" || x + int.min (glyphs[i].width, columns) > columns) {
-                    i = skip_continuation_space (i);
-                    if (i == glyphs.length) break;
+            for (int i = 0; i < content.length; i++) {
+                if (content[i].text == "\n" || x + int.min (content[i].width, columns) > columns) {
+                    i = skip_continuation_space (content, i);
+                    if (i == content.length) break;
                     if (row != null) rows.add (row);
                     if (rows.length >= max_rows) return rows;
                     y++;
                     row = y >= first_row ? new Row (columns) : null;
                     x = i >= body_start ? int.min (continuation_indent, int.max (0, columns - 2)) : 0;
-                    if (glyphs[i].text == "\n") {
-                        i = skip_continuation_space (i + 1) - 1;
+                    if (content[i].text == "\n") {
+                        i = skip_continuation_space (content, i + 1) - 1;
                         continue;
                     }
                 }
-                var cell = glyphs[i];
+                var cell = content[i];
                 if (cell.width > columns) { cell.text = "?"; cell.width = 1; }
                 if (row != null) row.put (x, cell);
                 x += cell.width;

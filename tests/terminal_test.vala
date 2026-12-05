@@ -62,6 +62,64 @@ private void text_test () {
         assert (notice.wrap (width).length == notice.line_count (width));
 }
 
+private void markdown_inline_test () {
+    var text = new Text.markdown ("__bold__ _italic_ ***both*** snake_case_name \\*literal\\*\n" +
+        "[**docs**](https://example.org/Page_(1)) and (https://example.org).\n" +
+        "[local](file:///tmp/test) [bad](https://example.org/\033]8;;)\n" +
+        "`_code_ https://example.net`");
+    var frame = new Frame (100, 4);
+    var rows = text.wrap (100);
+    assert (rows[0].plain_text ().strip () == "bold italic both snake_case_name *literal*");
+    assert (rows[1].plain_text ().strip () == "docs (https://example.org/Page_(1)) and (https://example.org).");
+    for (int i = 0; i < rows.length; i++) frame.set_row (i, rows[i]);
+    var renderer = new Renderer ();
+    renderer.use_theme (new Theme ("mono"));
+    string output = renderer.render (frame);
+    assert (output.contains ("\033[0;1;39;49mbold"));
+    assert (output.contains ("\033[0;3;39;49mitalic"));
+    assert (output.contains ("\033[0;1;3;39;49mboth"));
+    assert (output.contains ("\033]8;;https://example.org/Page_(1)\033\\\033[0;1;4;39;49mdocs"));
+    assert (output.contains ("\033]8;;https://example.org\033\\"));
+    assert (!output.contains ("\033]8;;file://"));
+    assert (output.split ("\033]8;;http").length == 3);
+    assert (!output.contains ("\033]8;;https://example.net"));
+}
+
+private void markdown_table_test () {
+    string source = "| Name | Qty | Ref |\n| :--- | ---: | :---: |\n" +
+        "| **猫** | 7 | [_guide_](https://example.org) |\n| A \\| B | 42 | `e\u0301` |";
+    var text = new Text.message ("12:34", "Alice", source);
+    var rows = text.wrap (40);
+    assert (rows.length == 5);
+    assert (rows[0].plain_text ().strip () == "12:34 <Alice>");
+    assert (rows[1].plain_text ().strip () == "│ Name  │ Qty │  Ref  │");
+    assert (rows[2].plain_text ().strip () == "├───────┼─────┼───────┤");
+    assert (rows[3].plain_text ().strip () == "│ 猫    │   7 │ guide │");
+    assert (rows[4].plain_text ().strip () == "│ A | B │  42 │   e\u0301   │");
+    var frame = new Frame (40, 1);
+    frame.set_row (0, rows[3]);
+    assert (new Renderer ().render (frame).contains ("\033]8;;https://example.org\033\\"));
+
+    // At 27 columns the grid still fits and the longer cells wrap inside it.
+    rows = text.wrap (27);
+    assert (rows.length == 7);
+    for (int r = 1; r < rows.length; r++) {
+        assert (rows[r].plain_text ().has_prefix (r == 2 ? "       ├" : "       │"));
+        assert (rows[r].plain_text ().strip ().has_suffix (r == 2 ? "┤" : "│"));
+    }
+    for (int width = 1; width < 40; width++)
+        assert (text.line_count (width) == text.wrap (width).length);
+    var viewport = text.wrap (27, 3, 2);
+    assert (viewport.length == 2 && viewport[0].plain_text () == rows[3].plain_text ());
+
+    rows = new Text.message ("", "Alice", source, "", "", false, false).wrap (80);
+    assert (rows[0].plain_text ().contains ("<Alice> | Name | Qty | Ref |"));
+    assert (rows[2].plain_text ().contains ("**猫**"));
+    rows = new Text.markdown ("~~~\n" + source + "\n~~~\nplain | pipe").wrap (80);
+    assert (rows[2].plain_text ().strip () == "| :--- | ---: | :---: |");
+    assert (rows[6].plain_text ().strip () == "plain | pipe");
+}
+
 private void input_test () {
     var input = new Input ();
     Key[] keys = {};
@@ -709,6 +767,8 @@ int main (string[] args) {
     Test.init (ref args);
     Test.add_func ("/terminal/renderer", renderer_test);
     Test.add_func ("/terminal/text", text_test);
+    Test.add_func ("/terminal/markdown-inline", markdown_inline_test);
+    Test.add_func ("/terminal/markdown-table", markdown_table_test);
     Test.add_func ("/terminal/input", input_test);
     Test.add_func ("/terminal/editor", editor_test);
     Test.add_func ("/terminal/view", view_test);

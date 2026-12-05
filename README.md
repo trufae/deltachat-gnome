@@ -178,8 +178,9 @@ meson compile -C builddir-cli
 This build does not require GTK, libadwaita or WebKit. On macOS it also uses
 the system Foundation framework. Use `-Dcli=false` for a GUI-only build.
 Interactive terminals open the TUI with a welcome in the Parla tab, connection
-activity, notifications, and a summary of unread conversations. Type `/help`
-for commands and keyboard shortcuts. Click contacts or tabs to
+activity, notifications, and a summary of unread conversations. Chat messages
+render Markdown with bold, italics, clickable web links, and aligned tables.
+Type `/help` for commands and keyboard shortcuts. Click contacts or tabs to
 select them, use the wheel to scroll, or press Ctrl-G and navigate contacts
 with `j`/`k` or arrows. Contacts has its own tab with aligned pin,
 unread, time and grey message-preview columns. Use `g` to group chats, `a`

@@ -363,11 +363,13 @@ when truncated; drafts and pastes are limited to 64 KiB. The CLI additionally
 limits loaded history to 100 messages. These limits bound allocation and
 wrapping work when opening large conversations.
 
-Markdown covers headings, bold, asterisk emphasis, inline code, fenced code,
-bullets, blockquotes, and links with visible URLs. It is a lightweight subset,
-not a CommonMark parser: tables, HTML, images, syntax highlighting and nested
-block layout are not rendered. Raw ESC/C0/C1 control characters are stripped
-from all displayed text. Unicode wide characters occupy two cells and
+Markdown covers headings, bold, italics, inline code, fenced code, bullets,
+blockquotes, links, and pipe tables. Links use OSC 8, and named links in prose
+also show their destination. Tables share GTK's pipe and alignment syntax,
+wrap long cells to fit the chat pane, and use compact rows at very narrow
+widths. Use `/set markdown=off` to display the original message text.
+Raw ESC/C0/C1 control characters are stripped from all displayed text.
+Unicode wide characters occupy two cells and
 combining marks stay with their base; complex emoji grapheme clusters and
 terminal-specific ambiguous widths are not fully modeled. Job-control
 suspension is not implemented.
