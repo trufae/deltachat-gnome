@@ -1,3 +1,5 @@
+using Dc;
+
 namespace Parla.Terminal {
     /** Retained screen: replace only rows belonging to invalidated panels. */
     public class Frame : Object {
@@ -36,20 +38,21 @@ namespace Parla.Terminal {
         public void invalidate () { previous = {}; cursor_x = cursor_y = -1; }
 
         private bool equal (Cell a, Cell b) {
-            return a.text == b.text && a.style == b.style && a.width == b.width && a.link == b.link;
+            return a.text == b.text && a.style == b.style && a.code_token == b.code_token &&
+                a.width == b.width && a.link == b.link;
         }
 
         private void move (StringBuilder output, int x, int y) {
             output.append_printf ("\033[%d;%dH", y + 1, x + 1);
         }
 
-        private void style (StringBuilder output, Style value) {
+        private void style (StringBuilder output, Style value, CodeToken token) {
             output.append ("\033[0");
             if (Style.BOLD in value) output.append (";1");
             if (Style.DIM in value) output.append (";2");
             if (Style.ITALIC in value) output.append (";3");
             if (Style.UNDERLINE in value) output.append (";4");
-            output.append (theme.codes (value));
+            output.append (theme.cell_codes (value, token));
             output.append_c ('m');
         }
 
@@ -76,6 +79,7 @@ namespace Parla.Terminal {
                 if (start < end) {
                     move (output, start, y);
                     Style current = (Style) (-1);
+                    CodeToken current_token = CodeToken.TEXT;
                     string? link = null;
                     for (int x = start; x < end; x++) {
                         var cell = row.cells[x];
@@ -85,7 +89,11 @@ namespace Parla.Terminal {
                             link = cell.link;
                             if (link != null) output.append ("\033]8;;" + link + "\033\\");
                         }
-                        if (current != cell.style) { style (output, cell.style); current = cell.style; }
+                        if (current != cell.style || current_token != cell.code_token) {
+                            style (output, cell.style, cell.code_token);
+                            current = cell.style;
+                            current_token = cell.code_token;
+                        }
                         output.append (cell.text);
                     }
                     if (link != null) output.append ("\033]8;;\033\\");

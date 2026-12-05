@@ -157,6 +157,7 @@ parla_core_dep = declare_dependency(
 )
 
 markdown_table_source = files('src/markdown_table.vala')
+code_syntax_source = files('src/code_syntax.vala')
 
 if get_option('cli') and not android
   cli_sources = files('src/cli.vala')
@@ -295,7 +296,7 @@ sources = files(
   'src/account_creation.vala',
   'src/classic_email_dialog.vala',
   'src/relay_picker.vala',
-) + markdown_table_source
+) + markdown_table_source + code_syntax_source
 
 # Each platform ships only its own tray backend: the freedesktop
 # StatusNotifierItem (tray_icon.vala) everywhere except macOS, where an
@@ -542,7 +543,7 @@ test('storage-quota', storage_quota_test)
 markdown_test = executable(
   'markdown-test',
   files('tests/markdown_test.vala', 'src/markdown.vala',
-        'src/syntax_highlight.vala', 'src/settings_types.vala') + markdown_table_source,
+        'src/syntax_highlight.vala', 'src/settings_types.vala') + markdown_table_source + code_syntax_source,
   dependencies: [dependency('glib-2.0'), dependency('pango')],
   install: false,
 )
@@ -552,7 +553,7 @@ test('markdown', markdown_test)
 mentions_test = executable(
   'mentions-test',
   files('tests/mentions_test.vala', 'src/mentions.vala', 'src/markdown.vala',
-        'src/syntax_highlight.vala', 'src/settings_types.vala') + markdown_table_source,
+        'src/syntax_highlight.vala', 'src/settings_types.vala') + markdown_table_source + code_syntax_source,
   dependencies: [dependency('glib-2.0'), dependency('gobject-2.0'),
                  dependency('pango')],
   install: false,

@@ -1,10 +1,14 @@
+using Dc;
+
 namespace Parla.Terminal {
     /** Named semantic colors, using ANSI names or #RRGGBB, optionally FG:BG. */
     public class Theme : Object {
         public const string[] PRESETS = { "default", "ocean", "forest", "ember", "ansi", "mono" };
         public const string[] ROLES = { "text", "message", "timestamp", "own_nick", "nick1", "nick2", "nick3", "nick4",
             "status", "tab", "active_tab", "unread_tab", "contact", "active_contact", "open_contact", "selected_contact",
-            "input", "separator", "info", "completion", "code", "accent", "error", "contact_preview", "selected_message" };
+            "input", "separator", "info", "completion", "code", "accent", "error", "contact_preview", "selected_message",
+            "code_keyword", "code_type", "code_function", "code_string", "code_number", "code_comment",
+            "diff_header", "diff_hunk", "diff_added", "diff_removed" };
         private HashTable<string, string> colors = new HashTable<string, string> (str_hash, str_equal);
         private HashTable<string, string> encoded = new HashTable<string, string> (str_hash, str_equal);
         private bool basic;
@@ -18,9 +22,10 @@ namespace Parla.Terminal {
                 return;
             }
             // Each palette follows these semantic groups; backgrounds are shared.
-            string[] groups = { "text message contact input active_contact", "timestamp tab contact_preview",
-                "own_nick", "nick1", "nick2", "nick3", "nick4 code unread_tab", "status",
-                "open_contact info", "completion accent", "separator", "error", "selected_contact selected_message" };
+            string[] groups = { "text message contact input active_contact", "timestamp tab contact_preview code_comment diff_header",
+                "own_nick code_string diff_added", "nick1 code_function", "nick2 code_number", "nick3 code_type",
+                "nick4 code unread_tab", "status", "open_contact info", "completion accent code_keyword diff_hunk",
+                "separator", "error diff_removed", "selected_contact selected_message" };
             string palette;
             switch (preset) {
             case "ansi":
@@ -86,7 +91,27 @@ namespace Parla.Terminal {
             return ";%d;2;%u;%u;%u".printf (background ? 48 : 38, (rgb >> 16) & 255, (rgb >> 8) & 255, rgb & 255);
         }
 
+        private static string code_role (CodeToken token) {
+            switch (token) {
+            case CodeToken.KEYWORD: return "code_keyword";
+            case CodeToken.TYPE: return "code_type";
+            case CodeToken.CALL: return "code_function";
+            case CodeToken.STRING: return "code_string";
+            case CodeToken.NUMBER: case CodeToken.CONSTANT: return "code_number";
+            case CodeToken.COMMENT: return "code_comment";
+            case CodeToken.DIFF_HEADER: return "diff_header";
+            case CodeToken.DIFF_HUNK: return "diff_hunk";
+            case CodeToken.DIFF_ADD: return "diff_added";
+            case CodeToken.DIFF_REMOVE: return "diff_removed";
+            default: return "code";
+            }
+        }
+
         public string codes (Style style) {
+            return cell_codes (style, CodeToken.TEXT);
+        }
+
+        internal string cell_codes (Style style, CodeToken token) {
             // Scanner contrast must be independent of the terminal/theme colors.
             if (Style.QR in style) return basic ? ";30;47" : ";38;2;0;0;0;48;2;255;255;255";
             string role = "text";
@@ -109,7 +134,7 @@ namespace Parla.Terminal {
             else if (Style.COMPLETION in style) role = "completion";
             else if (Style.TIME in style) role = "timestamp";
             else if (Style.ERROR in style) role = "error";
-            else if (Style.CODE in style) role = "code";
+            else if (Style.CODE in style) role = code_role (token);
             else if (Style.ACCENT in style) role = "accent";
             else if (Style.MESSAGE in style) role = "message";
             bool selected_message = Style.SELECTED in style && Style.MESSAGE in style;
@@ -127,6 +152,10 @@ namespace Parla.Terminal {
             if (role.has_prefix ("nick") && foreground != "default" && foreground == own[0])
                 foreground = foreground == "cyan" ? "magenta" : "cyan";
             string background = pair.length == 2 ? pair[1] : base_color.length == 2 ? base_color[1] : "default";
+            if (pair.length == 1 && Style.CODE in style && token != CodeToken.TEXT) {
+                string[] code = get_color ("code").split (":");
+                if (code.length == 2) background = code[1];
+            }
             if (selected_message) {
                 string[] selected = get_color ("selected_message").split (":");
                 if (selected.length == 2) background = selected[1];

@@ -1,3 +1,5 @@
+using Dc;
+
 namespace Parla.Terminal {
     [Flags]
     public enum Style {
@@ -15,6 +17,7 @@ namespace Parla.Terminal {
     public struct Cell {
         public string text;
         public Style style;
+        public CodeToken code_token;
         public int width;
         public string? link;
     }
@@ -41,13 +44,17 @@ namespace Parla.Terminal {
             if (x < 0 || x + cell.width > width || cell.width <= 0) return;
             // Overwriting either half of an old wide glyph must erase it all.
             if (cells[x].width == 0 && x > 0)
-                cells[x - 1] = Cell () { text = " ", style = cells[x - 1].style, width = 1 };
+                cells[x - 1] = blank_like (cells[x - 1]);
             int last = x + cell.width - 1;
             if (cells[last].width == 2 && last + 1 < width)
-                cells[last + 1] = Cell () { text = " ", style = cells[last + 1].style, width = 1 };
+                cells[last + 1] = blank_like (cells[last + 1]);
             cells[x] = cell;
             if (cell.width == 2)
-                cells[x + 1] = Cell () { text = "", style = cell.style, width = 0 };
+                cells[x + 1] = Cell () { text = "", style = cell.style, width = 0, code_token = cell.code_token };
+        }
+
+        private static Cell blank_like (Cell cell) {
+            return Cell () { text = " ", style = cell.style, width = 1, code_token = cell.code_token };
         }
 
         public void text (int x, string value, Style style = Style.NORMAL, int limit = -1) {
@@ -173,22 +180,15 @@ namespace Parla.Terminal {
         }
 
         private bool append_markdown (string value, Style body_style) {
-            string fence = "";
             string[] lines = value.make_valid ().split ("\n");
             for (int i = 0; i < lines.length; i++) {
                 string line = lines[i];
                 string trimmed = line.strip ();
-                if (fence == "" && (trimmed.has_prefix ("```") || trimmed.has_prefix ("~~~"))) {
-                    fence = trimmed.substring (0, 3);
-                    append ("┌ code", body_style | Style.DIM);
-                } else if (fence != "") {
-                    if (trimmed.has_prefix (fence)) {
-                        fence = "";
-                        append ("└", body_style | Style.DIM);
-                    } else append (line, body_style | Style.CODE);
+                if (trimmed.has_prefix ("```") || trimmed.has_prefix ("~~~")) {
+                    i = append_fenced_code (lines, i, trimmed, body_style);
                 } else {
                     int end;
-                    var table = Dc.MarkdownTable.parse (lines, i, out end);
+                    var table = MarkdownTable.parse (lines, i, out end);
                     if (table != null) {
                         if (glyphs.length > 0 && glyphs[glyphs.length - 1].text != "\n") append ("\n");
                         if (grids == null) grids = new GenericArray<MarkdownGrid> ();
@@ -220,18 +220,65 @@ namespace Parla.Terminal {
             return false;
         }
 
+        private int append_fenced_code (string[] lines, int start, string opening, Style body_style) {
+            char marker = opening[0];
+            int fence_length = 3;
+            while (opening[fence_length] == marker) fence_length++;
+            string fence = opening.substring (0, fence_length);
+            string info = opening.substring (fence_length).strip ();
+            string language = info == "" ? "" : info.split_set (" \t", 2)[0].down ();
+
+            var code = new StringBuilder ();
+            int end = start + 1;
+            for (; end < lines.length; end++) {
+                string candidate = lines[end].strip ();
+                if (candidate.has_prefix (fence)) {
+                    int count = fence_length;
+                    while (candidate[count] == marker) count++;
+                    if (count == candidate.length) break;
+                }
+                if (end > start + 1) code.append_c ('\n');
+                code.append (lines[end]);
+            }
+
+            Style fence_style = body_style | Style.DIM;
+            append ("┌ code", fence_style);
+            if (end > start + 1) {
+                append ("\n");
+                Style code_style = body_style | Style.CODE;
+                if (language == "diff" || language == "patch" ||
+                    (language == "" && MarkdownDiff.matches (code.str))) {
+                    MarkdownDiff.scan (code.str, (span, token) => append_code_span (span, token, code_style));
+                } else if (language == "text" || language == "plain" || language == "plaintext") {
+                    append (code.str, code_style);
+                } else {
+                    CodeSyntax.scan (code.str, (span, token) => append_code_span (span, token, code_style));
+                }
+            }
+            if (end == lines.length) return end - 1;
+            append ("\n└", fence_style);
+            return end;
+        }
+
+        private void append_code_span (string span, CodeToken token, Style style) {
+            if (token == CodeToken.COMMENT) style |= Style.ITALIC;
+            if (token == CodeToken.DIFF_HUNK || token == CodeToken.DIFF_HEADER) style |= Style.BOLD;
+            append (span, style, null, token);
+        }
+
         internal void add_glyph (Cell cell) {
             glyphs += cell;
         }
 
-        internal void append (string value, Style style = Style.NORMAL, string? link = null) {
+        internal void append (string value, Style style = Style.NORMAL, string? link = null,
+                              CodeToken code_token = CodeToken.TEXT) {
             string valid = value.make_valid ();
             int index = 0;
             unichar c;
             while (valid.get_next_char (ref index, out c)) {
                 if (c == '\t') {
                     for (int j = 0; j < 4; j++)
-                        glyphs += Cell () { text = " ", style = style, width = 1, link = link };
+                        glyphs += Cell () { text = " ", style = style, width = 1, link = link, code_token = code_token };
                     continue;
                 }
                 if (c != '\n' && (c.iscntrl () || c == 0x7f)) continue;
@@ -242,7 +289,7 @@ namespace Parla.Terminal {
                         glyphs[glyphs.length - 1].text += c.to_string ();
                     continue;
                 }
-                glyphs += Cell () { text = c.to_string (), style = style, width = width, link = link };
+                glyphs += Cell () { text = c.to_string (), style = style, width = width, link = link, code_token = code_token };
             }
         }
 

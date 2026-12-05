@@ -1,6 +1,62 @@
 using Dc;
 
 namespace Parla.Terminal {
+    internal class MarkdownDiff {
+        public static bool matches (string code) {
+            string[] lines = code.split ("\n");
+            for (int i = 0; i < lines.length; i++) {
+                string line = lines[i];
+                if (line.has_prefix ("diff --git ") || line.has_prefix ("@@ -")) return true;
+                if (line.has_prefix ("--- ") && i + 1 < lines.length &&
+                    lines[i + 1].has_prefix ("+++ ")) return true;
+            }
+            return false;
+        }
+
+        public static void scan (string code, CodeSpan emit) {
+            int old_remaining = 0, new_remaining = 0;
+            string[] lines = code.split ("\n");
+            for (int i = 0; i < lines.length; i++) {
+                string line = lines[i];
+                CodeToken token = CodeToken.TEXT;
+                MatchInfo hunk;
+                if (/^@@ -[0-9]+(?:,([0-9]+))? \+[0-9]+(?:,([0-9]+))? @@/.match (line, 0, out hunk)) {
+                    // Track hunk lengths so a removed line starting with "--- " stays a removal.
+                    old_remaining = hunk_length (hunk.fetch (1));
+                    new_remaining = hunk_length (hunk.fetch (2));
+                    token = CodeToken.DIFF_HUNK;
+                } else if (line.has_prefix ("diff ")) {
+                    old_remaining = new_remaining = 0;
+                    token = CodeToken.DIFF_HEADER;
+                } else if (line.has_prefix ("\\ No newline at end of file") ||
+                           (old_remaining <= 0 && new_remaining <= 0 && is_diff_header (line))) {
+                    token = CodeToken.DIFF_HEADER;
+                } else if (line.has_prefix ("+")) {
+                    new_remaining--;
+                    token = CodeToken.DIFF_ADD;
+                } else if (line.has_prefix ("-")) {
+                    old_remaining--;
+                    token = CodeToken.DIFF_REMOVE;
+                } else if (line.has_prefix (" ")) {
+                    old_remaining--;
+                    new_remaining--;
+                }
+                if (line != "") emit (line, token);
+                if (i + 1 < lines.length) emit ("\n", CodeToken.TEXT);
+            }
+        }
+
+        private static int hunk_length (string length) {
+            if (length == "") return 1;
+            int count;
+            return int.try_parse (length, out count) ? count : int.MAX;
+        }
+
+        private static bool is_diff_header (string line) {
+            return /^(?:--- |\+\+\+ |Index: |index |(?:new|deleted) file mode |(?:old|new) mode |(?:dis)?similarity index |(?:rename|copy) (?:from|to) |Binary files )/.match (line);
+        }
+    }
+
     internal class MarkdownInline {
         public static void append (Text text, string value, Style style, bool show_urls = true,
                                    string? link = null, int depth = 0) {

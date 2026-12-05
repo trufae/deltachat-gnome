@@ -216,6 +216,9 @@ Roles include `text`, `message`, `timestamp`, `own_nick`, `nick1`–`nick4`,
 variants), `#RRGGBB`, or `foreground:background`. `inherit` restores the preset
 value. Remote nick colors that match the configured own-nick color fall back
 to a contrasting color. Tab completes roles, presets and color names.
+Code uses `code_keyword`, `code_type`, `code_function`, `code_string`,
+`code_number`, and `code_comment`. Unified diffs use `diff_header`,
+`diff_hunk`, `diff_added`, and `diff_removed`.
 
 ## API example
 
@@ -368,6 +371,12 @@ blockquotes, links, and pipe tables. Links use OSC 8, and named links in prose
 also show their destination. Tables share GTK's pipe and alignment syntax,
 wrap long cells to fit the chat pane, and use compact rows at very narrow
 widths. Use `/set markdown=off` to display the original message text.
+
+Fenced code blocks highlight comments, keywords, types, function calls,
+strings, numbers, and constants. Use a `diff` or `patch` fence for unified
+diffs. Untagged fences also recognize unified diff headers. Use a `text`
+fence for plain code.
+
 Raw ESC/C0/C1 control characters are stripped from all displayed text.
 Unicode wide characters occupy two cells and
 combining marks stay with their base; complex emoji grapheme clusters and

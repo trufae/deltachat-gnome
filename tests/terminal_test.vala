@@ -120,6 +120,60 @@ private void markdown_table_test () {
     assert (rows[6].plain_text ().strip () == "plain | pipe");
 }
 
+private void markdown_code_test () {
+    var code = new Text.message ("12:34", "Alice", "````c\n" +
+        "  /* first line\n     return stays a comment */\n" +
+        "  return call (\"// text\", 42, true);\n``` example\n````");
+    const int columns = 80;
+    var rows = code.wrap (columns);
+    assert (rows[2].plain_text ().has_prefix ("            return stays a comment */"));
+    assert (rows[4].plain_text ().strip () == "``` example");
+    assert (rows[5].plain_text ().strip () == "└");
+
+    var frame = new Frame (columns, (int) rows.length);
+    for (int i = 0; i < rows.length; i++) frame.set_row (i, rows[i]);
+    var renderer = new Renderer ();
+    var theme = new Theme ("ansi");
+    theme.set_color ("code", "yellow:blue");
+    renderer.use_theme (theme);
+    string output = renderer.render (frame);
+    assert (output.contains ("\033[0;3;39;44m     return stays a comment */"));
+    assert (output.contains ("\033[0;36;44mreturn"));
+    assert (output.contains ("\033[0;34;44mcall"));
+    assert (output.contains ("\033[0;32;44m\"// text\""));
+    assert (output.contains ("\033[0;35;44m42"));
+    assert (output.contains ("\033[0;35;44mtrue"));
+}
+
+private void markdown_diff_test () {
+    string patch = "--- a/test\n+++ b/test\n@@ -1,2 +1,2 @@\n--- removed\n+++ added\n context\n" +
+        "--- a/other\n+++ b/other\n@@ -0,0 +1 @@\n+new file";
+    const int columns = 40;
+    var rows = new Text.markdown ("```diff\n" + patch + "\n```").wrap (columns);
+    var frame = new Frame (columns, (int) rows.length);
+    for (int i = 0; i < rows.length; i++) frame.set_row (i, rows[i]);
+    var renderer = new Renderer ();
+    renderer.use_theme (new Theme ("ansi"));
+    string output = renderer.render (frame);
+    assert (output.contains ("\033[0;1;39;49m--- a/test"));
+    assert (output.contains ("\033[0;1;39;49m+++ b/test"));
+    assert (output.contains ("\033[0;1;36;49m@@ -1,2 +1,2 @@"));
+    assert (output.contains ("\033[0;31;49m--- removed"));
+    assert (output.contains ("\033[0;32;49m+++ added"));
+    assert (output.contains ("\033[0;1;39;49m--- a/other"));
+    assert (output.contains ("\033[0;32;49m+new file"));
+
+    rows = new Text.markdown ("~~~\n" + patch + "\n~~~").wrap (columns);
+    for (int i = 0; i < rows.length; i++) frame.set_row (i, rows[i]);
+    assert (renderer.render (frame) == "");
+
+    rows = new Text.markdown ("~~~text\n" + patch + "\n~~~").wrap (columns);
+    for (int i = 0; i < rows.length; i++) frame.set_row (i, rows[i]);
+    output = renderer.render (frame);
+    assert (output.contains ("\033[0;33;49m+++ added"));
+    assert (!output.contains ("\033[0;32;49m"));
+}
+
 private void input_test () {
     var input = new Input ();
     Key[] keys = {};
@@ -769,6 +823,8 @@ int main (string[] args) {
     Test.add_func ("/terminal/text", text_test);
     Test.add_func ("/terminal/markdown-inline", markdown_inline_test);
     Test.add_func ("/terminal/markdown-table", markdown_table_test);
+    Test.add_func ("/terminal/markdown-code", markdown_code_test);
+    Test.add_func ("/terminal/markdown-diff", markdown_diff_test);
     Test.add_func ("/terminal/input", input_test);
     Test.add_func ("/terminal/editor", editor_test);
     Test.add_func ("/terminal/view", view_test);
