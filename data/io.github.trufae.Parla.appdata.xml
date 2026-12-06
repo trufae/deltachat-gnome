@@ -47,6 +47,20 @@
     <name translate="no">pancake</name>
   </developer>
   <releases>
+    <release version="0.11.0" date="2026-12-06">
+      <description>
+        <ul>
+          <li>Open contact profiles from conversation avatars</li>
+          <li>Hide notification titles and mentions when previews are off</li>
+          <li>Withdraw read and deleted notifications</li>
+          <li>Strip EXIF metadata from outgoing photos</li>
+          <li>Sanitize attachment names and validate preview links</li>
+          <li>Scope Webxdc cards and downloads to their profile</li>
+          <li>Fix pinned message previews and status pills</li>
+          <li>Fix Simplified Chinese translation</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.10.10" date="2026-11-20">
       <description>
         <ul>
