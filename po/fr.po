@@ -1,0 +1,5701 @@
+# French translation of Parla.
+# Copyright (C) 2026 THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the parla package.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: parla\n"
+"Report-Msgid-Bugs-To: https://github.com/trufae/parla/issues\n"
+"POT-Creation-Date: 2026-12-03 21:19+0100\n"
+"PO-Revision-Date: 2026-12-07 12:00+0100\n"
+"Last-Translator: Parla contributors\n"
+"Language-Team: French\n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+"X-Generator: translate.googleapis.com\n"
+
+#: data/io.github.trufae.Parla.desktop:2
+msgid "Parla"
+msgstr "Parla"
+
+#: data/io.github.trufae.Parla.desktop:3
+msgid "Messaging"
+msgstr "Messagerie"
+
+#: data/io.github.trufae.Parla.desktop:6
+msgid "A Delta Chat client for GNOME"
+msgstr "Un client Delta Chat pour GNOME"
+
+#: data/io.github.trufae.Parla.desktop:16
+msgid "chat;messaging;email;deltachat;parla;"
+msgstr "discussion;messagerie;e-mail;deltachat;parla;"
+
+#: src/account_backup.vala:10
+msgid "Invalid account metadata file"
+msgstr "Fichier de métadonnées de compte invalide"
+
+#: src/account_backup.vala:14
+msgid "Invalid account metadata text"
+msgstr "Texte de métadonnées de compte invalide"
+
+#: src/account_backup.vala:31
+msgid "Unsupported account ordering metadata"
+msgstr "Métadonnées d'ordre des comptes non prises en charge"
+
+#: src/account_backup.vala:36
+msgid "There are no accounts to back up yet"
+msgstr "Il n'y a pas encore de comptes à sauvegarder"
+
+#: src/account_backup.vala:49
+msgid "Invalid account identifier"
+msgstr "Identifiant de compte invalide"
+
+#: src/account_backup.vala:52
+msgid "Duplicate account identifier"
+msgstr "Identifiant de compte en double"
+
+#: src/account_backup.vala:59
+msgid "Invalid account folder metadata"
+msgstr "Métadonnées du dossier de compte non valides"
+
+#: src/account_backup.vala:62
+msgid "Duplicate account folder"
+msgstr "Dossier de compte en double"
+
+#: src/account_backup.vala:66
+msgid "This account metadata format is not supported for backup restore"
+msgstr "Ce format de métadonnées de compte n'est pas pris en charge pour la"
+" restauration d'une sauvegarde"
+
+#: src/account_backup.vala:71
+msgid "No complete accounts were found in this folder"
+msgstr "Aucun compte complet n'a été trouvé dans ce dossier"
+
+#: src/account_backup.vala:74
+msgid "The selected account is missing"
+msgstr "Le compte sélectionné est manquant"
+
+#: src/account_backup.vala:81
+msgid "Incomplete account metadata"
+msgstr "Métadonnées de compte incomplètes"
+
+#: src/account_backup.vala:85
+msgid "Invalid account directory"
+msgstr "Dossier de comptes invalide"
+
+#: src/account_backup.vala:89
+msgid "An account database is missing or is not a regular file"
+msgstr "Une base de données de comptes est manquante ou n'est pas un fichier"
+" ordinaire"
+
+#: src/account_backup.vala:95
+msgid "Install Chatmail Core in Settings before using this restored folder"
+msgstr "Installez Chatmail Core dans Paramètres avant d'utiliser ce dossier restauré"
+
+#: src/account_backup.vala:102
+msgid "Chatmail Core could not open every restored account"
+msgstr "Chatmail Core n'a pas pu ouvrir tous les comptes restaurés"
+
+#: src/account_creation.vala:24
+msgid "This code cannot create a profile"
+msgstr "Ce code ne peut pas créer de profil"
+
+#. Two rows so the bar fits the narrow dialog floor: Cancel and
+#. the count on top, the actions sharing the width below.
+#: src/account_creation.vala:190 src/backup_dialog.vala:112
+#: src/conversation_view.vala:1078 src/full_message_dialog.vala:83
+#: src/gallery_dialog.vala:277 src/gallery_dialog.vala:1497
+#: src/profile_dialog.vala:1048 src/settings_dialog.vala:257
+#: src/settings_dialog.vala:262 src/sticker_manager_dialog.vala:127
+#: src/window.vala:2409 src/window.vala:3594 src/ui_helpers.vala:107
+#: src/ui_helpers.vala:122 src/ui_helpers.vala:160 src/ui_helpers.vala:239
+msgid "Cancel"
+msgstr "Annuler"
+
+#: src/account_creation.vala:204 src/message_details_dialog.vala:618
+msgid "Failed"
+msgstr "Échec"
+
+#: src/account_creation.vala:216
+msgid "Finishing…"
+msgstr "Finalisation…"
+
+#: src/account_creation.vala:246
+msgid "Create New Profile"
+msgstr "Créer un nouveau profil"
+
+#: src/account_creation.vala:254
+msgid "Let Parla choose fast chatmail relays, or select a server. Your profile is"
+" created automatically, with encryption keys generated on this device."
+msgstr "Laissez Parla choisir des relais Chatmail rapides ou sélectionner un"
+" serveur. Votre profil est créé automatiquement, avec des clés de"
+" chiffrement générées sur cet appareil."
+
+#: src/account_creation.vala:258
+msgid "Display Name"
+msgstr "Nom d'affichage"
+
+#: src/account_creation.vala:260 src/profile_dialog.vala:207
+msgid "Your name"
+msgstr "Votre nom"
+
+#: src/account_creation.vala:263 src/classic_email_dialog.vala:135
+#: src/classic_email_dialog.vala:149
+msgid "Server"
+msgstr "Serveur"
+
+#. / TRANSLATORS: Keep the link markup; the placeholders are its URL and label.
+#: src/account_creation.vala:275
+#, c-format
+msgid "See <a href=\"%s\">%s</a> for the full list."
+msgstr "Voir <a href=\"%s\">%s</a> pour la liste complète."
+
+#: src/account_creation.vala:279 src/account_creation.vala:426
+msgid "Create Profile"
+msgstr "Créer un profil"
+
+#: src/account_creation.vala:287
+msgid "Contacting server…"
+msgstr "Connexion au serveur…"
+
+#: src/account_creation.vala:301
+msgid "Finding a fast relay…"
+msgstr "Recherche d'un relais rapide…"
+
+#: src/account_creation.vala:302
+#, c-format
+msgid "Creating profile on %s…"
+msgstr "Création d'un profil sur %s…"
+
+#: src/account_creation.vala:313 src/account_creation.vala:463
+#: src/account_creation.vala:624 src/classic_email_dialog.vala:323
+msgid "Failed to create account: "
+msgstr "Échec de la création du compte : "
+
+#: src/account_creation.vala:347 src/account_creation.vala:489
+msgid "Profile creation failed: "
+msgstr "La création du profil a échoué : "
+
+#: src/account_creation.vala:408
+msgid "Use Invitation Code"
+msgstr "Utiliser le code d'invitation"
+
+#: src/account_creation.vala:416
+msgid "Paste a Delta Chat account or invitation link. Account links use the linked"
+" server; contact and group invites create a new chatmail profile first."
+msgstr "Collez un compte Delta Chat ou un lien d'invitation. Les liens de compte"
+" utilisent le serveur lié ; les contacts et les invitations de groupe créent"
+" d'abord un profil Chatmail."
+
+#: src/account_creation.vala:421
+#, c-format
+msgid "dcaccount:example.org or %s"
+msgstr "dcaccount:example.org ou %s"
+
+#: src/account_creation.vala:436 src/account_creation.vala:453
+msgid "Checking invitation…"
+msgstr "Vérification de l'invitation…"
+
+#: src/account_creation.vala:472
+msgid "Invitation code failed: "
+msgstr "Échec du code d'invitation : "
+
+#: src/account_creation.vala:477
+msgid "This is not a valid Delta Chat invitation code."
+msgstr "Ce n'est pas un code d'invitation Delta Chat valide."
+
+#: src/account_creation.vala:485 src/account_creation.vala:495
+msgid "Creating profile…"
+msgstr "Création du profil…"
+
+#: src/account_creation.vala:498
+msgid "Accepting invitation…"
+msgstr "Acceptation de l'invitation…"
+
+#: src/account_creation.vala:501
+msgid "Invitation failed: "
+msgstr "Échec de l'invitation : "
+
+#: src/account_creation.vala:506
+msgid "This code cannot be used to create a profile."
+msgstr "Ce code ne peut pas être utilisé pour créer un profil."
+
+#: src/account_creation.vala:573
+msgid "Add as Secondary Device"
+msgstr "Ajouter comme appareil secondaire"
+
+#: src/account_creation.vala:581
+msgid "On your existing device, open Settings → “Add Second Device” and copy the"
+" setup code shown there. Paste it below."
+msgstr "Sur votre appareil existant, ouvrez Paramètres → « Ajouter un deuxième"
+" appareil » et copiez le code de configuration qui y est affiché. Collez-le"
+" ci-dessous."
+
+#: src/account_creation.vala:589
+msgid "Start Import"
+msgstr "Démarrer l'importation"
+
+#: src/account_creation.vala:599 src/classic_email_dialog.vala:296
+#: src/window.vala:1310
+msgid "Connecting…"
+msgstr "Connexion…"
+
+#: src/account_creation.vala:638
+msgid "Import failed: "
+msgstr "Échec de l'importation : "
+
+#: src/account_creation.vala:654
+msgid "Transferring…"
+msgstr "Transfert…"
+
+#: src/account_finder.vala:170
+msgid "No profiles configured."
+msgstr "Aucun profil configuré."
+
+#: src/account_finder.vala:172
+msgid "Account setup error: "
+msgstr "Erreur de configuration du compte : "
+
+#: src/application.vala:87
+msgid "Start in the background without opening a window"
+msgstr "Démarrer en arrière-plan sans ouvrir de fenêtre"
+
+#: src/application.vala:90
+msgid "Show the main window"
+msgstr "Afficher la fenêtre principale"
+
+#: src/vcard.vala:14 src/vcard_preview.vala:29
+msgid "Contact card"
+msgstr "Fiche de contact"
+
+#: src/vcard.vala:44
+msgid "Contact file is too large (maximum 4 MiB)."
+msgstr "Le fichier de contact est trop volumineux (maximum 4 Mio)."
+
+#: src/vcard.vala:55
+msgid "Contact file is empty or is not valid UTF-8."
+msgstr "Le fichier de contact est vide ou n'est pas valide en UTF-8."
+
+#: src/vcard.vala:62
+msgid "Invalid or oversized contact file."
+msgstr "Fichier de contact invalide ou trop volumineux."
+
+#: src/vcard.vala:78
+msgid "No contacts found in the vCard file."
+msgstr "Aucun contact trouvé dans le fichier vCard."
+
+#: src/vcard_dialog.vala:18 src/profile_dialog.vala:111
+msgid "Contact Card"
+msgstr "Fiche de contact"
+
+#: src/vcard_dialog.vala:37 src/gallery_dialog.vala:1322
+msgid "Save As…"
+msgstr "Enregistrer sous…"
+
+#: src/vcard_dialog.vala:40
+msgid "Share…"
+msgstr "Partager…"
+
+#: src/vcard_dialog.vala:44 src/chat_info_dialog.vala:527
+msgid "Start Chat"
+msgstr "Démarrer une discussion"
+
+#: src/vcard_dialog.vala:44
+msgid "Import Contacts"
+msgstr "Importer des contacts"
+
+#: src/vcard_dialog.vala:64
+msgid "Could not open contact file: "
+msgstr "Impossible d'ouvrir le fichier de contact : "
+
+#: src/vcard_dialog.vala:76 src/vcard_dialog.vala:164 src/compose_bar.vala:1674
+msgid "Could not share contact: "
+msgstr "Impossible de partager le contact : "
+
+#: src/vcard_dialog.vala:87
+msgid "No contacts could be imported."
+msgstr "Aucun contact n'a pu être importé."
+
+#: src/vcard_dialog.vala:92
+msgid "Imported"
+msgstr "Importé"
+
+#: src/vcard_dialog.vala:99
+#, c-format
+msgid "Chat with %s"
+msgstr "Discutez avec %s"
+
+#: src/vcard_dialog.vala:107
+msgid "Could not import contacts: "
+msgstr "Impossible d'importer les contacts : "
+
+#: src/vcard_dialog.vala:121
+msgid "Could not start chat: "
+msgstr "Impossible de démarrer la discussion : "
+
+#: src/vcard_dialog.vala:128
+msgid "Save Contact Card"
+msgstr "Enregistrer la fiche de contact"
+
+#: src/vcard_dialog.vala:140
+msgid "Share Contact To"
+msgstr "Partager le contact avec"
+
+#: src/vcard_dialog.vala:162
+msgid "Contact shared"
+msgstr "Contact partagé"
+
+#: src/audio_player.vala:563
+msgid "Voice Message"
+msgstr "Message vocal"
+
+#: src/audio_player.vala:575
+msgid "Transcribe voice message"
+msgstr "Transcrire le message vocal"
+
+#: src/audio_player.vala:615 src/compose_bar.vala:926
+msgid "Transcribing…"
+msgstr "Transcription…"
+
+#: src/audio_player.vala:620
+msgid "(no speech detected)"
+msgstr "(aucune parole détectée)"
+
+#: src/audio_player.vala:622
+msgid "Transcription: "
+msgstr "Transcription : "
+
+#: src/audio_player.vala:634 src/compose_bar.vala:901
+#: src/conversation_media_bar.vala:224 src/gallery_dialog.vala:1174
+msgid "Pause"
+msgstr "Pause"
+
+#: src/audio_player.vala:634 src/conversation_media_bar.vala:54
+#: src/conversation_media_bar.vala:224 src/gallery_dialog.vala:1052
+#: src/gallery_dialog.vala:1174
+msgid "Play"
+msgstr "Lire"
+
+#: src/audio_recorder.vala:29
+msgid "An audio recording is already active"
+msgstr "Un enregistrement audio est déjà en cours"
+
+#: src/audio_recorder.vala:45
+msgid "The system audio recorder could not be created"
+msgstr "L'enregistreur audio du système n'a pas pu être créé"
+
+#: src/audio_recorder.vala:52
+msgid "Install GStreamer or FFmpeg to record voice messages"
+msgstr "Installez GStreamer ou FFmpeg pour enregistrer des messages vocaux"
+
+#: src/audio_recorder.vala:140
+msgid "The voice recording failed"
+msgstr "L'enregistrement vocal a échoué"
+
+#: src/audio_recorder.vala:143
+msgid "The recording ended unexpectedly"
+msgstr "L'enregistrement s'est terminé de manière inattendue"
+
+#: src/audio_recorder.vala:196
+msgid "Could not access the microphone; check microphone permission and the"
+" configured media tools"
+msgstr "Impossible d'accéder au microphone ; vérifier l'autorisation du microphone"
+" et les outils multimédias configurés"
+
+#: src/audio_recorder.vala:207
+msgid "Audio recording did not stop cleanly"
+msgstr "L'enregistrement audio ne s'est pas arrêté proprement"
+
+#: src/audio_recorder.vala:208
+msgid "The recording was too short or could not be encoded"
+msgstr "L'enregistrement était trop court ou n'a pas pu être encodé"
+
+#: src/backup_dialog.vala:25
+msgid "Create Encrypted Backup"
+msgstr "Créer une sauvegarde chiffrée"
+
+#: src/backup_dialog.vala:26
+msgid "Check Encrypted Backup"
+msgstr "Vérifier la sauvegarde chiffrée"
+
+#: src/backup_dialog.vala:26
+msgid "Restore Encrypted Backup"
+msgstr "Restaurer la sauvegarde chiffrée"
+
+#: src/backup_dialog.vala:41
+msgid "Save all accounts, messages, and attachments in a password-protected ZIP."
+" Messaging pauses while the backup is made. Use a long, unique password and"
+" keep it somewhere safe: it cannot be recovered."
+msgstr "Enregistrez tous les comptes, messages et pièces jointes dans un ZIP protégé"
+" par mot de passe. La messagerie s'interrompt pendant que la sauvegarde est"
+" effectuée. Utilisez un mot de passe long et unique et conservez-le dans un"
+" endroit sûr : il ne peut pas être récupéré."
+
+#: src/backup_dialog.vala:43
+msgid "Check the password and every file in a Parla backup without changing your"
+" accounts."
+msgstr "Vérifiez le mot de passe et chaque fichier d'une sauvegarde Parla sans"
+" modifier vos comptes."
+
+#: src/backup_dialog.vala:44
+msgid "Restore a Parla backup into a new folder. Your current accounts stay in"
+" place. The restored folder contains readable account data; choose a private"
+" location on your computer."
+msgstr "Restaurez une sauvegarde Parla dans un nouveau dossier. Vos comptes actuels"
+" restent en place. Le dossier restauré contient des données de compte"
+" lisibles ; choisissez un emplacement privé sur votre ordinateur."
+
+#: src/backup_dialog.vala:47
+msgid "Choose Where to Save…"
+msgstr "Choisissez où enregistrer…"
+
+#: src/backup_dialog.vala:47
+msgid "Choose Backup…"
+msgstr "Choisir une sauvegarde…"
+
+#: src/backup_dialog.vala:51
+msgid "Backup password"
+msgstr "Mot de passe de sauvegarde"
+
+#: src/backup_dialog.vala:52
+msgid "Repeat password"
+msgstr "Répéter le mot de passe"
+
+#: src/backup_dialog.vala:61
+msgid "Create Backup"
+msgstr "Créer une sauvegarde"
+
+#: src/backup_dialog.vala:61
+msgid "Check Backup"
+msgstr "Vérifier la sauvegarde"
+
+#: src/backup_dialog.vala:61
+msgid "Restore to New Folder…"
+msgstr "Restaurer vers un nouveau dossier…"
+
+#: src/backup_dialog.vala:67
+msgid "Use Restored Accounts"
+msgstr "Utiliser les comptes restaurés"
+
+#: src/backup_dialog.vala:70 src/backup_dialog.vala:112
+#: src/pinned_messages_manager.vala:203 src/profile_dialog.vala:58
+#: src/profile_dialog.vala:1066 src/settings_dialog.vala:258
+#: src/settings_dialog.vala:302
+msgid "Close"
+msgstr "Fermer"
+
+#: src/backup_dialog.vala:75
+msgid "Reading account files…"
+msgstr "Lecture des fichiers de compte…"
+
+#: src/backup_dialog.vala:75
+msgid "Encrypting backup…"
+msgstr "Chiffrement de la sauvegarde…"
+
+#: src/backup_dialog.vala:75
+msgid "Restoring files…"
+msgstr "Restauration des fichiers…"
+
+#: src/backup_dialog.vala:75
+msgid "Checking every backup file…"
+msgstr "Vérification de chaque fichier de sauvegarde…"
+
+#: src/backup_dialog.vala:83
+msgid "Save Encrypted Backup"
+msgstr "Enregistrer la sauvegarde chiffrée"
+
+#: src/backup_dialog.vala:83
+msgid "Open Encrypted Backup"
+msgstr "Ouvrir une sauvegarde chiffrée"
+
+#: src/backup_dialog.vala:84
+msgid "ZIP backups"
+msgstr "Sauvegardes ZIP"
+
+#: src/backup_dialog.vala:93
+msgid "Choose a local file or a connected USB drive"
+msgstr "Choisissez un fichier local ou une clé USB connectée"
+
+#: src/backup_dialog.vala:119
+msgid "Encrypted backups require libzip with AES support and a Parla build with"
+" backups enabled."
+msgstr "Les sauvegardes chiffrées nécessitent libzip avec prise en charge AES et une"
+" version Parla avec les sauvegardes activées."
+
+#: src/backup_dialog.vala:120
+msgid "Choose a backup file first"
+msgstr "Choisissez d'abord un fichier de sauvegarde"
+
+#: src/backup_dialog.vala:121
+msgid "Enter the backup password"
+msgstr "Entrez le mot de passe de sauvegarde"
+
+#: src/backup_dialog.vala:122
+msgid "The passwords do not match"
+msgstr "Les mots de passe ne correspondent pas"
+
+#: src/backup_dialog.vala:126
+msgid "Choose Where to Create the Restored Folder"
+msgstr "Choisissez où créer le dossier restauré"
+
+#: src/backup_dialog.vala:129
+msgid "Choose a local folder"
+msgstr "Choisissez un dossier local"
+
+#: src/backup_dialog.vala:138
+msgid "Preparing account storage…"
+msgstr "Préparation du stockage des comptes…"
+
+#: src/backup_dialog.vala:147
+#, c-format
+msgid "%u files · %s · Created %s"
+msgstr "%u fichiers · %s · Créé le %s"
+
+#: src/backup_dialog.vala:149
+msgid "Backup saved and verified. Safely eject your USB drive before unplugging it."
+msgstr "Sauvegarde enregistrée et vérifiée. Éjectez en toute sécurité votre clé USB"
+" avant de la débrancher."
+
+#: src/backup_dialog.vala:151
+msgid "Password and all backup files verified. Your current accounts were not"
+" changed."
+msgstr "Mot de passe et tous les fichiers de sauvegarde vérifiés. Vos comptes"
+" courants n'ont pas été modifiés."
+
+#: src/backup_dialog.vala:156
+msgid "Files restored and verified. Use the button below to check them with"
+" Chatmail Core and switch to this copy. Your previous accounts folder will"
+" be kept."
+msgstr "Fichiers restaurés et vérifiés. Utilisez le bouton ci-dessous pour les"
+" vérifier avec Chatmail Core et passer à cette copie. Votre dossier de"
+" comptes précédent sera conservé."
+
+#: src/backup_dialog.vala:159
+msgid "Operation cancelled. Your current accounts were not changed."
+msgstr "Opération annulée. Vos comptes actuels n’ont pas été modifiés."
+
+#: src/backup_dialog.vala:160
+msgid "Restored files were kept at:"
+msgstr "Les fichiers restaurés ont été conservés à :"
+
+#: src/backup_dialog.vala:171
+msgid "Checking restored accounts with Chatmail Core…"
+msgstr "Vérification des comptes restaurés avec Chatmail Core…"
+
+#: src/backup_dialog.vala:175
+msgid "Parla is now using the restored accounts. Your previous folder has been"
+" kept. To return to it, select it in Settings → Advanced → Profile Storage"
+" Folder."
+msgstr "Parla utilise désormais les comptes restaurés. Votre dossier précédent a été"
+" conservé. Pour y revenir, sélectionnez-le dans Paramètres → Avancé →"
+" Dossier de stockage de profil."
+
+#: src/chat_actions.vala:27
+msgid "Delete Request…"
+msgstr "Supprimer la demande…"
+
+#: src/chat_actions.vala:28 src/chat_info_dialog.vala:672
+msgid "Block Contact…"
+msgstr "Bloquer le contact…"
+
+#: src/chat_actions.vala:29 src/chat_info_dialog.vala:437
+msgid "Block Chat…"
+msgstr "Bloquer la discussion…"
+
+#: src/chat_info_dialog.vala:6
+msgid "For 1 hour"
+msgstr "Pendant 1 heure"
+
+#: src/chat_info_dialog.vala:6
+msgid "For 8 hours"
+msgstr "Pendant 8 heures"
+
+#: src/chat_info_dialog.vala:6
+msgid "For 1 day"
+msgstr "Pendant 1 jour"
+
+#: src/chat_info_dialog.vala:6
+msgid "For 7 days"
+msgstr "Pendant 7 jours"
+
+#: src/chat_info_dialog.vala:6
+msgid "Forever"
+msgstr "Pour toujours"
+
+#: src/chat_info_dialog.vala:92 src/chat_row.vala:451
+msgid "Chat Details"
+msgstr "Détails de la discussion"
+
+#: src/chat_info_dialog.vala:92
+msgid "Contact Details"
+msgstr "Détails du contact"
+
+#: src/chat_info_dialog.vala:193
+msgid "Could not change disappearing messages: "
+msgstr "Impossible de modifier les messages éphémères : "
+
+#: src/chat_info_dialog.vala:216
+msgid "Contact is no longer available"
+msgstr "Le contact n'est plus disponible"
+
+#: src/chat_info_dialog.vala:230 src/window.vala:2280 src/window.vala:3388
+msgid "Chat is no longer available"
+msgstr "La discussion n'est plus disponible"
+
+#: src/chat_info_dialog.vala:235 src/chat_info_dialog.vala:299
+#: src/search_results_view.vala:126
+msgid "Chat"
+msgstr "Discussion"
+
+#: src/chat_info_dialog.vala:262
+msgid "Change Avatar"
+msgstr "Changer d'avatar"
+
+#: src/chat_info_dialog.vala:279
+msgid "Edit contact name"
+msgstr "Modifier le nom du contact"
+
+#: src/chat_info_dialog.vala:285
+msgid "Edit channel name"
+msgstr "Modifier le nom du canal"
+
+#: src/chat_info_dialog.vala:285
+msgid "Edit group name"
+msgstr "Modifier le nom du groupe"
+
+#: src/chat_info_dialog.vala:294 src/new_group_dialog.vala:19
+msgid "Channel"
+msgstr "Canal"
+
+#: src/chat_info_dialog.vala:295 src/new_group_dialog.vala:19
+msgid "Group"
+msgstr "Groupe"
+
+#: src/chat_info_dialog.vala:296
+msgid "Mailing List"
+msgstr "Liste de diffusion"
+
+#: src/chat_info_dialog.vala:297
+msgid "Saved Messages"
+msgstr "Messages enregistrés"
+
+#: src/chat_info_dialog.vala:298
+msgid "Device Messages"
+msgstr "Messages de l'appareil"
+
+#: src/chat_info_dialog.vala:299
+msgid "Direct Chat"
+msgstr "Discussion directe"
+
+#: src/chat_info_dialog.vala:300
+msgid " · End-to-end encrypted"
+msgstr " · Chiffré de bout en bout"
+
+#: src/chat_info_dialog.vala:307 src/compose_bar.vala:1660
+msgid "Share Contact"
+msgstr "Partager le contact"
+
+#: src/chat_info_dialog.vala:308
+msgid "View, share or save this contact as a vCard"
+msgstr "Afficher, partager ou enregistrer ce contact au format vCard"
+
+#: src/chat_info_dialog.vala:317 src/profile_dialog.vala:1115
+msgid "Invite Link"
+msgstr "Lien d'invitation"
+
+#: src/chat_info_dialog.vala:318
+msgid "Share a link or QR code for others to join"
+msgstr "Partagez un lien ou un code QR pour que d'autres personnes puissent le"
+" rejoindre"
+
+#: src/chat_info_dialog.vala:327 src/message_details_dialog.vala:252
+msgid "Disappearing messages"
+msgstr "Messages éphémères"
+
+#: src/chat_info_dialog.vala:328
+msgid "Applies to new messages for everyone in this chat"
+msgstr "S'applique aux nouveaux messages de tous les participants de cette"
+" discussion"
+
+#. Keep unfamiliar durations exact, including Core's full uint32 range.
+#: src/chat_info_dialog.vala:348 src/ephemeral.vala:5
+msgid "Off"
+msgstr "Désactivé"
+
+#: src/chat_info_dialog.vala:352
+msgid "Mute notifications"
+msgstr "Désactiver les notifications"
+
+#: src/chat_info_dialog.vala:362
+msgid "Open Chat"
+msgstr "Ouvrir la discussion"
+
+#: src/chat_info_dialog.vala:362
+msgid "Open this conversation"
+msgstr "Ouvrir cette conversation"
+
+#: src/chat_info_dialog.vala:365 src/chat_row.vala:449
+msgid "View Media"
+msgstr "Afficher les médias"
+
+#: src/chat_info_dialog.vala:366
+msgid "Browse apps and media shared in this chat"
+msgstr "Parcourir les applications et les médias partagés dans cette discussion"
+
+#: src/chat_info_dialog.vala:385
+#, c-format
+msgid "Members (%u)"
+msgstr "Membres (%u)"
+
+#: src/chat_info_dialog.vala:385 src/message_row.vala:2268
+msgid "Contact"
+msgstr "Contact"
+
+#: src/chat_info_dialog.vala:393
+msgid "Add member"
+msgstr "Ajouter un membre"
+
+#: src/chat_info_dialog.vala:427
+msgid "New Channel with Same Members"
+msgstr "Nouveau canal avec les mêmes membres"
+
+#: src/chat_info_dialog.vala:428
+msgid "New Group with Same Members"
+msgstr "Nouveau groupe avec les mêmes membres"
+
+#: src/chat_info_dialog.vala:429
+msgid "Start a new one without picking members again"
+msgstr "Créez-en un nouveau sans sélectionner à nouveau les membres"
+
+#: src/chat_info_dialog.vala:438
+msgid "Hide this chat and new messages; keep the history"
+msgstr "Masquer cette discussion et les nouveaux messages ; conserver l'historique"
+
+#: src/chat_info_dialog.vala:445 src/chat_row.vala:454
+#: src/profile_dialog.vala:997
+msgid "Clear Chat…"
+msgstr "Effacer la discussion…"
+
+#: src/chat_info_dialog.vala:446
+msgid "Delete messages for this profile and keep the chat"
+msgstr "Supprimer les messages de ce profil et conserver la discussion"
+
+#: src/chat_info_dialog.vala:452
+msgid "Delete Sent Messages for Everyone…"
+msgstr "Supprimer les messages envoyés pour tout le monde…"
+
+#: src/chat_info_dialog.vala:453
+msgid "Ask other participants to delete messages sent by this profile"
+msgstr "Demander aux autres participants de supprimer les messages envoyés par ce"
+" profil"
+
+#: src/chat_info_dialog.vala:460 src/chat_row.vala:460
+msgid "Leave Channel…"
+msgstr "Quitter le canal…"
+
+#: src/chat_info_dialog.vala:460 src/chat_row.vala:460
+msgid "Leave Group…"
+msgstr "Quitter le groupe…"
+
+#: src/chat_info_dialog.vala:461
+msgid "Stop receiving messages, with the option to keep the history"
+msgstr "Arrêtez de recevoir des messages, avec la possibilité de conserver"
+" l'historique"
+
+#: src/chat_info_dialog.vala:466 src/chat_row.vala:463
+msgid "Delete Chat…"
+msgstr "Supprimer la discussion…"
+
+#: src/chat_info_dialog.vala:467
+msgid "Delete the chat and its messages for this profile"
+msgstr "Supprimer la discussion et ses messages pour ce profil"
+
+#: src/chat_info_dialog.vala:475 src/webxdc.vala:433
+msgid "Failed to load: "
+msgstr "Échec du chargement : "
+
+#: src/chat_info_dialog.vala:496
+msgid "View image"
+msgstr "Voir l'image"
+
+#: src/chat_info_dialog.vala:527
+msgid "Open a direct conversation"
+msgstr "Ouvrir une conversation directe"
+
+#: src/chat_info_dialog.vala:546
+msgid "Could not create chat"
+msgstr "Impossible de créer une discussion"
+
+#: src/chat_info_dialog.vala:550 src/message_details_dialog.vala:589
+#: src/window.vala:1478 src/window.vala:1488 src/window.vala:3404
+msgid "Could not open chat: "
+msgstr "Impossible d'ouvrir la discussion : "
+
+#: src/chat_info_dialog.vala:579
+msgid "View contact details"
+msgstr "Afficher les détails du contact"
+
+#: src/chat_info_dialog.vala:604
+msgid "Copy email address"
+msgstr "Copier l'adresse e-mail"
+
+#: src/chat_info_dialog.vala:613
+msgid "Remove from channel…"
+msgstr "Retirer du canal…"
+
+#: src/chat_info_dialog.vala:613
+msgid "Remove from group…"
+msgstr "Retirer du groupe…"
+
+#: src/chat_info_dialog.vala:626
+msgid "View Contact Details"
+msgstr "Afficher les détails du contact"
+
+#: src/chat_info_dialog.vala:633
+msgid "Copy Email Address"
+msgstr "Copier l'adresse e-mail"
+
+#: src/chat_info_dialog.vala:642
+msgid "Remove from Channel…"
+msgstr "Retirer du canal…"
+
+#: src/chat_info_dialog.vala:642
+msgid "Remove from Group…"
+msgstr "Retirer du groupe…"
+
+#: src/chat_info_dialog.vala:669
+msgid "Unblock Contact"
+msgstr "Débloquer le contact"
+
+#: src/chat_info_dialog.vala:670
+#, c-format
+msgid "Allow messages from %s"
+msgstr "Autoriser les messages de %s"
+
+#: src/chat_info_dialog.vala:673
+#, c-format
+msgid "Block direct messages from %s and keep the history"
+msgstr "Bloquer les messages directs de %s et conserver l'historique"
+
+#: src/chat_info_dialog.vala:680
+msgid "this contact"
+msgstr "ce contact"
+
+#: src/chat_info_dialog.vala:685
+msgid "Edit Contact Name"
+msgstr "Modifier le nom du contact"
+
+#: src/chat_info_dialog.vala:686
+msgid "Leave empty to use the contact's own name."
+msgstr "Laissez vide pour utiliser le nom du contact."
+
+#: src/chat_info_dialog.vala:686 src/chat_info_dialog.vala:724
+#: src/full_message_dialog.vala:88 src/message_details_dialog.vala:206
+#: src/profile_dialog.vala:172
+msgid "Save"
+msgstr "Enregistrer"
+
+#: src/chat_info_dialog.vala:687
+msgid "Contact name"
+msgstr "Nom du contact"
+
+#: src/chat_info_dialog.vala:723
+msgid "Edit Channel Name"
+msgstr "Modifier le nom du canal"
+
+#: src/chat_info_dialog.vala:723
+msgid "Edit Group Name"
+msgstr "Modifier le nom du groupe"
+
+#: src/chat_info_dialog.vala:725
+msgid "Channel name"
+msgstr "Nom du canal"
+
+#: src/chat_info_dialog.vala:725
+msgid "Group name"
+msgstr "Nom du groupe"
+
+#: src/chat_info_dialog.vala:746
+#, c-format
+msgid "Remove “%s” from “%s”? They keep messages already received."
+msgstr "Retirer « %s » de « %s » ? Les messages déjà reçus sont conservés."
+
+#: src/chat_info_dialog.vala:749
+msgid " They will no longer receive new messages sent to this channel."
+msgstr " Ils ne recevront plus de nouveaux messages envoyés sur ce canal."
+
+#: src/chat_info_dialog.vala:750
+msgid " They will no longer receive new group messages."
+msgstr " Ils ne recevront plus de nouveaux messages de groupe."
+
+#: src/chat_info_dialog.vala:751
+msgid " Group members will be notified."
+msgstr " Les membres du groupe seront informés."
+
+#: src/chat_info_dialog.vala:753
+msgid "Remove Subscriber?"
+msgstr "Retirer l'abonné ?"
+
+#: src/chat_info_dialog.vala:753
+msgid "Remove Member?"
+msgstr "Retirer le membre ?"
+
+#: src/chat_info_dialog.vala:755
+msgid "Remove Subscriber"
+msgstr "Retirer l'abonné"
+
+#: src/chat_info_dialog.vala:755
+msgid "Remove Member"
+msgstr "Retirer le membre"
+
+#: src/chat_info_dialog.vala:762
+msgid "Remove failed: "
+msgstr "Échec du retrait : "
+
+#: src/chat_info_dialog.vala:841
+msgid "No sent messages can be deleted for everyone"
+msgstr "Aucun message envoyé ne peut être supprimé pour tout le monde"
+
+#: src/chat_info_dialog.vala:842 src/chat_row.vala:587
+#: src/profile_dialog.vala:1064
+msgid "No messages to clear"
+msgstr "Aucun message à effacer"
+
+#: src/chat_info_dialog.vala:896 src/window.vala:3305
+msgid "Channel created"
+msgstr "Canal créé"
+
+#: src/chat_info_dialog.vala:896 src/window.vala:3305
+msgid "Group created"
+msgstr "Groupe créé"
+
+#: src/chat_info_dialog.vala:917 src/chat_row.vala:614
+msgid "Chat left; history kept"
+msgstr "Discussion quittée ; historique conservé"
+
+#: src/chat_info_dialog.vala:923 src/chat_row.vala:622
+msgid "Chat left, but its history could not be deleted: "
+msgstr "Discussion quittée, mais son historique n'a pas pu être supprimé : "
+
+#: src/chat_info_dialog.vala:924 src/chat_row.vala:623
+msgid "Could not finish leaving; chat history was kept: "
+msgstr "Impossible de terminer la sortie ; l'historique de la discussion a été"
+" conservé : "
+
+#: src/chat_info_dialog.vala:947
+msgid "Select Avatar Image"
+msgstr "Sélectionner l'image de l'avatar"
+
+#: src/ephemeral.vala:7
+#, c-format
+msgid "%s week"
+msgid_plural "%s weeks"
+msgstr[0] "%s semaine"
+msgstr[1] "%s semaines"
+
+#: src/ephemeral.vala:10
+#, c-format
+msgid "%s day"
+msgid_plural "%s days"
+msgstr[0] "%s jour"
+msgstr[1] "%s jours"
+
+#: src/ephemeral.vala:13
+#, c-format
+msgid "%s hour"
+msgid_plural "%s hours"
+msgstr[0] "%s heure"
+msgstr[1] "%s heures"
+
+#: src/ephemeral.vala:16
+#, c-format
+msgid "%s minute"
+msgid_plural "%s minutes"
+msgstr[0] "%s minute"
+msgstr[1] "%s minutes"
+
+#: src/ephemeral.vala:18
+#, c-format
+msgid "%s second"
+msgid_plural "%s seconds"
+msgstr[0] "%s seconde"
+msgstr[1] "%s secondes"
+
+#: src/chat_row.vala:224
+msgid "You were mentioned"
+msgstr "Vous avez été mentionné"
+
+#: src/chat_row.vala:238 src/window.vala:1000
+msgid "Notifications muted"
+msgstr "Notifications désactivées"
+
+#: src/chat_row.vala:267
+msgid "Request"
+msgstr "Demande"
+
+#: src/chat_row.vala:340
+msgid ", contact request"
+msgstr ", demande de contact"
+
+#: src/chat_row.vala:342
+#, c-format
+msgid ", %d unread"
+msgstr ", %d non lus"
+
+#: src/chat_row.vala:343
+msgid ", mentioned you"
+msgstr ", vous a mentionné"
+
+#: src/chat_row.vala:344 src/message_row.vala:2305
+msgid ", pinned"
+msgstr ", épinglé"
+
+#: src/chat_row.vala:345
+msgid ", muted"
+msgstr ", en sourdine"
+
+#: src/chat_row.vala:426 src/message_actions.vala:60 src/webxdc_bar.vala:181
+msgid "Unpin"
+msgstr "Désépingler"
+
+#: src/chat_row.vala:426 src/message_actions.vala:60 src/webxdc_bar.vala:181
+msgid "Pin"
+msgstr "Épingler"
+
+#: src/chat_row.vala:431
+msgid "Unarchive"
+msgstr "Désarchiver"
+
+#: src/chat_row.vala:431
+msgid "Archive"
+msgstr "Archiver"
+
+#: src/chat_row.vala:440
+msgid "Unmute"
+msgstr "Réactiver les notifications"
+
+#: src/chat_row.vala:440 src/chat_row.vala:505
+msgid "Mute"
+msgstr "Mettre en sourdine"
+
+#: src/chat_row.vala:445
+msgid "Mark as Read"
+msgstr "Marquer comme lu"
+
+#: src/chat_row.vala:445
+msgid "Mark as Unread"
+msgstr "Marquer comme non lu"
+
+#: src/chat_row.vala:486 src/pinned_messages_manager.vala:109
+msgid "Failed to update pin: "
+msgstr "Échec de la mise à jour de l'épinglage : "
+
+#: src/chat_row.vala:497
+msgid "Chat unarchived"
+msgstr "Discussion désarchivée"
+
+#: src/chat_row.vala:499
+msgid "Chat archived"
+msgstr "Discussion archivée"
+
+#: src/chat_row.vala:504
+msgid "Chat archived. New messages will unarchive it."
+msgstr "Discussion archivée. Les nouveaux messages la désarchiveront."
+
+#: src/chat_row.vala:508
+msgid "Muted. Chat will stay archived."
+msgstr "En sourdine. La discussion restera archivée."
+
+#: src/chat_row.vala:513
+msgid "Failed to update archive: "
+msgstr "Impossible de modifier l’état d’archivage : "
+
+#: src/chat_row.vala:522
+msgid "Chat muted"
+msgstr "Discussion en sourdine"
+
+#: src/chat_row.vala:522
+msgid "Chat unmuted"
+msgstr "Notifications réactivées"
+
+#: src/chat_row.vala:525
+msgid "Failed to update mute: "
+msgstr "Échec de la mise à jour du mode silencieux : "
+
+#: src/chat_row.vala:537
+msgid "Marked unread"
+msgstr "Marqué comme non lu"
+
+#: src/chat_row.vala:537
+msgid "Marked read"
+msgstr "Marqué comme lu"
+
+#: src/chat_row.vala:539
+msgid "Failed to update unread marker: "
+msgstr "Impossible de modifier l’état de lecture : "
+
+#: src/chat_row.vala:555 src/chat_row.vala:656
+msgid "Chat deleted"
+msgstr "Discussion supprimée"
+
+#: src/chat_row.vala:568
+msgid "Chat blocked"
+msgstr "Discussion bloquée"
+
+#: src/chat_row.vala:579 src/chat_row.vala:632 src/conversation_view.vala:1276
+#: src/ui_helpers.vala:233
+msgid "this chat"
+msgstr "cette discussion"
+
+#: src/chat_row.vala:595
+msgid "Could not load messages: "
+msgstr "Impossible de charger les messages : "
+
+#: src/chat_row.vala:614
+msgid "Chat left and deleted"
+msgstr "Discussion quittée et supprimée"
+
+#: src/chat_row.vala:644
+msgid "Chat cleared for this profile"
+msgstr "Discussion effacée pour ce profil"
+
+#: src/chat_row.vala:649 src/profile_dialog.vala:1077
+msgid "Clear failed: "
+msgstr "Échec de l'effacement : "
+
+#: src/chat_row.vala:661 src/conversation_view.vala:1247
+#: src/gallery_dialog.vala:1417 src/message_actions.vala:274
+msgid "Delete failed: "
+msgstr "Échec de la suppression : "
+
+#: src/chat_split_view.vala:69 src/contact_picker_dialog.vala:104
+#: src/settings_dialog.vala:317 src/webxdc_manager_dialog.vala:600
+msgid "Chats"
+msgstr "Discussions"
+
+#: src/chat_split_view.vala:70
+msgid "Conversation"
+msgstr "Conversation"
+
+#: src/classic_email_dialog.vala:51
+msgid "Use Classic Email Address"
+msgstr "Utiliser l'adresse e-mail classique"
+
+#: src/classic_email_dialog.vala:61
+msgid "Edit Transport"
+msgstr "Modifier les paramètres d’envoi et de réception"
+
+#: src/classic_email_dialog.vala:73
+msgid "Change the login and server settings for this transport. Fields left on"
+" “Automatic” are configured automatically."
+msgstr "Modifiez les paramètres de connexion et de serveur pour ce transport. Les"
+" champs laissés sur « Automatique » sont configurés automatiquement."
+
+#: src/classic_email_dialog.vala:75
+msgid "Sign in with an existing email account. For most providers the address and"
+" password are enough — servers are configured automatically. If your"
+" provider needs custom IMAP/SMTP servers, set them under Advanced Settings."
+msgstr "Connectez-vous avec un compte de messagerie existant. Pour la plupart des"
+" fournisseurs, l'adresse et le mot de passe suffisent : les serveurs sont"
+" configurés automatiquement. Si votre fournisseur a besoin de serveurs"
+" IMAP/SMTP personnalisés, définissez-les sous Paramètres avancés."
+
+#: src/classic_email_dialog.vala:85 src/classic_email_dialog.vala:147
+msgid "Password"
+msgstr "Mot de passe"
+
+#: src/classic_email_dialog.vala:90
+msgid "Advanced Settings"
+msgstr "Paramètres avancés"
+
+#: src/classic_email_dialog.vala:101
+msgid "Sometimes IMAP needs to be enabled in the web interface of your provider"
+" first."
+msgstr "Parfois, IMAP doit d'abord être activé dans l'interface Web de votre"
+" fournisseur."
+
+#: src/classic_email_dialog.vala:110
+msgid "Save & Reconnect"
+msgstr "Enregistrer et se reconnecter"
+
+#: src/classic_email_dialog.vala:110
+msgid "Sign In"
+msgstr "Se connecter"
+
+#: src/classic_email_dialog.vala:131
+msgid "Inbox (IMAP)"
+msgstr "Boîte de réception (IMAP)"
+
+#: src/classic_email_dialog.vala:132 src/classic_email_dialog.vala:134
+#: src/classic_email_dialog.vala:148 src/classic_email_dialog.vala:157
+#: src/classic_email_dialog.vala:183 src/classic_email_dialog.vala:191
+#: src/settings_dialog.vala:430
+msgid "Automatic"
+msgstr "Automatique"
+
+#: src/classic_email_dialog.vala:133 src/classic_email_dialog.vala:143
+msgid "Login name"
+msgstr "Nom de connexion"
+
+#: src/classic_email_dialog.vala:137 src/classic_email_dialog.vala:151
+msgid "Port"
+msgstr "Port"
+
+#: src/classic_email_dialog.vala:139 src/classic_email_dialog.vala:153
+msgid "Security"
+msgstr "Sécurité"
+
+#: src/classic_email_dialog.vala:141
+msgid "Outbox (SMTP)"
+msgstr "Boîte d'envoi (SMTP)"
+
+#: src/classic_email_dialog.vala:142 src/classic_email_dialog.vala:145
+msgid "Same as IMAP"
+msgstr "Identique à IMAP"
+
+#: src/classic_email_dialog.vala:155
+msgid "Certificates"
+msgstr "Certificats"
+
+#: src/classic_email_dialog.vala:157
+msgid "Strict"
+msgstr "Stricte"
+
+#: src/classic_email_dialog.vala:157
+msgid "Accept invalid certificates"
+msgstr "Accepter les certificats invalides"
+
+#: src/classic_email_dialog.vala:158
+msgid "Validation"
+msgstr "Validation"
+
+#: src/classic_email_dialog.vala:191
+msgid "Plain (no encryption)"
+msgstr "Non chiffré (aucun chiffrement)"
+
+#: src/classic_email_dialog.vala:266
+msgid "Please enter a valid email address."
+msgstr "Veuillez saisir une adresse e-mail valide."
+
+#: src/classic_email_dialog.vala:270
+msgid "Please enter your password."
+msgstr "Veuillez entrer votre mot de passe."
+
+#: src/classic_email_dialog.vala:284
+msgid "Ports must be numbers between 1 and 65535."
+msgstr "Les ports doivent être des nombres compris entre 1 et 65 535."
+
+#: src/classic_email_dialog.vala:309
+#, c-format
+msgid "Configuring %s…"
+msgstr "Configuration de %s…"
+
+#. Keep the dialog open so the entered settings survive a
+#. failed attempt (wrong password, typo in a server, …).
+#: src/classic_email_dialog.vala:350
+msgid "Configuration failed: "
+msgstr "Échec de la configuration : "
+
+#: src/classic_email_dialog.vala:372
+msgid "Configuring…"
+msgstr "Configuration…"
+
+#: src/compose_bar.vala:40
+msgid "Type a message"
+msgstr "Tapez un message"
+
+#: src/compose_bar.vala:41
+msgid "Type a reply"
+msgstr "Tapez une réponse"
+
+#: src/compose_bar.vala:173
+msgid "Cancel reply"
+msgstr "Annuler la réponse"
+
+#: src/compose_bar.vala:221 src/compose_bar.vala:282
+msgid "Remove attachment"
+msgstr "Retirer la pièce jointe"
+
+#: src/compose_bar.vala:236
+msgid "Long message: recipients get a shortened preview with a “Show Full Message”"
+" button, and it cannot be edited after sending"
+msgstr "Message long : les destinataires reçoivent un aperçu raccourci avec un"
+" bouton « Afficher le message complet », et il ne peut pas être modifié"
+" après l'envoi."
+
+#: src/compose_bar.vala:253
+msgid "Attach file"
+msgstr "Joindre un fichier"
+
+#: src/compose_bar.vala:262
+msgid "Insert emoji"
+msgstr "Insérer un emoji"
+
+#: src/compose_bar.vala:277 src/message_actions.vala:250
+#: src/sticker_manager_dialog.vala:281
+msgid "Emoji picker unavailable"
+msgstr "Sélecteur d'emoji indisponible"
+
+#: src/compose_bar.vala:289
+msgid "Cancel editing"
+msgstr "Annuler la modification"
+
+#: src/compose_bar.vala:364
+msgid "Send message"
+msgstr "Envoyer un message"
+
+#: src/compose_bar.vala:372
+msgid "Send a sticker"
+msgstr "Envoyer un autocollant"
+
+#: src/compose_bar.vala:382
+msgid "Record a voice message"
+msgstr "Enregistrer un message vocal"
+
+#: src/compose_bar.vala:402
+msgid "Cancel voice message"
+msgstr "Annuler le message vocal"
+
+#: src/compose_bar.vala:407 src/compose_bar.vala:901
+msgid "Preview voice message"
+msgstr "Aperçu du message vocal"
+
+#: src/compose_bar.vala:418 src/compose_bar.vala:862
+msgid "Stop recording"
+msgstr "Arrêter l'enregistrement"
+
+#: src/compose_bar.vala:422 src/compose_bar.vala:976
+#: src/message_actions.vala:107
+msgid "Transcribe"
+msgstr "Transcrire"
+
+#: src/compose_bar.vala:426
+msgid "Transcribe the recording into the message text"
+msgstr "Transcrire l'enregistrement dans le texte du message"
+
+#: src/compose_bar.vala:432
+msgid "Send voice message"
+msgstr "Envoyer un message vocal"
+
+#: src/compose_bar.vala:880
+msgid "Finishing recording…"
+msgstr "Fin de l'enregistrement…"
+
+#: src/compose_bar.vala:943
+msgid "Transcription is unavailable"
+msgstr "La transcription n'est pas disponible"
+
+#: src/compose_bar.vala:970
+msgid "No speech detected; the voice message is still attached"
+msgstr "Aucune parole détectée ; le message vocal est toujours joint"
+
+#: src/compose_bar.vala:1022
+msgid "Recording failed: "
+msgstr "L'enregistrement a échoué : "
+
+#: src/compose_bar.vala:1067 src/compose_bar.vala:1222
+#, c-format
+msgid "%d attachments"
+msgstr "%d pièces jointes"
+
+#: src/compose_bar.vala:1068 src/compose_bar.vala:1223
+#, c-format
+msgid "%s + %d more"
+msgstr "%s + %d de plus"
+
+#: src/compose_bar.vala:1108
+msgid "Link preview"
+msgstr "Aperçu du lien"
+
+#: src/compose_bar.vala:1287 src/vcard_preview.vala:35
+#: src/vcard_preview.vala:49
+msgid "vCard contact"
+msgstr "Contact vCard"
+
+#: src/compose_bar.vala:1498
+msgid "Edit message…"
+msgstr "Modifier le message…"
+
+#: src/compose_bar.vala:1595 src/message_details_dialog.vala:246
+msgid "Message"
+msgstr "Message"
+
+#: src/compose_bar.vala:1650
+msgid "Attach File…"
+msgstr "Joindre un fichier…"
+
+#: src/compose_bar.vala:1653
+msgid "Share Contact…"
+msgstr "Partager le contact…"
+
+#: src/compose_bar.vala:1680
+msgid "Select files to attach"
+msgstr "Sélectionner les fichiers à joindre"
+
+#: src/contact_picker_dialog.vala:48
+msgid "Select Destination"
+msgstr "Sélectionner une destination"
+
+#: src/contact_picker_dialog.vala:48
+msgid "Select Contact"
+msgstr "Sélectionner un contact"
+
+#: src/contact_picker_dialog.vala:58
+msgid "Open vCard…"
+msgstr "Ouvrir la vCard…"
+
+#: src/contact_picker_dialog.vala:74
+msgid "Destination account"
+msgstr "Compte de destination"
+
+#: src/contact_picker_dialog.vala:82
+msgid "Search chats, contacts or enter email…"
+msgstr "Rechercher des discussions, des contacts ou saisir un e-mail…"
+
+#: src/contact_picker_dialog.vala:83
+msgid "Search or enter email…"
+msgstr "Rechercher ou saisir un e-mail…"
+
+#: src/contact_picker_dialog.vala:85
+msgid "Search contacts…"
+msgstr "Rechercher des contacts…"
+
+#: src/contact_picker_dialog.vala:118
+msgid "Contacts"
+msgstr "Contacts"
+
+#: src/contact_picker_dialog.vala:176 src/window.vala:2872
+#, c-format
+msgid "Account #%d"
+msgstr "Compte n°%d"
+
+#: src/contact_picker_dialog.vala:266
+msgid "Failed to load contacts: "
+msgstr "Échec du chargement des contacts : "
+
+#: src/contact_picker_dialog.vala:346
+#, c-format
+msgid "Start chat with %s"
+msgstr "Démarrer une discussion avec %s"
+
+#: src/conversation_media_bar.vala:70
+msgid "Playback options"
+msgstr "Options de lecture"
+
+#: src/conversation_media_bar.vala:78
+msgid "Previous voice message"
+msgstr "Message vocal précédent"
+
+#: src/conversation_media_bar.vala:82
+msgid "Next voice message"
+msgstr "Message vocal suivant"
+
+#: src/conversation_media_bar.vala:86 src/conversation_media_bar.vala:94
+#: src/conversation_media_bar.vala:97 src/conversation_media_bar.vala:262
+msgid "Playback speed"
+msgstr "Vitesse de lecture"
+
+#: src/conversation_media_bar.vala:127
+msgid "Close player"
+msgstr "Fermer le joueur"
+
+#: src/conversation_media_bar.vala:234
+msgid "Drag to seek"
+msgstr "Faites glisser pour vous déplacer dans l'audio"
+
+#: src/conversation_media_bar.vala:236
+msgid "Seeking is unavailable with the system audio player"
+msgstr "Le déplacement dans l'audio n'est pas disponible avec le lecteur audio du"
+" système"
+
+#: src/conversation_media_bar.vala:237
+msgid "Seeking will be available after the audio loads"
+msgstr "Le déplacement dans l'audio sera disponible une fois l'audio chargé"
+
+#: src/conversation_media_bar.vala:263
+msgid "Install GstPlay, mpv, or ffplay to change playback speed"
+msgstr "Installez GstPlay, mpv ou ffplay pour modifier la vitesse de lecture"
+
+#: src/conversation_media_bar.vala:309
+msgid "Sent "
+msgstr "Envoyé "
+
+#: src/conversation_view.vala:437
+msgid "Unread messages. "
+msgstr "Messages non lus. "
+
+#: src/conversation_view.vala:668
+msgid "Search in conversation…"
+msgstr "Rechercher dans la conversation…"
+
+#: src/conversation_view.vala:677
+msgid "Previous match (Shift+Enter)"
+msgstr "Correspondance précédente (Maj+Entrée)"
+
+#: src/conversation_view.vala:679
+msgid "Next match (Enter)"
+msgstr "Correspondance suivante (Entrée)"
+
+#: src/conversation_view.vala:681
+msgid "Close search (Escape)"
+msgstr "Fermer la recherche (Échap)"
+
+#: src/conversation_view.vala:751 src/conversation_view.vala:2324
+msgid "Loading…"
+msgstr "Chargement…"
+
+#: src/conversation_view.vala:939
+msgid "Failed to load voice message: "
+msgstr "Échec du chargement du message vocal : "
+
+#: src/conversation_view.vala:1061 src/gallery_dialog.vala:293
+#: src/message_actions.vala:124 src/message_details_dialog.vala:353
+#: src/sticker_manager_dialog.vala:339
+msgid "Delete…"
+msgstr "Supprimer…"
+
+#: src/conversation_view.vala:1070 src/message_row.vala:727
+msgid "Forward"
+msgstr "Transférer"
+
+#: src/conversation_view.vala:1119
+msgid "Accept"
+msgstr "Accepter"
+
+#: src/conversation_view.vala:1139
+msgid "Accept this group invitation to reply, or delete the request."
+msgstr "Acceptez cette invitation de groupe pour répondre ou supprimez la demande."
+
+#: src/conversation_view.vala:1140
+msgid "Accept this chat request, or block it and keep its history."
+msgstr "Acceptez cette demande de discussion, ou bloquez-la et conservez son"
+" historique."
+
+#: src/conversation_view.vala:1264
+msgid "Failed to accept request: "
+msgstr "Échec de l'acceptation de la demande : "
+
+#: src/conversation_view.vala:1289
+msgid "Could not dismiss request: "
+msgstr "Impossible de rejeter la demande : "
+
+#: src/conversation_view.vala:1495 src/search_results_view.vala:51
+msgid "Searching…"
+msgstr "Recherche…"
+
+#: src/conversation_view.vala:1496
+msgid "Search failed"
+msgstr "La recherche a échoué"
+
+#: src/conversation_view.vala:1498
+msgid "No matches"
+msgstr "Aucune correspondance"
+
+#: src/conversation_view.vala:1499 src/gallery_dialog.vala:1515
+#, c-format
+msgid "%d of %d"
+msgstr "%d sur %d"
+
+#: src/conversation_view.vala:1593 src/conversation_view.vala:1619
+msgid "Full message unavailable"
+msgstr "Message complet indisponible"
+
+#: src/conversation_view.vala:1596 src/conversation_view.vala:1621
+msgid "Full message failed: "
+msgstr "Impossible d’ouvrir le message complet : "
+
+#: src/conversation_view.vala:1993 src/conversation_view.vala:2179
+msgid "Failed to load messages: "
+msgstr "Échec du chargement des messages : "
+
+#: src/conversation_view.vala:2161
+msgid "Failed to load earlier messages: "
+msgstr "Échec du chargement des messages précédents : "
+
+#: src/conversation_view.vala:2229
+msgid "Failed to load message: "
+msgstr "Échec du chargement du message : "
+
+#: src/conversation_view.vala:2245 src/window.vala:2275
+msgid "Message is no longer available"
+msgstr "Le message n'est plus disponible"
+
+#: src/conversation_view.vala:2455
+msgid "Failed to load app: "
+msgstr "Échec du chargement de l'application : "
+
+#: src/conversation_view.vala:2461
+msgid "The app file is not downloaded"
+msgstr "Le fichier de l'application n'est pas téléchargé"
+
+#: src/conversation_view.vala:2544
+msgid "Send failed: "
+msgstr "Échec de l'envoi : "
+
+#: src/conversation_view.vala:2609
+msgid "Save or send your draft before backing up with this Chatmail Core version"
+msgstr "Enregistrez ou envoyez votre brouillon avant de sauvegarder avec cette"
+" version de Chatmail Core"
+
+#: src/conversation_view.vala:2616
+msgid "Could not save a draft. Your conversation has been kept open; try again"
+" before backing up."
+msgstr "Impossible d'enregistrer un brouillon. Votre conversation est restée"
+" ouverte ; réessayez avant de sauvegarder."
+
+#: src/conversation_view.vala:2708 src/window.vala:2121
+msgid "Attach failed: cannot attach here"
+msgstr "Échec de l'attachement : impossible d'attacher ici"
+
+#: src/conversation_view.vala:2713
+msgid "Attach failed: file not found"
+msgstr "Échec de la pièce jointe : fichier introuvable"
+
+#: src/conversation_view.vala:2727 src/window.vala:2107
+msgid "Attach failed: "
+msgstr "Échec de la pièce jointe : "
+
+#: src/conversation_view.vala:2950 src/gallery_dialog.vala:920
+msgid "File not available"
+msgstr "Fichier non disponible"
+
+#: src/conversation_view.vala:2986
+msgid "Preview failed: "
+msgstr "Échec de l'aperçu : "
+
+#: src/conversation_view.vala:2996
+msgid "File is empty"
+msgstr "Le fichier est vide"
+
+#: src/file_drop.vala:164
+msgid "unsupported drop data"
+msgstr "données de dépôt non prises en charge"
+
+#: src/file_drop.vala:194
+msgid "file has no local path"
+msgstr "le fichier n'a pas de chemin local"
+
+#: src/full_message_dialog.vala:39
+#, c-format
+msgid "Message %d"
+msgstr "Message %d"
+
+#: src/full_message_dialog.vala:79
+msgid "Edit message"
+msgstr "Modifier le message"
+
+#: src/full_message_dialog.vala:172 src/full_message_dialog.vala:181
+msgid "Reading settings"
+msgstr "Paramètres de lecture"
+
+#: src/full_message_dialog.vala:187
+msgid "Text size"
+msgstr "Taille du texte"
+
+#: src/full_message_dialog.vala:221
+msgid "Render Markdown"
+msgstr "Afficher le Markdown"
+
+#: src/full_message_dialog.vala:226
+msgid "Format headings, emphasis, code, and links"
+msgstr "Mettre en forme les titres, les emphases, le code et les liens"
+
+#: src/full_message_dialog.vala:269 src/message_details_dialog.vala:179
+msgid "Edit Message"
+msgstr "Modifier le message"
+
+#: src/full_message_dialog.vala:316 src/message_details_dialog.vala:560
+msgid "Saving…"
+msgstr "Enregistrement…"
+
+#: src/full_message_dialog.vala:330 src/full_message_dialog.vala:332
+#: src/message_actions.vala:409 src/message_details_dialog.vala:572
+#: src/message_details_dialog.vala:574
+msgid "Edit failed: "
+msgstr "Échec de la modification : "
+
+#: src/gallery_dialog.vala:116 src/gallery_dialog.vala:217
+msgid "Apps and Media"
+msgstr "Applications et médias"
+
+#: src/gallery_dialog.vala:139 src/ui_helpers.vala:460
+msgid "Images"
+msgstr "Images"
+
+#: src/gallery_dialog.vala:143
+msgid "No Images"
+msgstr "Aucune image"
+
+#: src/gallery_dialog.vala:144
+msgid "Images shared in this chat will appear here"
+msgstr "Les images partagées dans cette discussion apparaîtront ici"
+
+#: src/gallery_dialog.vala:145
+msgid "Save all images to a folder…"
+msgstr "Enregistrer toutes les images dans un dossier…"
+
+#: src/gallery_dialog.vala:148 src/sticker_manager_dialog.vala:24
+#: src/window.vala:3462
+msgid "Stickers"
+msgstr "Autocollants"
+
+#: src/gallery_dialog.vala:152
+msgid "No Stickers"
+msgstr "Aucun autocollant"
+
+#: src/gallery_dialog.vala:153
+msgid "Stickers shared in this chat will appear here"
+msgstr "Les autocollants partagés dans cette discussion apparaîtront ici"
+
+#: src/gallery_dialog.vala:154
+msgid "Save all stickers to a folder…"
+msgstr "Enregistrer tous les autocollants dans un dossier…"
+
+#: src/gallery_dialog.vala:158 src/message_details_dialog.vala:640
+msgid "Video"
+msgstr "Vidéo"
+
+#: src/gallery_dialog.vala:161
+msgid "No Videos"
+msgstr "Aucune vidéo"
+
+#: src/gallery_dialog.vala:162
+msgid "Videos shared in this chat will appear here"
+msgstr "Les vidéos partagées dans cette discussion apparaîtront ici"
+
+#: src/gallery_dialog.vala:163
+msgid "Save all videos to a folder…"
+msgstr "Enregistrer toutes les vidéos dans un dossier…"
+
+#: src/gallery_dialog.vala:166 src/gallery_dialog.vala:1090
+#: src/message_details_dialog.vala:641
+msgid "Audio"
+msgstr "Audio"
+
+#: src/gallery_dialog.vala:169
+msgid "No Audio"
+msgstr "Aucun audio"
+
+#: src/gallery_dialog.vala:170
+msgid "Audio files and voice messages will appear here"
+msgstr "Les fichiers audio et les messages vocaux apparaîtront ici"
+
+#: src/gallery_dialog.vala:171
+msgid "Save all audio files to a folder…"
+msgstr "Enregistrer tous les fichiers audio dans un dossier…"
+
+#: src/gallery_dialog.vala:174
+msgid "Files"
+msgstr "Fichiers"
+
+#: src/gallery_dialog.vala:177
+msgid "No Files"
+msgstr "Aucun fichier"
+
+#: src/gallery_dialog.vala:178
+msgid "Documents and other files shared in this chat will appear here"
+msgstr "Les documents et autres fichiers partagés dans cette discussion apparaîtront"
+" ici"
+
+#: src/gallery_dialog.vala:179
+msgid "Save all files to a folder…"
+msgstr "Enregistrer tous les fichiers dans un dossier…"
+
+#: src/gallery_dialog.vala:183 src/settings_dialog.vala:660
+msgid "Links"
+msgstr "Liens"
+
+#: src/gallery_dialog.vala:186
+msgid "No Links"
+msgstr "Aucun lien"
+
+#: src/gallery_dialog.vala:187
+msgid "Links shared in this chat will appear here"
+msgstr "Les liens partagés dans cette discussion apparaîtront ici"
+
+#: src/gallery_dialog.vala:188 src/gallery_dialog.vala:1437
+msgid "Save all to a folder…"
+msgstr "Tout enregistrer dans un dossier…"
+
+#: src/gallery_dialog.vala:192 src/webxdc_manager_dialog.vala:60
+#: src/webxdc_manager_dialog.vala:113 src/window.vala:3463
+msgid "Apps"
+msgstr "Applications"
+
+#: src/gallery_dialog.vala:195
+msgid "No Apps"
+msgstr "Aucune application"
+
+#: src/gallery_dialog.vala:196
+msgid "Delta Chat apps shared in this chat will appear here"
+msgstr "Les applications Delta Chat partagées dans cette discussion apparaîtront ici"
+
+#: src/gallery_dialog.vala:197
+msgid "Save all apps to a folder…"
+msgstr "Enregistrer toutes les applications dans un dossier…"
+
+#: src/gallery_dialog.vala:251
+msgid "More"
+msgstr "Plus"
+
+#: src/gallery_dialog.vala:286 src/gallery_dialog.vala:1335
+#: src/message_actions.vala:53 src/message_details_dialog.vala:360
+#: src/webxdc_bar.vala:169
+msgid "Forward…"
+msgstr "Transférer…"
+
+#: src/gallery_dialog.vala:290
+msgid "Save…"
+msgstr "Enregistrer…"
+
+#: src/gallery_dialog.vala:294
+msgid "Delete selected messages and their attachments"
+msgstr "Supprimer les messages sélectionnés et leurs pièces jointes"
+
+#: src/gallery_dialog.vala:509
+#, c-format
+msgid "%u message selected"
+msgid_plural "%u messages selected"
+msgstr[0] "%u message sélectionné"
+msgstr[1] "%u messages sélectionnés"
+
+#: src/gallery_dialog.vala:670
+msgid "Could not load media: "
+msgstr "Impossible de charger le média : "
+
+#: src/gallery_dialog.vala:1076 src/message_actions.vala:295
+#: src/message_details_dialog.vala:492 src/message_details_dialog.vala:520
+#: src/message_row.vala:2248 src/pinned_messages_manager.vala:137
+#: src/pinned_messages_manager.vala:146 src/webxdc.vala:356
+msgid "You"
+msgstr "Vous"
+
+#: src/gallery_dialog.vala:1090
+msgid "Voice message"
+msgstr "Message vocal"
+
+#: src/gallery_dialog.vala:1109
+#, c-format
+msgid "%s (+%d more)"
+msgstr "%s (+%d de plus)"
+
+#: src/gallery_dialog.vala:1191 src/webxdc_manager_dialog.vala:211
+#: src/window.vala:2385
+msgid "App"
+msgstr "Application"
+
+#: src/gallery_dialog.vala:1228 src/webxdc_manager_dialog.vala:786
+msgid "Could not open link: "
+msgstr "Impossible d'ouvrir le lien : "
+
+#: src/gallery_dialog.vala:1307
+msgid "Open Link"
+msgstr "Ouvrir le lien"
+
+#: src/gallery_dialog.vala:1310 src/profile_dialog.vala:1133
+msgid "Copy Link"
+msgstr "Copier le lien"
+
+#: src/gallery_dialog.vala:1313
+msgid "Link copied"
+msgstr "Lien copié"
+
+#: src/gallery_dialog.vala:1327 src/message_actions.vala:96
+msgid "Open with System App"
+msgstr "Ouvrir avec l'application système"
+
+#: src/gallery_dialog.vala:1341
+msgid "Select…"
+msgstr "Sélectionner…"
+
+#: src/gallery_dialog.vala:1346
+msgid "View in Conversation"
+msgstr "Afficher dans une conversation"
+
+#: src/gallery_dialog.vala:1374 src/message_actions.vala:116
+msgid "Add Sticker…"
+msgstr "Ajouter un autocollant…"
+
+#: src/gallery_dialog.vala:1382
+msgid "Delete Message…"
+msgstr "Supprimer le message…"
+
+#: src/gallery_dialog.vala:1414
+#, c-format
+msgid "%d message deleted"
+msgid_plural "%d messages deleted"
+msgstr[0] "%d message supprimé"
+msgstr[1] "%d messages supprimés"
+
+#: src/gallery_dialog.vala:1463
+msgid "No downloaded files to save"
+msgstr "Aucun fichier téléchargé à enregistrer"
+
+#: src/gallery_dialog.vala:1467
+msgid "Select Folder"
+msgstr "Sélectionner un dossier"
+
+#: src/gallery_dialog.vala:1476
+msgid "Folder selection failed: "
+msgstr "La sélection du dossier a échoué : "
+
+#: src/gallery_dialog.vala:1495
+msgid "Saving Files"
+msgstr "Enregistrement des fichiers"
+
+#: src/gallery_dialog.vala:1536
+#, c-format
+msgid "Saving cancelled — %d file saved"
+msgid_plural "Saving cancelled — %d files saved"
+msgstr[0] "Enregistrement annulé – %d fichier enregistré"
+msgstr[1] "Enregistrement annulé – %d fichiers enregistrés"
+
+#: src/gallery_dialog.vala:1539
+#, c-format
+msgid "Saved %d file"
+msgid_plural "Saved %d files"
+msgstr[0] "%d fichier enregistré"
+msgstr[1] "%d fichiers enregistrés"
+
+#: src/gallery_dialog.vala:1541
+#, c-format
+msgid ", %d failed"
+msgstr ", %d en échec"
+
+#: src/gallery_dialog.vala:1542
+#, c-format
+msgid ", %d not downloaded"
+msgstr ", %d non téléchargés"
+
+#: src/image_viewer.vala:184
+msgid "Cannot open image: "
+msgstr "Impossible d'ouvrir l'image : "
+
+#: src/image_viewer.vala:204
+msgid "Save image"
+msgstr "Enregistrer l'image"
+
+#: src/localization.vala:20
+msgid "System Language"
+msgstr "Langue du système"
+
+#: src/message_actions.vala:49 src/message_details_dialog.vala:367
+#: src/message_row.vala:726
+msgid "Reply"
+msgstr "Répondre"
+
+#: src/message_actions.vala:65
+msgid "Edit"
+msgstr "Modifier"
+
+#: src/message_actions.vala:71 src/message_details_dialog.vala:282
+#: src/message_details_dialog.vala:302
+msgid "Retry"
+msgstr "Réessayer"
+
+#: src/message_actions.vala:78
+msgid "Select Messages"
+msgstr "Sélectionner des messages"
+
+#: src/message_actions.vala:83
+msgid "Details..."
+msgstr "Détails..."
+
+#: src/message_actions.vala:91
+msgid "Save file"
+msgstr "Enregistrer le fichier"
+
+#: src/message_actions.vala:159
+msgid "More emojis…"
+msgstr "Plus d'emoji…"
+
+#: src/message_actions.vala:166 src/message_actions.vala:177
+msgid "Remove reaction"
+msgstr "Supprimer la réaction"
+
+#: src/message_actions.vala:166 src/message_row.vala:725
+msgid "React"
+msgstr "Réagir"
+
+#: src/message_actions.vala:221
+msgid "Reaction failed: "
+msgstr "La réaction a échoué : "
+
+#: src/message_actions.vala:242
+msgid "Could not refresh reactions: "
+msgstr "Impossible d'actualiser les réactions : "
+
+#: src/message_actions.vala:296 src/pinned_messages_manager.vala:177
+msgid "(attachment)"
+msgstr "(pièce jointe)"
+
+#: src/message_actions.vala:319
+msgid "Forward To"
+msgstr "Transférer à"
+
+#: src/message_actions.vala:356
+msgid "Message forwarded"
+msgstr "Message transféré"
+
+#: src/message_actions.vala:356
+msgid "Messages forwarded"
+msgstr "Messages transférés"
+
+#: src/message_actions.vala:358 src/message_actions.vala:397
+msgid "Forward failed: "
+msgstr "Échec du transfert : "
+
+#: src/message_actions.vala:435
+msgid "Could not refresh message: "
+msgstr "Impossible d'actualiser le message : "
+
+#: src/message_actions.vala:449
+msgid "Could not retry message: "
+msgstr "Impossible de renvoyer le message : "
+
+#: src/message_details_dialog.vala:35
+msgid "Message Details"
+msgstr "Détails du message"
+
+#: src/message_details_dialog.vala:116
+msgid "Timer not started"
+msgstr "La minuterie n'a pas démarré"
+
+#: src/message_details_dialog.vala:117 src/message_details_dialog.vala:266
+#: src/message_details_dialog.vala:610 src/message_details_dialog.vala:623
+#: src/webxdc_manager_dialog.vala:331
+msgid "Unknown"
+msgstr "Inconnu"
+
+#. Older engines may not provide this metadata. Do not
+#. infer expiry from the chat's timer or the sent date.
+#: src/message_details_dialog.vala:123
+msgid "Expiry information unavailable"
+msgstr "Informations d'expiration indisponibles"
+
+#: src/message_details_dialog.vala:139
+msgid "Show contact details"
+msgstr "Afficher les détails du contact"
+
+#: src/message_details_dialog.vala:164
+msgid "Outgoing message"
+msgstr "Message sortant"
+
+#: src/message_details_dialog.vala:164
+msgid "Incoming message"
+msgstr "Message entrant"
+
+#: src/message_details_dialog.vala:220
+msgid "Reactions"
+msgstr "Réactions"
+
+#: src/message_details_dialog.vala:225
+msgid "No reactions"
+msgstr "Aucune réaction"
+
+#: src/message_details_dialog.vala:225
+msgid "Nobody has reacted to this message yet."
+msgstr "Personne n'a encore réagi à ce message."
+
+#: src/message_details_dialog.vala:249
+msgid "Message ID"
+msgstr "Identifiant du message"
+
+#: src/message_details_dialog.vala:250
+msgid "Chat ID"
+msgstr "Identifiant de discussion"
+
+#: src/message_details_dialog.vala:251
+msgid "Sent"
+msgstr "Envoyé"
+
+#: src/message_details_dialog.vala:253
+msgid "Expires"
+msgstr "Expire"
+
+#: src/message_details_dialog.vala:257
+msgid "Direction"
+msgstr "Direction"
+
+#: src/message_details_dialog.vala:257
+msgid "Outgoing"
+msgstr "Sortant"
+
+#: src/message_details_dialog.vala:257
+msgid "Incoming"
+msgstr "Entrant"
+
+#: src/message_details_dialog.vala:258
+msgid "Delivery"
+msgstr "État de distribution"
+
+#: src/message_details_dialog.vala:260 src/ui_helpers.vala:73
+msgid "Error"
+msgstr "Erreur"
+
+#: src/message_details_dialog.vala:263
+msgid "Type"
+msgstr "Type"
+
+#: src/message_details_dialog.vala:264
+msgid "Flags"
+msgstr "Indicateurs"
+
+#: src/message_details_dialog.vala:265
+msgid "Sender contact ID"
+msgstr "Identifiant du contact de l'expéditeur"
+
+#: src/message_details_dialog.vala:270
+msgid "Sender address"
+msgstr "Adresse de l'expéditeur"
+
+#: src/message_details_dialog.vala:274
+msgid "Override sender"
+msgstr "Remplacer l'expéditeur"
+
+#: src/message_details_dialog.vala:278
+msgid "Download state"
+msgstr "État du téléchargement"
+
+#: src/message_details_dialog.vala:294
+msgid "Retrying…"
+msgstr "Nouvelle tentative…"
+
+#: src/message_details_dialog.vala:309
+msgid "Attachment"
+msgstr "Pièce jointe"
+
+#: src/message_details_dialog.vala:313
+msgid "File name"
+msgstr "Nom du fichier"
+
+#: src/message_details_dialog.vala:316
+msgid "MIME type"
+msgstr "Type MIME"
+
+#: src/message_details_dialog.vala:319
+msgid "Size"
+msgstr "Taille"
+
+#: src/message_details_dialog.vala:322
+msgid "Local path"
+msgstr "Chemin local"
+
+#: src/message_details_dialog.vala:323
+msgid "Local copy"
+msgstr "Copie locale"
+
+#: src/message_details_dialog.vala:324 src/settings_dialog.vala:402
+msgid "Available"
+msgstr "Disponible"
+
+#: src/message_details_dialog.vala:324 src/message_details_dialog.vala:629
+msgid "Not downloaded"
+msgstr "Non téléchargé"
+
+#: src/message_details_dialog.vala:332
+msgid "Reply Context"
+msgstr "Contexte de la réponse"
+
+#: src/message_details_dialog.vala:336
+msgid "Quoted message ID"
+msgstr "ID du message cité"
+
+#: src/message_details_dialog.vala:340
+msgid "Quoted sender"
+msgstr "Expéditeur cité"
+
+#: src/message_details_dialog.vala:343
+msgid "Quoted text"
+msgstr "Texte cité"
+
+#: src/message_details_dialog.vala:407 src/message_details_dialog.vala:654
+#: src/settings_dialog.vala:118 src/settings_dialog.vala:134
+msgid "None"
+msgstr "Aucun"
+
+#: src/message_details_dialog.vala:415 src/message_row.vala:2207
+#, c-format
+msgid "%d reaction"
+msgid_plural "%d reactions"
+msgstr[0] "%d réaction"
+msgstr[1] "%d réactions"
+
+#: src/message_details_dialog.vala:511 src/message_row.vala:2260
+#: src/message_row.vala:2273
+#, c-format
+msgid "Contact %d"
+msgstr "Contact %d"
+
+#: src/message_details_dialog.vala:512 src/message_row.vala:2274
+msgid "Unknown user"
+msgstr "Utilisateur inconnu"
+
+#: src/message_details_dialog.vala:533
+msgid "Unknown sender"
+msgstr "Expéditeur inconnu"
+
+#: src/message_details_dialog.vala:568
+msgid "Saved"
+msgstr "Enregistré"
+
+#: src/message_details_dialog.vala:617
+msgid "Received"
+msgstr "Reçu"
+
+#: src/message_details_dialog.vala:619 src/message_row.vala:1351
+msgid "Read"
+msgstr "Lu"
+
+#: src/message_details_dialog.vala:620 src/message_row.vala:1355
+msgid "Delivered"
+msgstr "Livré"
+
+#: src/message_details_dialog.vala:621
+msgid "Pending"
+msgstr "En attente"
+
+#: src/message_details_dialog.vala:622
+msgid "Draft"
+msgstr "Brouillon"
+
+#: src/message_details_dialog.vala:623
+#, c-format
+msgid "State %d"
+msgstr "État %d"
+
+#: src/message_details_dialog.vala:628
+msgid "Downloaded"
+msgstr "Téléchargé"
+
+#: src/message_details_dialog.vala:630
+msgid "Downloading…"
+msgstr "Téléchargement…"
+
+#: src/message_details_dialog.vala:631
+msgid "Download failed"
+msgstr "Le téléchargement a échoué"
+
+#: src/message_details_dialog.vala:637 src/message_details_dialog.vala:651
+#: src/message_row.vala:2291
+msgid "Info"
+msgstr "Info"
+
+#: src/message_details_dialog.vala:639
+msgid "Image"
+msgstr "Image"
+
+#: src/message_details_dialog.vala:642
+msgid "File"
+msgstr "Fichier"
+
+#: src/message_details_dialog.vala:643
+msgid "Text"
+msgstr "Texte"
+
+#: src/message_details_dialog.vala:648
+msgid "Forwarded"
+msgstr "Transféré"
+
+#: src/message_details_dialog.vala:649 src/message_row.vala:541
+msgid "Edited"
+msgstr "Modifié"
+
+#: src/message_details_dialog.vala:650 src/message_row.vala:1379
+msgid "Pinned"
+msgstr "Épinglé"
+
+#: src/message_details_dialog.vala:653
+msgid "Full message action"
+msgstr "Action du message complet"
+
+#: src/message_row.vala:470
+msgid "(edited)"
+msgstr "(édité)"
+
+#: src/message_row.vala:728
+msgid "Pin / Unpin"
+msgstr "Épingler / Désépingler"
+
+#: src/message_row.vala:729
+msgid "More actions"
+msgstr "Plus d'actions"
+
+#: src/message_row.vala:769
+msgid "Select message, "
+msgstr "Sélectionnez un message, "
+
+#: src/message_row.vala:796
+msgid "View contact card"
+msgstr "Afficher la fiche de contact"
+
+#: src/message_row.vala:846
+msgid "Webxdc app options"
+msgstr "Options de l'application Webxdc"
+
+#: src/message_row.vala:865
+msgid "Webxdc app · download only"
+msgstr "Application Webxdc · téléchargement uniquement"
+
+#: src/message_row.vala:867
+msgid "Webxdc app · disabled in Settings"
+msgstr "Application Webxdc · désactivée dans les paramètres"
+
+#: src/message_row.vala:868
+msgid "Webxdc app · choose an action"
+msgstr "Application Webxdc · choisissez une action"
+
+#: src/message_row.vala:952
+#, c-format
+msgid "View profile for %s"
+msgstr "Afficher le profil de %s"
+
+#: src/message_row.vala:1203
+msgid "↪ Forwarded by "
+msgstr "↪ Transféré par "
+
+#: src/message_row.vala:1204
+msgid "↪ Forwarded"
+msgstr "↪ Transféré"
+
+#: src/message_row.vala:1219
+msgid "This message was edited"
+msgstr "Ce message a été modifié"
+
+#: src/message_row.vala:1248
+msgid "Play video"
+msgstr "Lire la vidéo"
+
+#: src/message_row.vala:1249 src/message_row.vala:1496
+msgid "Download attachment"
+msgstr "Télécharger la pièce jointe"
+
+#: src/message_row.vala:1347
+msgid "Sending failed"
+msgstr "L'envoi a échoué"
+
+#: src/message_row.vala:1359
+msgid "Sending…"
+msgstr "Envoi…"
+
+#: src/message_row.vala:1479
+msgid "Loading full message…"
+msgstr "Chargement du message complet…"
+
+#: src/message_row.vala:1481
+msgid "Downloading attachment..."
+msgstr "Téléchargement de la pièce jointe..."
+
+#: src/message_row.vala:1482
+msgid "Downloading full message..."
+msgstr "Téléchargement du message complet..."
+
+#: src/message_row.vala:1497
+msgid "Download full message"
+msgstr "Télécharger le message complet"
+
+#: src/message_row.vala:1499
+msgid "Collapse"
+msgstr "Réduire"
+
+#: src/message_row.vala:1500
+msgid "Expand"
+msgstr "Développer"
+
+#: src/message_row.vala:1515
+msgid "View full message"
+msgstr "Afficher le message complet"
+
+#: src/message_row.vala:1725
+msgid "Mark unchecked"
+msgstr "Marquer comme décoché"
+
+#: src/message_row.vala:1726
+msgid "Mark checked"
+msgstr "Marquer comme coché"
+
+#: src/message_row.vala:2107
+msgid "Show reactions"
+msgstr "Afficher les réactions"
+
+#: src/message_row.vala:2297
+msgid ", sending failed"
+msgstr ", l'envoi a échoué"
+
+#: src/message_row.vala:2298
+msgid ", read"
+msgstr ", lu"
+
+#: src/message_row.vala:2299
+msgid ", delivered"
+msgstr ", livré"
+
+#: src/message_row.vala:2300
+msgid ", sending"
+msgstr ", envoi"
+
+#: src/message_row.vala:2301
+msgid ", sent"
+msgstr ", envoyé"
+
+#: src/message_row.vala:2303
+msgid ", forwarded"
+msgstr ", transféré"
+
+#: src/message_row.vala:2304
+msgid ", edited"
+msgstr ", édité"
+
+#: src/message_row.vala:2307
+msgid ", replying to "
+msgstr ", en réponse à "
+
+#: src/message_row.vala:2308
+msgid "a message"
+msgstr "un message"
+
+#: src/message_row.vala:2317
+msgid "empty message"
+msgstr "message vide"
+
+#: src/message_row.vala:2320
+msgid ", reactions: "
+msgstr ", réactions : "
+
+#: src/message_row.vala:2326
+#, c-format
+msgid "contact %s"
+msgstr "contact %s"
+
+#: src/message_row.vala:2328
+#, c-format
+msgid "app %s"
+msgstr "application %s"
+
+#: src/message_row.vala:2331
+msgid "sticker"
+msgstr "autocollant"
+
+#: src/message_row.vala:2333
+msgid "photo"
+msgstr "photo"
+
+#: src/message_row.vala:2334
+msgid "video"
+msgstr "vidéo"
+
+#: src/message_row.vala:2335
+msgid "voice message"
+msgstr "message vocal"
+
+#: src/message_row.vala:2336
+msgid "audio"
+msgstr "audio"
+
+#: src/message_row.vala:2337
+#, c-format
+msgid "file %s"
+msgstr "fichier %s"
+
+#: src/message_row.vala:2352
+msgid "Unread messages"
+msgstr "Messages non lus"
+
+#: src/new_group_dialog.vala:20 src/window.vala:3459
+msgid "New Channel"
+msgstr "Nouveau canal"
+
+#: src/new_group_dialog.vala:20 src/window.vala:3458
+msgid "New Group"
+msgstr "Nouveau groupe"
+
+#: src/new_group_dialog.vala:28 src/sticker_manager_dialog.vala:115
+msgid "Create"
+msgstr "Créer"
+
+#: src/new_group_dialog.vala:47
+msgid "Set Avatar"
+msgstr "Définir l'avatar"
+
+#. Name
+#: src/new_group_dialog.vala:56
+msgid "Channel Name"
+msgstr "Nom du canal"
+
+#: src/new_group_dialog.vala:56
+msgid "Group Name"
+msgstr "Nom du groupe"
+
+#: src/new_group_dialog.vala:62
+msgid "My Channel"
+msgstr "Mon canal"
+
+#: src/new_group_dialog.vala:63
+msgid "My Group"
+msgstr "Mon groupe"
+
+#: src/new_group_dialog.vala:72
+msgid "Only you can write in a channel. Members read messages without seeing each"
+" other."
+msgstr "Vous seul pouvez écrire dans un canal. Les membres lisent les messages sans"
+" se voir."
+
+#: src/new_group_dialog.vala:84
+msgid "Members"
+msgstr "Membres"
+
+#. Add member button — opens contact picker
+#: src/new_group_dialog.vala:92
+msgid "Add Member…"
+msgstr "Ajouter un membre…"
+
+#: src/new_group_dialog.vala:198
+msgid "Select Channel Avatar"
+msgstr "Sélectionner l'avatar du canal"
+
+#: src/new_group_dialog.vala:198
+msgid "Select Group Avatar"
+msgstr "Sélectionner l'avatar du groupe"
+
+#: src/pinned_messages_manager.vala:84
+msgid "Failed to update pin: RPC is not connected"
+msgstr "Échec de la mise à jour de l'épinglage : RPC n'est pas connecté"
+
+#: src/platform_macos.m:421
+msgid "Microphone access is restricted on this Mac (Screen Time or a management"
+" profile)"
+msgstr "L'accès au microphone est restreint sur ce Mac (Screen Time ou un profil de"
+" gestion)"
+
+#: src/platform_macos.m:434
+msgid "Microphone access is turned off for Parla. Allow it in System Settings ›"
+" Privacy & Security › Microphone"
+msgstr "L'accès au microphone est désactivé pour Parla. Autorisez-le dans Paramètres"
+" système › Confidentialité et sécurité › Microphone"
+
+#: src/platform_macos.m:448
+msgid "No microphone is connected to this Mac"
+msgstr "Aucun microphone n'est connecté à ce Mac"
+
+#: src/platform_macos.m:466
+msgid "Could not set up the AAC encoder"
+msgstr "Impossible de configurer l'encodeur AAC"
+
+#: src/platform_macos.m:471
+msgid "Could not start capturing from the default microphone"
+msgstr "Impossible de démarrer la capture à partir du microphone par défaut"
+
+#. Stopped while the permission prompt was still open.
+#: src/platform_macos.m:483
+msgid "Recording stopped before the microphone was ready"
+msgstr "L'enregistrement s'est arrêté avant que le microphone ne soit prêt"
+
+#: src/platform_macos.m:495
+msgid "The microphone stopped delivering audio"
+msgstr "Le microphone a cessé de diffuser le son"
+
+#: src/platform_macos.m:496
+msgid "The voice message could not be written"
+msgstr "Le message vocal n'a pas pu être écrit"
+
+#: src/platform_macos.m:505
+msgid "The AAC encoder failed"
+msgstr "L'encodeur AAC est tombé en panne"
+
+#: src/profile_dialog.vala:96
+msgid "Profile"
+msgstr "Profil"
+
+#: src/profile_dialog.vala:108 src/profile_dialog.vala:1115
+msgid "Invite Code"
+msgstr "Code d'invitation"
+
+#: src/profile_dialog.vala:109
+msgid "Show a contact invite QR code"
+msgstr "Afficher le code QR d'une invitation à un contact"
+
+#: src/profile_dialog.vala:109
+msgid "Share your contact"
+msgstr "Partager votre contact"
+
+#: src/profile_dialog.vala:112
+msgid "Share or save your vCard"
+msgstr "Partager ou enregistrer votre vCard"
+
+#: src/profile_dialog.vala:112
+msgid "Share your contact as a VCF file"
+msgstr "Partager votre contact sous forme de fichier VCF"
+
+#: src/profile_dialog.vala:124 src/relay_picker.vala:241
+msgid "Relays"
+msgstr "Relais"
+
+#: src/profile_dialog.vala:125
+msgid "Manage chatmail relays for this profile"
+msgstr "Gérer les relais Chatmail pour ce profil"
+
+#: src/profile_dialog.vala:125
+msgid "Manage the servers used by this profile"
+msgstr "Gérer les serveurs utilisés par ce profil"
+
+#: src/profile_dialog.vala:128
+msgid "Add Second Device…"
+msgstr "Ajouter un deuxième appareil…"
+
+#: src/profile_dialog.vala:129
+msgid "Show a setup QR code for another device"
+msgstr "Afficher un code QR de configuration pour un autre appareil"
+
+#: src/profile_dialog.vala:130
+msgid "Use this profile on another device"
+msgstr "Utiliser ce profil sur un autre appareil"
+
+#: src/profile_dialog.vala:134 src/profile_dialog.vala:524
+msgid "Blocked Contacts"
+msgstr "Contacts bloqués"
+
+#: src/profile_dialog.vala:134
+msgid "Unblock contacts, channels and mailing lists"
+msgstr "Débloquer des contacts, des canaux et des listes de diffusion"
+
+#: src/profile_dialog.vala:135
+msgid "Manage blocked contacts for this profile"
+msgstr "Gérer les contacts bloqués pour ce profil"
+
+#: src/profile_dialog.vala:141
+msgid "Remove Profile…"
+msgstr "Supprimer le profil…"
+
+#: src/profile_dialog.vala:142
+msgid "Remove this profile from this device"
+msgstr "Supprimer ce profil de cet appareil"
+
+#: src/profile_dialog.vala:142
+msgid "Remove the profile and its messages from this device"
+msgstr "Supprimer le profil et ses messages de cet appareil"
+
+#: src/profile_dialog.vala:189
+msgid "Change Profile Picture…"
+msgstr "Changer la photo de profil…"
+
+#: src/profile_dialog.vala:212
+msgid "Name"
+msgstr "Nom"
+
+#: src/profile_dialog.vala:216
+msgid "About this profile"
+msgstr "À propos de ce profil"
+
+#: src/profile_dialog.vala:217
+msgid "Bio"
+msgstr "Biographie"
+
+#: src/profile_dialog.vala:223
+msgid "Email"
+msgstr "E-mail"
+
+#: src/profile_dialog.vala:258
+msgid "Make Default"
+msgstr "Définir par défaut"
+
+#: src/profile_dialog.vala:261
+msgid "Open This Profile When Parla Starts"
+msgstr "Ouvrir ce profil au démarrage de Parla"
+
+#: src/profile_dialog.vala:276
+msgid "Read Receipts"
+msgstr "Accusés de lecture"
+
+#: src/profile_dialog.vala:280
+msgid "Let contacts know when their messages have been read. This setting syncs to"
+" other devices using this profile."
+msgstr "Informez vos contacts lorsque leurs messages ont été lus. Ce paramètre se"
+" synchronise avec d'autres appareils utilisant ce profil."
+
+#: src/profile_dialog.vala:300 src/profile_dialog.vala:338
+#: src/settings_dialog.vala:917 src/settings_dialog.vala:918
+#: src/settings_dialog.vala:984 src/window.vala:3557
+msgid "No active profile"
+msgstr "Aucun profil actif"
+
+#: src/profile_dialog.vala:314
+msgid "Unable to read read receipt setting"
+msgstr "Impossible de lire le paramètre d'accusé de lecture"
+
+#: src/profile_dialog.vala:329
+msgid "Contacts can see when their messages have been read. This setting syncs to"
+" other devices using this profile."
+msgstr "Les contacts peuvent voir quand leurs messages ont été lus. Ce paramètre se"
+" synchronise avec d'autres appareils utilisant ce profil."
+
+#: src/profile_dialog.vala:330
+msgid "Read receipts are not sent. This setting syncs to other devices using this"
+" profile."
+msgstr "Les accusés de lecture ne sont pas envoyés. Ce paramètre se synchronise avec"
+" d'autres appareils utilisant ce profil."
+
+#: src/profile_dialog.vala:355
+msgid "Failed to save read receipt setting: "
+msgstr "Échec de l'enregistrement du paramètre d'accusé de lecture : "
+
+#: src/profile_dialog.vala:383
+msgid "This profile opens when Parla starts"
+msgstr "Ce profil s'ouvre au démarrage de Parla"
+
+#: src/profile_dialog.vala:384
+msgid "Open this profile automatically when Parla starts"
+msgstr "Ouvrir ce profil automatiquement au démarrage de Parla"
+
+#: src/profile_dialog.vala:391
+msgid "Storage and Connection"
+msgstr "Stockage et connexion"
+
+#: src/profile_dialog.vala:398
+msgid "Checking connection…"
+msgstr "Vérification de la connexion…"
+
+#: src/profile_dialog.vala:407
+msgid "Loading server quota…"
+msgstr "Chargement du quota du serveur…"
+
+#: src/profile_dialog.vala:414
+msgid "Refresh storage and connectivity"
+msgstr "Actualiser le stockage et la connectivité"
+
+#: src/profile_dialog.vala:421 src/profile_dialog.vala:670
+msgid "Storage Details"
+msgstr "Détails du stockage"
+
+#: src/profile_dialog.vala:422
+msgid "Show Storage by Chat"
+msgstr "Afficher le stockage par discussion"
+
+#: src/profile_dialog.vala:476
+msgid "Connection details unavailable"
+msgstr "Détails de connexion indisponibles"
+
+#: src/profile_dialog.vala:483
+msgid "Connected; all background work is done"
+msgstr "Connecté ; tout le travail de fond est terminé"
+
+#: src/profile_dialog.vala:484
+msgid "Connected; sending or syncing messages"
+msgstr "Connecté ; envoi ou synchronisation de messages"
+
+#: src/profile_dialog.vala:485
+msgid "Connecting to the server"
+msgstr "Connexion au serveur"
+
+#: src/profile_dialog.vala:486 src/window.vala:2739 src/window.vala:4396
+#: src/window.vala:4424
+msgid "Not connected"
+msgstr "Non connecté"
+
+#: src/profile_dialog.vala:487
+msgid "Connection state unknown"
+msgstr "État de connexion inconnu"
+
+#: src/profile_dialog.vala:534
+msgid "No blocked contacts"
+msgstr "Aucun contact bloqué"
+
+#: src/profile_dialog.vala:545
+msgid "Unblock"
+msgstr "Débloquer"
+
+#: src/profile_dialog.vala:574
+msgid "Could not load blocked contacts: "
+msgstr "Impossible de charger les contacts bloqués : "
+
+#: src/profile_dialog.vala:584
+msgid "this profile"
+msgstr "ce profil"
+
+#: src/profile_dialog.vala:587
+msgid "Remove Profile from This Device?"
+msgstr "Supprimer le profil de cet appareil ?"
+
+#: src/profile_dialog.vala:588
+#, c-format
+msgid "Remove \"%s\" from this device, including its chats, contacts, downloaded"
+" attachments and keys? This does not delete the server account, backups or"
+" files saved elsewhere. Other devices and other participants keep their"
+" data.\n\nWithout a backup or another device using this profile, access to it"
+" will be lost. This cannot be undone."
+msgstr "Supprimer « %s » de cet appareil, y compris ses discussions, contacts,"
+" pièces jointes téléchargées et clés ? Cela ne supprime pas le compte du"
+" serveur, les sauvegardes ou les fichiers enregistrés ailleurs. D'autres"
+" appareils et autres participants conservent leurs données.\n\nSans sauvegarde"
+" ou autre appareil utilisant ce profil, l'accès à celui-ci sera perdu. Cela"
+" ne peut pas être annulé."
+
+#: src/profile_dialog.vala:589
+msgid "Remove Profile"
+msgstr "Supprimer le profil"
+
+#: src/profile_dialog.vala:608
+msgid "Select Avatar"
+msgstr "Sélectionner un avatar"
+
+#: src/profile_dialog.vala:678
+msgid "Rescan storage usage"
+msgstr "Réanalyser l'utilisation du stockage"
+
+#: src/profile_dialog.vala:685
+msgid "Server Quota"
+msgstr "Quota du serveur"
+
+#: src/profile_dialog.vala:691
+msgid "Loading quota…"
+msgstr "Chargement du quota…"
+
+#: src/profile_dialog.vala:694
+msgid "Local Copies"
+msgstr "Copies locales"
+
+#: src/profile_dialog.vala:702 src/profile_dialog.vala:754
+#: src/profile_dialog.vala:756
+msgid "Scanning local files…"
+msgstr "Analyse des fichiers locaux…"
+
+#: src/profile_dialog.vala:709 src/profile_dialog.vala:715
+#: src/settings_dialog.vala:494
+msgid "Free Disk Space"
+msgstr "Espace disque libre"
+
+#: src/profile_dialog.vala:717
+msgid "Checking free space…"
+msgstr "Vérification de l'espace libre…"
+
+#: src/profile_dialog.vala:719
+msgid "Available on the disk holding this profile, shared with other files and"
+" apps."
+msgstr "Disponible sur le disque contenant ce profil, partagé avec d'autres fichiers"
+" et applications."
+
+#: src/profile_dialog.vala:724
+msgid "Chats by Storage Size"
+msgstr "Discussions par espace occupé"
+
+#: src/profile_dialog.vala:726
+msgid "Preparing scan…"
+msgstr "Préparation de l'analyse…"
+
+#: src/profile_dialog.vala:753
+msgid "Scanning chats…"
+msgstr "Analyse des discussions…"
+
+#: src/profile_dialog.vala:791
+msgid "Server quota unavailable: "
+msgstr "Quota du serveur indisponible : "
+
+#: src/profile_dialog.vala:806
+#, c-format
+msgid "Downloaded message files: %.0f%%"
+msgstr "Fichiers de messages téléchargés : %.0f%%"
+
+#: src/profile_dialog.vala:807
+msgid "Local storage total unavailable"
+msgstr "Total du stockage local indisponible"
+
+#: src/profile_dialog.vala:810
+#, c-format
+msgid "%s known attachment payload"
+msgstr "%s de pièces jointes connues"
+
+#: src/profile_dialog.vala:814
+msgid "No downloaded files found in chats"
+msgstr "Aucun fichier téléchargé trouvé dans les discussions"
+
+#: src/profile_dialog.vala:815
+#, c-format
+msgid "%d chat with local or attached files"
+msgid_plural "%d chats with local or attached files"
+msgstr[0] "%d discussion avec des fichiers locaux ou joints"
+msgstr[1] "%d discussions avec des fichiers locaux ou joints"
+
+#: src/profile_dialog.vala:819
+msgid "Storage scan failed: "
+msgstr "Échec de l'analyse du stockage : "
+
+#: src/profile_dialog.vala:820 src/profile_dialog.vala:821
+msgid "Local storage scan incomplete"
+msgstr "Analyse du stockage local incomplète"
+
+#: src/profile_dialog.vala:835
+msgid "Could not load chats for storage scan"
+msgstr "Impossible de charger les discussions pour l'analyse du stockage"
+
+#: src/profile_dialog.vala:854
+#, c-format
+msgid "Scanning %s…"
+msgstr "Analyse de %s…"
+
+#: src/profile_dialog.vala:873
+#, c-format
+msgid "Chat #%d"
+msgstr "Discussion #%d"
+
+#: src/profile_dialog.vala:1004
+#, c-format
+msgid "%s local · %s attached · %s · %s"
+msgstr "%s local · %s attaché · %s · %s"
+
+#: src/profile_dialog.vala:1007
+#, c-format
+msgid "%d file"
+msgid_plural "%d files"
+msgstr[0] "%d fichier"
+msgstr[1] "%d fichiers"
+
+#: src/profile_dialog.vala:1009
+#, c-format
+msgid "%d message"
+msgid_plural "%d messages"
+msgstr[0] "%d message"
+msgstr[1] "%d messages"
+
+#: src/profile_dialog.vala:1030 src/ui_helpers.vala:201
+msgid "Clear Chat?"
+msgstr "Effacer la discussion ?"
+
+#: src/profile_dialog.vala:1031
+#, c-format
+msgid "Choose which messages to clear from “%s”. You can review the number of"
+" messages before deleting them."
+msgstr "Choisissez les messages à effacer de « %s ». Vous pouvez consulter le nombre"
+" de messages avant de les supprimer."
+
+#: src/profile_dialog.vala:1033
+msgid "Keep recent messages"
+msgstr "Conserver les messages récents"
+
+#: src/profile_dialog.vala:1037 src/profile_dialog.vala:1042
+msgid "Days to keep"
+msgstr "Jours à conserver"
+
+#: src/profile_dialog.vala:1049
+msgid "Review Messages"
+msgstr "Vérifier les messages"
+
+#: src/profile_dialog.vala:1065
+msgid "No messages match the selected age range."
+msgstr "Aucun message ne correspond à la période sélectionnée."
+
+#: src/profile_dialog.vala:1120
+msgid "Preparing invite code…"
+msgstr "Préparation du code d'invitation…"
+
+#: src/profile_dialog.vala:1127 src/profile_dialog.vala:1188
+msgid "Deactivate Link"
+msgstr "Désactiver le lien"
+
+#: src/profile_dialog.vala:1153 src/profile_dialog.vala:1192
+msgid "Share this QR code or invite link to let others join."
+msgstr "Partagez ce code QR ou ce lien d'invitation pour que d'autres personnes"
+" puissent le rejoindre."
+
+#: src/profile_dialog.vala:1154
+msgid "Share this QR code with another user, or copy the invite link below."
+msgstr "Partagez ce code QR avec un autre utilisateur ou copiez le lien d'invitation"
+" ci-dessous."
+
+#: src/profile_dialog.vala:1156
+msgid "Invite link is ready, but the QR image could not be rendered: "
+msgstr "Le lien d'invitation est prêt, mais l'image QR n'a pas pu être rendue : "
+
+#: src/profile_dialog.vala:1194
+msgid "Activate Link"
+msgstr "Activer le lien"
+
+#: src/profile_dialog.vala:1198
+msgid "This invite link is deactivated — activate it to let others join."
+msgstr "Ce lien d'invitation est désactivé — activez-le pour que d'autres personnes"
+" puissent le rejoindre."
+
+#: src/profile_dialog.vala:1207
+msgid "Deactivating…"
+msgstr "Désactivation…"
+
+#: src/profile_dialog.vala:1207
+msgid "Activating…"
+msgstr "Activation…"
+
+#: src/profile_dialog.vala:1214
+msgid "Could not update the invite link: "
+msgstr "Impossible de mettre à jour le lien d'invitation : "
+
+#: src/profile_dialog.vala:1223
+msgid "Invite code creation failed: "
+msgstr "Échec de la création du code d'invitation : "
+
+#: src/profile_dialog.vala:1240
+msgid "Add Second Device"
+msgstr "Ajouter un deuxième appareil"
+
+#: src/profile_dialog.vala:1245
+msgid "Preparing account…"
+msgstr "Préparation du compte…"
+
+#: src/profile_dialog.vala:1247
+msgid "Copy Text"
+msgstr "Copier le texte"
+
+#: src/profile_dialog.vala:1281
+msgid "Scan this QR code with the second device, or copy the text below."
+msgstr "Scannez ce code QR avec le deuxième appareil ou copiez le texte ci-dessous."
+
+#: src/profile_dialog.vala:1282
+msgid "QR text is ready, but the image could not be rendered: "
+msgstr "Le texte QR est prêt, mais l'image n'a pas pu être rendue : "
+
+#: src/profile_dialog.vala:1286
+msgid "Second-device setup failed: "
+msgstr "Échec de la configuration du deuxième appareil : "
+
+#: src/quick_switch_dialog.vala:13
+msgid "Switch Chat"
+msgstr "Changer de discussion"
+
+#: src/quick_switch_dialog.vala:28
+msgid "Type to filter chats…"
+msgstr "Tapez pour filtrer les discussions…"
+
+#: src/relay_picker.vala:15
+msgid "Default"
+msgstr "Par défaut"
+
+#: src/relay_picker.vala:16
+msgid "German"
+msgstr "Allemand"
+
+#: src/relay_picker.vala:17
+msgid "Poland"
+msgstr "Pologne"
+
+#: src/relay_picker.vala:18 src/relay_picker.vala:19
+msgid "Italy"
+msgstr "Italie"
+
+#: src/relay_picker.vala:20 src/relay_picker.vala:31
+msgid "Falkenstein, Germany"
+msgstr "Falkenstein, Allemagne"
+
+#: src/relay_picker.vala:21
+msgid "Santa Clara, USA"
+msgstr "Santa Clara, États-Unis"
+
+#: src/relay_picker.vala:22
+msgid "Nuremberg, Germany"
+msgstr "Nuremberg, Allemagne"
+
+#: src/relay_picker.vala:23
+msgid "Roubaix, France"
+msgstr "Roubaix, France"
+
+#: src/relay_picker.vala:24
+msgid "Quebec, Canada"
+msgstr "Québec, Canada"
+
+#: src/relay_picker.vala:25
+msgid "Melbourne, Australia"
+msgstr "Melbourne, Australie"
+
+#: src/relay_picker.vala:26
+msgid "Johannesburg, South Africa"
+msgstr "Johannesbourg, Afrique du Sud"
+
+#: src/relay_picker.vala:27
+msgid "Bangalore, India"
+msgstr "Bangalore, Inde"
+
+#: src/relay_picker.vala:28
+msgid "Orastie, Romania"
+msgstr "Orăștie, Roumanie"
+
+#: src/relay_picker.vala:29
+msgid "Warsaw, Poland"
+msgstr "Varsovie, Pologne"
+
+#: src/relay_picker.vala:30
+msgid "Helsinki, Finland"
+msgstr "Helsinki, Finlande"
+
+#: src/relay_picker.vala:32
+msgid "Prague, Czechia"
+msgstr "Prague, Tchéquie"
+
+#: src/relay_picker.vala:33
+msgid "Zug, Switzerland"
+msgstr "Zoug, Suisse"
+
+#: src/relay_picker.vala:34
+msgid "Lviv, Ukraine"
+msgstr "Lviv, Ukraine"
+
+#: src/relay_picker.vala:35
+msgid "Iceland/Japan/Kenya/South Africa"
+msgstr "Islande/Japon/Kenya/Afrique du Sud"
+
+#: src/relay_picker.vala:36
+msgid "Gravelines, France"
+msgstr "Gravelines, France"
+
+#: src/relay_picker.vala:37
+msgid "Frankfurt, Germany"
+msgstr "Francfort, Allemagne"
+
+#: src/relay_picker.vala:38
+msgid "Elk Grove Village, USA"
+msgstr "Elk Grove Village, États-Unis"
+
+#: src/relay_picker.vala:39
+msgid "Ashburn, USA"
+msgstr "Ashburn, États-Unis"
+
+#: src/relay_picker.vala:40
+msgid "Roon, Netherlands"
+msgstr "Roon, Pays-Bas"
+
+#: src/relay_picker.vala:76
+msgid "Automatic (recommended)"
+msgstr "Automatique (recommandé)"
+
+#: src/relay_picker.vala:90
+msgid "Custom server name"
+msgstr "Nom du serveur personnalisé"
+
+#: src/relay_picker.vala:103
+msgid "Discover from Contacts"
+msgstr "Découvrir à partir des contacts"
+
+#: src/relay_picker.vala:107
+msgid "Scan contacts on your other profiles and add the relays they use."
+msgstr "Scannez les contacts sur vos autres profils et ajoutez les relais qu'ils"
+" utilisent."
+
+#: src/relay_picker.vala:119
+msgid "Scanning…"
+msgstr "Analyse…"
+
+#: src/relay_picker.vala:127
+msgid "Failed to scan contacts: "
+msgstr "Échec de l'analyse des contacts : "
+
+#: src/relay_picker.vala:133
+#, c-format
+msgid "Found %d new relay"
+msgid_plural "Found %d new relays"
+msgstr[0] "%d nouveau relais trouvé"
+msgstr[1] "%d nouveaux relais trouvés"
+
+#: src/relay_picker.vala:135
+msgid "No new relays"
+msgstr "Aucun nouveau relais"
+
+#: src/relay_picker.vala:191
+#, c-format
+msgid "%d contact"
+msgid_plural "%d contacts"
+msgstr[0] "%d contact"
+msgstr[1] "%d contacts"
+
+#: src/relay_picker.vala:257
+msgid "Transports configured for this profile. Add more relays to receive messages"
+" on additional addresses."
+msgstr "Transports configurés pour ce profil. Ajoutez d'autres relais pour recevoir"
+" des messages sur des adresses supplémentaires."
+
+#: src/relay_picker.vala:268
+msgid "No transports configured."
+msgstr "Aucun transport configuré."
+
+#: src/relay_picker.vala:283 src/relay_picker.vala:293
+msgid "Add Relay"
+msgstr "Ajouter un relais"
+
+#: src/relay_picker.vala:324
+msgid "Failed to load transports: "
+msgstr "Échec du chargement des transports : "
+
+#: src/relay_picker.vala:364
+msgid "Edit password and server settings"
+msgstr "Modifier le mot de passe et les paramètres du serveur"
+
+#: src/relay_picker.vala:373
+msgid "Remove this relay"
+msgstr "Supprimer ce relais"
+
+#: src/relay_picker.vala:392
+msgid "Remove Relay"
+msgstr "Supprimer le relais"
+
+#: src/relay_picker.vala:393
+#, c-format
+msgid "Remove transport \"%s\"? The profile will no longer receive messages on this"
+" address."
+msgstr "Supprimer le transport « %s » ? Le profil ne recevra plus de messages sur"
+" cette adresse."
+
+#: src/relay_picker.vala:394
+msgid "Remove"
+msgstr "Supprimer"
+
+#: src/relay_picker.vala:404
+msgid "Failed to remove relay: "
+msgstr "Échec de la suppression du relais : "
+
+#: src/relay_picker.vala:421
+msgid "Failed to add relay: "
+msgstr "Échec de l'ajout du relais : "
+
+#: src/rpc_installer.vala:211 src/rpc_installer.vala:481
+msgid "Unable to create TLS connection"
+msgstr "Impossible de créer une connexion TLS"
+
+#: src/rpc_installer.vala:253
+#, c-format
+msgid "GitHub returned HTTP status %d"
+msgstr "GitHub a renvoyé le statut HTTP %d"
+
+#: src/rpc_installer.vala:258 src/rpc_installer.vala:384
+msgid "GitHub response did not include a release tag"
+msgstr "La réponse GitHub n'incluait pas de balise de version"
+
+#: src/rpc_installer.vala:270
+msgid "Update Parla to update the bundled Chatmail Core."
+msgstr "Mettez à jour Parla pour mettre à jour Chatmail Core intégré."
+
+#: src/rpc_installer.vala:278
+msgid "No prebuilt deltachat-rpc-server is published for this platform"
+msgstr "Aucun binaire deltachat-rpc-server prédéfini n'est publié pour cette"
+" plateforme"
+
+#: src/rpc_installer.vala:307
+msgid "Could not install the server binary"
+msgstr "Impossible d'installer le binaire du serveur"
+
+#: src/rpc_installer.vala:328
+msgid "curl exited unsuccessfully"
+msgstr "curl s'est terminé sans succès"
+
+#: src/rpc_installer.vala:335 src/rpc_installer.vala:392
+msgid "curl is required to download"
+msgstr "curl est requis pour télécharger"
+
+#: src/rpc_installer.vala:379
+msgid "GitHub response did not include a release redirect"
+msgstr "La réponse GitHub n'incluait pas de redirection de version"
+
+#: src/rpc_installer.vala:445
+#, c-format
+msgid "Could not make the server executable: %s"
+msgstr "Impossible de rendre le serveur exécutable : %s"
+
+#: src/rpc_installer.vala:449
+#, c-format
+msgid "Installed server is not executable: %s"
+msgstr "Le serveur installé n'est pas exécutable : %s"
+
+#: src/rpc_installer.vala:459
+msgid "Too many HTTP redirects"
+msgstr "Trop de redirections HTTP"
+
+#: src/rpc_installer.vala:526
+#, c-format
+msgid "Redirect (%d) without a Location header"
+msgstr "Redirection (%d) sans en-tête Location"
+
+#: src/rpc_installer.vala:536
+#, c-format
+msgid "Download failed with HTTP status %d"
+msgstr "Le téléchargement a échoué avec l'état HTTP %d"
+
+#: src/rpc_installer.vala:559
+#, c-format
+msgid "Download truncated (%s of %s bytes)"
+msgstr "Téléchargement tronqué (%s sur %s octets)"
+
+#: src/rpc_transport.vala:50 src/rpc_transport.vala:169
+msgid "Account storage is being closed"
+msgstr "Le stockage du compte est en cours de fermeture"
+
+#: src/rpc_transport.vala:105 src/rpc_transport.vala:142
+msgid "RPC server failed to start"
+msgstr "Le serveur RPC n'a pas pu démarrer"
+
+#: src/rpc_transport.vala:114 src/rpc_transport.vala:115
+msgid "RPC server pipes are unavailable"
+msgstr "Les canaux du serveur RPC ne sont pas disponibles"
+
+#: src/rpc_transport.vala:129
+msgid "RPC server is not responding"
+msgstr "Le serveur RPC ne répond pas"
+
+#: src/rpc_transport.vala:137
+msgid "RPC connection changed during startup"
+msgstr "La connexion RPC a été modifiée au démarrage"
+
+#: src/rpc_transport.vala:163
+msgid "RPC client stopped"
+msgstr "Client RPC arrêté"
+
+#: src/rpc_transport.vala:182 src/rpc_transport.vala:186
+#: src/rpc_transport.vala:189 src/rpc_transport.vala:200
+msgid "Account process stopped unexpectedly"
+msgstr "Le processus de compte s'est arrêté de manière inattendue"
+
+#: src/rpc_transport.vala:195
+msgid "Account process did not shut down cleanly"
+msgstr "Le processus de compte ne s'est pas arrêté proprement"
+
+#: src/rpc_transport.vala:206
+msgid "The account process did not finish closing. No backup was created."
+msgstr "Le processus de compte n'a pas fini de fermer. Aucune sauvegarde n'a été"
+" créée."
+
+#. Also releases event pollers. A failed shutdown aborts the backup.
+#: src/rpc_transport.vala:212
+msgid "Account storage closed"
+msgstr "Stockage du compte fermé"
+
+#: src/rpc_transport.vala:263
+msgid "RPC client not connected"
+msgstr "Client RPC non connecté"
+
+#: src/rpc_transport.vala:302
+msgid "RPC server closed"
+msgstr "Serveur RPC fermé"
+
+#: src/rpc_transport.vala:330
+msgid "Unknown RPC error"
+msgstr "Erreur RPC inconnue"
+
+#: src/rpc_transport.vala:342
+msgid "RPC read failed: "
+msgstr "Échec de la lecture RPC : "
+
+#: src/rpc_transport.vala:370
+msgid "RPC writer is unavailable"
+msgstr "Le canal d'écriture RPC n'est pas disponible"
+
+#: src/rpc_transport.vala:390
+msgid "RPC writer failed: "
+msgstr "Échec de l'écriture RPC : "
+
+#: src/rpc_transport.vala:397 src/rpc_transport.vala:425
+msgid "RPC connection changed"
+msgstr "La connexion RPC a été modifiée"
+
+#: src/rpc_transport.vala:404
+msgid "Incomplete RPC request write"
+msgstr "Écriture de requête RPC incomplète"
+
+#: src/rpc_transport.vala:408
+msgid "RPC write failed: "
+msgstr "Échec de l'écriture RPC : "
+
+#: src/search_results_view.vala:21 src/search_results_view.vala:77
+msgid "Messages in selected profile"
+msgstr "Messages dans le profil sélectionné"
+
+#: src/search_results_view.vala:25 src/search_results_view.vala:53
+msgid "Type to search messages"
+msgstr "Tapez pour rechercher des messages"
+
+#: src/search_results_view.vala:40
+msgid "Load more results"
+msgstr "Charger plus de résultats"
+
+#: src/search_results_view.vala:52
+msgid "Search failed: "
+msgstr "La recherche a échoué : "
+
+#: src/search_results_view.vala:54
+msgid "No messages found"
+msgstr "Aucun message trouvé"
+
+#: src/search_results_view.vala:55
+msgid "1,000+ results · newest matches shown"
+msgstr "1 000+ résultats · dernières correspondances affichées"
+
+#: src/search_results_view.vala:56
+#, c-format
+msgid "%d results"
+msgstr "%d résultats"
+
+#: src/search_results_view.vala:84
+#, c-format
+msgid "Messages in %s"
+msgstr "Messages dans %s"
+
+#: src/search_results_view.vala:84
+msgid "selected profile"
+msgstr "profil sélectionné"
+
+#: src/search_results_view.vala:163
+msgid "Archived"
+msgstr "Archivée"
+
+#: src/search_results_view.vala:177
+msgid "Results are no longer available"
+msgstr "Les résultats ne sont plus disponibles"
+
+#: src/settings.vala:520
+msgid "Could not create the settings folder"
+msgstr "Impossible de créer le dossier des paramètres"
+
+#: src/settings.vala:535
+#, c-format
+msgid "The restored folder was selected, but durable settings storage could not be"
+" confirmed: %s"
+msgstr "Le dossier restauré a été sélectionné, mais le stockage des paramètres"
+" durables n'a pas pu être confirmé : %s"
+
+#: src/settings_dialog.vala:55 src/window.vala:3465
+msgid "Settings"
+msgstr "Paramètres"
+
+#: src/settings_dialog.vala:60
+msgid "General"
+msgstr "Général"
+
+#: src/settings_dialog.vala:66
+msgid "Advanced"
+msgstr "Avancé"
+
+#: src/settings_dialog.vala:88
+msgid "Account Backups"
+msgstr "Sauvegardes de comptes"
+
+#: src/settings_dialog.vala:89
+msgid "Password-protected copies of all accounts, messages, and attachments. Save"
+" them to your computer or a USB drive."
+msgstr "Copies protégées par mot de passe de tous les comptes, messages et pièces"
+" jointes. Enregistrez-les sur votre ordinateur ou sur une clé USB."
+
+#: src/settings_dialog.vala:90
+msgid "Create Encrypted Backup…"
+msgstr "Créer une sauvegarde chiffrée…"
+
+#: src/settings_dialog.vala:90
+msgid "Check Backup…"
+msgstr "Vérifier une sauvegarde…"
+
+#: src/settings_dialog.vala:90
+msgid "Restore Backup…"
+msgstr "Restaurer la sauvegarde…"
+
+#: src/settings_dialog.vala:106 src/settings_dialog.vala:110
+msgid "Appearance"
+msgstr "Apparence"
+
+#: src/settings_dialog.vala:108 src/settings_dialog.vala:206
+msgid "System"
+msgstr "Système"
+
+#: src/settings_dialog.vala:108
+msgid "Light"
+msgstr "Clair"
+
+#: src/settings_dialog.vala:108
+msgid "Dark"
+msgstr "Sombre"
+
+#: src/settings_dialog.vala:110
+msgid "Use the system style or choose light or dark"
+msgstr "Utilisez le style du système ou choisissez clair ou foncé"
+
+#: src/settings_dialog.vala:118
+msgid "Adaptive"
+msgstr "Adaptatif"
+
+#: src/settings_dialog.vala:121
+msgid "Code highlighting"
+msgstr "Mise en évidence du code"
+
+#: src/settings_dialog.vala:121
+msgid "Color scheme for code blocks in messages"
+msgstr "Jeu de couleurs pour les blocs de code dans les messages"
+
+#: src/settings_dialog.vala:126
+msgid "Bubbles"
+msgstr "Bulles"
+
+#: src/settings_dialog.vala:126
+msgid "Compact"
+msgstr "Compacte"
+
+#: src/settings_dialog.vala:126
+msgid "Rows"
+msgstr "Lignes"
+
+#: src/settings_dialog.vala:128
+msgid "Message layout"
+msgstr "Disposition des messages"
+
+#: src/settings_dialog.vala:128
+msgid "Choose how messages are arranged"
+msgstr "Choisissez la façon dont les messages sont organisés"
+
+#: src/settings_dialog.vala:134
+msgid "Other People"
+msgstr "D'autres personnes"
+
+#: src/settings_dialog.vala:134
+msgid "Everyone"
+msgstr "Tout le monde"
+
+#: src/settings_dialog.vala:137
+msgid "Profile pictures"
+msgstr "Photos de profil"
+
+#: src/settings_dialog.vala:137
+msgid "Choose whose picture appears beside message bubbles"
+msgstr "Choisissez les photos affichées à côté des bulles de message"
+
+#: src/settings_dialog.vala:145
+msgid "Show profile pictures in direct chats"
+msgstr "Afficher les photos de profil dans les discussions directes"
+
+#: src/settings_dialog.vala:146
+msgid "Apply the profile picture setting to direct chats too"
+msgstr "Appliquez également le paramètre de photo de profil aux discussions directes"
+
+#: src/settings_dialog.vala:159
+msgid "Message font"
+msgstr "Police des messages"
+
+#: src/settings_dialog.vala:160
+msgid "Use the system font or choose another family, style and size"
+msgstr "Utiliser la police système ou choisir une autre famille, un autre style et"
+" une autre taille"
+
+#: src/settings_dialog.vala:164
+msgid "Choose Font"
+msgstr "Choisir la police"
+
+#: src/settings_dialog.vala:166 src/settings_dialog.vala:437
+msgid "Choose…"
+msgstr "Choisissez…"
+
+#: src/settings_dialog.vala:167
+msgid "Choose a font family, style and size"
+msgstr "Choisissez une famille, un style et une taille de police"
+
+#: src/settings_dialog.vala:172
+msgid "Reset font settings to defaults"
+msgstr "Réinitialiser les paramètres de police aux valeurs par défaut"
+
+#: src/settings_dialog.vala:183
+msgid "Accent color"
+msgstr "Couleur d'accentuation"
+
+#: src/settings_dialog.vala:184
+msgid "Override the system accent color"
+msgstr "Remplacer la couleur d'accentuation du système"
+
+#: src/settings_dialog.vala:195
+msgid "Use system accent color"
+msgstr "Utiliser la couleur d'accentuation du système"
+
+#: src/settings_dialog.vala:206
+msgid "Solid"
+msgstr "Solide"
+
+#: src/settings_dialog.vala:206
+msgid "Gradient"
+msgstr "Dégradé"
+
+#: src/settings_dialog.vala:209
+msgid "Background color"
+msgstr "Couleur de fond"
+
+#: src/settings_dialog.vala:210
+msgid "Tint the window background with a solid color or a gradient"
+msgstr "Teinter le fond de la fenêtre avec une couleur unie ou un dégradé"
+
+#: src/settings_dialog.vala:235 src/settings_dialog.vala:243
+msgid "Language"
+msgstr "Langue"
+
+#: src/settings_dialog.vala:244
+msgid "Choose the language used by Parla"
+msgstr "Choisissez la langue utilisée par Parla"
+
+#: src/settings_dialog.vala:255
+msgid "Close to Change Language?"
+msgstr "Fermer pour changer de langue ?"
+
+#: src/settings_dialog.vala:256
+msgid "Close Parla, then reopen it to apply the new language."
+msgstr "Fermez Parla, puis rouvrez-le pour appliquer la nouvelle langue."
+
+#: src/settings_dialog.vala:260
+msgid "Restart to Change Language?"
+msgstr "Redémarrer pour changer de langue ?"
+
+#: src/settings_dialog.vala:261
+msgid "Parla needs to restart to apply the new language."
+msgstr "Parla doit redémarrer pour appliquer la nouvelle langue."
+
+#: src/settings_dialog.vala:263 src/settings_dialog.vala:305
+msgid "Restart"
+msgstr "Redémarrer"
+
+#: src/settings_dialog.vala:281 src/settings_dialog.vala:289
+msgid "Accessibility"
+msgstr "Accessibilité"
+
+#: src/settings_dialog.vala:282
+msgid "Long press to right-click"
+msgstr "Appuyez longuement pour faire un clic droit"
+
+#: src/settings_dialog.vala:283
+msgid "Hold a finger or the primary mouse button to open context menus. Enabled by"
+" default on Phosh."
+msgstr "Maintenez un doigt ou le bouton principal de la souris pour ouvrir les menus"
+" contextuels. Activé par défaut sur Phosh."
+
+#: src/settings_dialog.vala:290
+msgid "Screen Reader Support"
+msgstr "Prise en charge du lecteur d'écran"
+
+#: src/settings_dialog.vala:292
+msgid "Accessibility support is disabled in this build"
+msgstr "La prise en charge de l'accessibilité est désactivée dans cette version"
+
+#: src/settings_dialog.vala:296
+msgid "Allow screen readers and other assistive tools to access Parla. Requires a"
+" restart."
+msgstr "Permet aux lecteurs d'écran et autres outils d'assistance d'accéder à Parla."
+" Nécessite un redémarrage."
+
+#: src/settings_dialog.vala:301
+msgid "Close Parla, then reopen it to apply accessibility changes"
+msgstr "Fermez Parla, puis rouvrez-le pour appliquer les modifications"
+" d'accessibilité"
+
+#: src/settings_dialog.vala:304
+msgid "Restart Parla to apply accessibility changes"
+msgstr "Redémarrez Parla pour appliquer les modifications d'accessibilité"
+
+#: src/settings_dialog.vala:320
+msgid "Reply to Message"
+msgstr "Répondre au message"
+
+#: src/settings_dialog.vala:320
+msgid "React with ❤️"
+msgstr "Réagir avec ❤️"
+
+#: src/settings_dialog.vala:320
+msgid "React with 👍"
+msgstr "Réagir avec 👍"
+
+#: src/settings_dialog.vala:321
+msgid "Show Contact Details"
+msgstr "Afficher les détails du contact"
+
+#: src/settings_dialog.vala:321
+msgid "Show Message Menu"
+msgstr "Afficher le menu du message"
+
+#: src/settings_dialog.vala:321
+msgid "Do Nothing"
+msgstr "Ne rien faire"
+
+#: src/settings_dialog.vala:327
+msgid "Double-click action"
+msgstr "Action de double-clic"
+
+#: src/settings_dialog.vala:328
+msgid "Action when a message is double-clicked or Enter is pressed on its row"
+msgstr "Action lorsqu'un message est double-cliqué ou que l'on appuie sur Entrée sur"
+" sa ligne"
+
+#: src/settings_dialog.vala:335
+msgid "Format Text"
+msgstr "Formater le texte"
+
+#: src/settings_dialog.vala:335
+msgid "Hide Formatting Marks"
+msgstr "Masquer les marques de formatage"
+
+#: src/settings_dialog.vala:336
+msgid "Show Original Text"
+msgstr "Afficher le texte original"
+
+#: src/settings_dialog.vala:339
+msgid "Message formatting"
+msgstr "Formatage des messages"
+
+#: src/settings_dialog.vala:339
+msgid "Choose how Markdown formatting is displayed"
+msgstr "Choisissez comment le formatage Markdown est affiché"
+
+#: src/settings_dialog.vala:346
+msgid "Send with Shift+Enter"
+msgstr "Envoyer avec Maj+Entrée"
+
+#: src/settings_dialog.vala:347
+msgid "Enter inserts a new line; Shift+Enter sends the message"
+msgstr "Entrée insère une nouvelle ligne ; Maj+Entrée envoie le message"
+
+#: src/settings_dialog.vala:352
+msgid "Use External Audio Tools"
+msgstr "Utiliser des outils audio externes"
+
+#: src/settings_dialog.vala:353
+msgid "Use installed audio programs for voice playback and recording"
+msgstr "Utiliser les programmes audio installés pour la lecture et l'enregistrement"
+" de la voix"
+
+#: src/settings_dialog.vala:362
+msgid "Keep Running in Background"
+msgstr "Continuer à fonctionner en arrière-plan"
+
+#: src/settings_dialog.vala:364
+msgid "Closing the window keeps Parla running as a menu bar icon; the Dock icon"
+" stays visible and notifications still appear"
+msgstr "La fermeture de la fenêtre permet à Parla de fonctionner comme une icône de"
+" la barre de menus ; l'icône du Dock reste visible et les notifications"
+" apparaissent toujours"
+
+#: src/settings_dialog.vala:366
+msgid "Closing the window keeps Parla running in the status bar; notifications"
+" still appear"
+msgstr "La fermeture de la fenêtre permet à Parla de fonctionner dans la barre"
+" d'état ; les notifications apparaissent toujours"
+
+#: src/settings_dialog.vala:373
+msgid "Animate Stickers"
+msgstr "Animer les autocollants"
+
+#: src/settings_dialog.vala:374
+msgid "Play stickers automatically; click a sticker to pause or resume"
+msgstr "Jouez automatiquement les autocollants ; cliquez sur un autocollant pour"
+" mettre en pause ou reprendre"
+
+#: src/settings_dialog.vala:384
+msgid "Never"
+msgstr "Jamais"
+
+#: src/settings_dialog.vala:385
+msgid "Unlimited"
+msgstr "Illimité"
+
+#: src/settings_dialog.vala:388
+msgid "Automatic download limit"
+msgstr "Limite de téléchargement automatique"
+
+#: src/settings_dialog.vala:389
+msgid "Download attachments up to this size for all profiles; larger files can be"
+" downloaded manually"
+msgstr "Téléchargez des pièces jointes jusqu'à cette taille pour tous les profils ;"
+" les fichiers plus volumineux peuvent être téléchargés manuellement"
+
+#: src/settings_dialog.vala:399
+msgid "Voice transcription"
+msgstr "Transcription vocale"
+
+#: src/settings_dialog.vala:400
+msgid "Transcribe voice messages on this device with Whisper"
+msgstr "Transcrire les messages vocaux sur cet appareil avec Whisper"
+
+#: src/settings_dialog.vala:400
+msgid "Install Whisper to transcribe voice messages on this device"
+msgstr "Installez Whisper pour transcrire les messages vocaux sur cet appareil"
+
+#: src/settings_dialog.vala:402
+msgid "Not found"
+msgstr "Pas trouvé"
+
+#: src/settings_dialog.vala:413 src/tray_icon.vala:172 src/tray_macos.m:308
+msgid "Notifications"
+msgstr "Notifications"
+
+#: src/settings_dialog.vala:415
+msgid "Desktop Notifications"
+msgstr "Notifications sur le bureau"
+
+#: src/settings_dialog.vala:416
+msgid "Show notifications for new messages when Parla is not the active window"
+msgstr "Afficher les notifications pour les nouveaux messages lorsque Parla n'est"
+" pas la fenêtre active"
+
+#: src/settings_dialog.vala:421
+msgid "Show Message Content"
+msgstr "Afficher le contenu du message"
+
+#: src/settings_dialog.vala:422
+msgid "Include message text and attachment names in notifications"
+msgstr "Inclure le texte du message et les noms des pièces jointes dans les"
+" notifications"
+
+#: src/settings_dialog.vala:428
+msgid "Chatmail Core"
+msgstr "Chatmail Core"
+
+#: src/settings_dialog.vala:430
+msgid "Custom"
+msgstr "Personnalisé"
+
+#: src/settings_dialog.vala:431
+msgid "Source"
+msgstr "Source"
+
+#: src/settings_dialog.vala:438 src/settings_dialog.vala:1061
+msgid "Choose a Chatmail Core binary"
+msgstr "Choisissez un binaire Chatmail Core"
+
+#: src/settings_dialog.vala:442
+msgid "Check for Updates"
+msgstr "Vérifier les mises à jour"
+
+#: src/settings_dialog.vala:443
+msgid "Check for a new Chatmail Core version"
+msgstr "Rechercher une nouvelle version de Chatmail Core"
+
+#: src/settings_dialog.vala:444
+msgid "Check"
+msgstr "Vérifier"
+
+#: src/settings_dialog.vala:445
+msgid "Check for the latest Chatmail Core release"
+msgstr "Rechercher la dernière version de Chatmail Core"
+
+#: src/settings_dialog.vala:452
+msgid "Check for Updates on Startup"
+msgstr "Rechercher les mises à jour au démarrage"
+
+#: src/settings_dialog.vala:453
+msgid "Notify when a newer Parla or Chatmail Core version is available"
+msgstr "Avertir lorsqu'une version plus récente de Parla ou Chatmail Core est"
+" disponible"
+
+#: src/settings_dialog.vala:460
+msgid "Startup update checks are managed by your installation"
+msgstr "Les vérifications des mises à jour au démarrage sont gérées par votre"
+" installation"
+
+#: src/settings_dialog.vala:470
+msgid "Profile Storage Folder"
+msgstr "Dossier de stockage des profils"
+
+#: src/settings_dialog.vala:474
+msgid "Choose a different folder"
+msgstr "Choisissez un autre dossier"
+
+#: src/settings_dialog.vala:481
+msgid "Use the default folder"
+msgstr "Utiliser le dossier par défaut"
+
+#: src/settings_dialog.vala:495
+msgid "Check Free Space on Startup"
+msgstr "Vérifier l'espace libre au démarrage"
+
+#: src/settings_dialog.vala:496
+msgid "Warn when the disk holding your messages is running low"
+msgstr "Avertir lorsque l'espace disque contenant vos messages devient faible"
+
+#: src/settings_dialog.vala:500
+msgid "Warn Below (GB)"
+msgstr "Avertir en dessous de (Go)"
+
+#: src/settings_dialog.vala:501
+msgid "Open Storage Details from the warning to free up space"
+msgstr "Ouvrir les détails du stockage depuis l'avertissement pour libérer de"
+" l'espace"
+
+#: src/settings_dialog.vala:512
+msgid "Network"
+msgstr "Réseau"
+
+#: src/settings_dialog.vala:515
+msgid "Use Proxy"
+msgstr "Utiliser un proxy"
+
+#: src/settings_dialog.vala:516
+msgid "Route this profile through the configured proxy"
+msgstr "Acheminer ce profil via le proxy configuré"
+
+#: src/settings_dialog.vala:524
+msgid "Proxy URL"
+msgstr "URL du proxy"
+
+#: src/settings_dialog.vala:525 src/settings_dialog.vala:939
+msgid "socks5://, http://, https://, or ss://"
+msgstr "socks5://, http://, https:// ou ss://"
+
+#: src/settings_dialog.vala:544 src/settings_dialog.vala:546
+#: src/settings_dialog.vala:1341
+msgid "Reset Settings"
+msgstr "Réinitialiser les paramètres"
+
+#: src/settings_dialog.vala:547
+msgid "Restore Parla’s preferences and close the app; profiles and messages are"
+" kept"
+msgstr "Restaurer les préférences de Parla et fermer l'application ; les profils et"
+" les messages sont conservés"
+
+#: src/settings_dialog.vala:548
+msgid "Reset…"
+msgstr "Réinitialiser…"
+
+#: src/settings_dialog.vala:551
+msgid "Reset Settings and Close Parla"
+msgstr "Réinitialiser les paramètres et fermer Parla"
+
+#: src/settings_dialog.vala:561 src/settings_dialog.vala:565
+#: src/settings_dialog.vala:576
+msgid "In-Chat Apps"
+msgstr "Applications de discussion"
+
+#: src/settings_dialog.vala:566
+msgid "In-chat apps are unavailable in this version of Parla"
+msgstr "Les applications de discussion ne sont pas disponibles dans cette version de"
+" Parla"
+
+#: src/settings_dialog.vala:567
+msgid "Unavailable"
+msgstr "Indisponible"
+
+#: src/settings_dialog.vala:577
+msgid "Open interactive apps shared in chats (Webxdc, experimental)"
+msgstr "Ouvrir des applications interactives partagées dans les discussions (Webxdc,"
+" expérimental)"
+
+#: src/settings_dialog.vala:582
+msgid "Follow the Current Chat"
+msgstr "Suivre la discussion actuelle"
+
+#: src/settings_dialog.vala:583
+msgid "Hide app windows when switching to another chat"
+msgstr "Masquer les fenêtres de l'application lorsque vous passez à une autre"
+" discussion"
+
+#: src/settings_dialog.vala:588
+msgid "Realtime Channels"
+msgstr "Canaux en temps réel"
+
+#: src/settings_dialog.vala:589
+msgid "Let apps exchange live data with other participants in the chat"
+msgstr "Autoriser les applications à échanger des données en direct avec d'autres"
+" participants de la discussion"
+
+#: src/settings_dialog.vala:594
+msgid "Internet Access"
+msgstr "Accès Internet"
+
+#: src/settings_dialog.vala:595
+msgid "Allow apps to contact websites, which can reveal your IP address and app"
+" data"
+msgstr "Autoriser les applications à contacter des sites Web, qui peuvent révéler"
+" votre adresse IP et les données de votre application"
+
+#: src/settings_dialog.vala:600
+msgid "WebAssembly"
+msgstr "WebAssembly"
+
+#: src/settings_dialog.vala:601
+msgid "Allow apps to compile and run WebAssembly"
+msgstr "Autoriser les applications à compiler et exécuter WebAssembly"
+
+#: src/settings_dialog.vala:606
+msgid "WebGL"
+msgstr "WebGL"
+
+#: src/settings_dialog.vala:608
+msgid "macOS may still allow 3D graphics when this is turned off"
+msgstr "macOS peut toujours autoriser les graphiques 3D lorsque cette option est"
+" désactivée"
+
+#: src/settings_dialog.vala:609
+msgid "Allow apps to access accelerated 3D graphics"
+msgstr "Autoriser les applications à accéder aux graphiques 3D accélérés"
+
+#: src/settings_dialog.vala:616
+msgid "Hardware Acceleration"
+msgstr "Accélération matérielle"
+
+#: src/settings_dialog.vala:617
+msgid "Use the graphics processor to display apps"
+msgstr "Utiliser le processeur graphique pour afficher les applications"
+
+#: src/settings_dialog.vala:624
+msgid "Developer Tools"
+msgstr "Outils de développement"
+
+#: src/settings_dialog.vala:625
+msgid "Open the browser inspector and JavaScript console when apps start"
+msgstr "Ouvrir l'inspecteur du navigateur et la console JavaScript au démarrage des"
+" applications"
+
+#: src/settings_dialog.vala:631
+msgid "Restrict App Permissions"
+msgstr "Restreindre les autorisations des applications"
+
+#: src/settings_dialog.vala:632
+msgid "Turn off realtime channels, internet access, advanced graphics, WebAssembly,"
+" and developer tools; running apps will close"
+msgstr "Désactiver les canaux en temps réel, l'accès à Internet, les graphiques"
+" avancés, WebAssembly et les outils de développement ; les applications en"
+" cours d'exécution se fermeront"
+
+#: src/settings_dialog.vala:633
+msgid "Restrict"
+msgstr "Restreindre"
+
+#: src/settings_dialog.vala:652
+msgid "In-chat app permissions restricted"
+msgstr "Autorisations des applications de discussion restreintes"
+
+#: src/settings_dialog.vala:663
+msgid "Link Previews"
+msgstr "Aperçus des liens"
+
+#: src/settings_dialog.vala:664
+msgid "Attach a preview image when pasting a link. Parla contacts the website from"
+" this device; previews can be removed before sending"
+msgstr "Joindre une image d'aperçu lorsque vous collez un lien. Parla contacte le"
+" site Web depuis cet appareil ; les aperçus peuvent être supprimés avant"
+" l'envoi"
+
+#: src/settings_dialog.vala:669
+msgid "Remove Link Tracking"
+msgstr "Supprimer le suivi des liens"
+
+#: src/settings_dialog.vala:670
+msgid "Remove known tracking information from pasted links"
+msgstr "Supprimer les informations de suivi connues des liens collés"
+
+#: src/settings_dialog.vala:678
+msgid "Use a Custom Filter List"
+msgstr "Utiliser une liste de filtres personnalisés"
+
+#: src/settings_dialog.vala:679
+msgid "Replace the built-in rules with a uBlock Origin or AdGuard list that"
+" supports $removeparam. The list is downloaded through the active profile"
+" and refreshed automatically"
+msgstr "Remplacer les règles intégrées par une liste uBlock Origin ou AdGuard"
+" prenant en charge $removeparam. La liste est téléchargée via le profil"
+" actif et actualisée automatiquement"
+
+#: src/settings_dialog.vala:684
+msgid "Filter list address"
+msgstr "Adresse de la liste de filtres"
+
+#: src/settings_dialog.vala:688
+msgid "Set Address…"
+msgstr "Définir l'adresse…"
+
+#: src/settings_dialog.vala:697
+msgid "Download the list again"
+msgstr "Télécharger à nouveau la liste"
+
+#: src/settings_dialog.vala:731
+msgid "No list configured"
+msgstr "Aucune liste configurée"
+
+#: src/settings_dialog.vala:740
+msgid "Not downloaded yet"
+msgstr "Pas encore téléchargé"
+
+#: src/settings_dialog.vala:742
+#, c-format
+msgid "%d rules"
+msgstr "%d règles"
+
+#: src/settings_dialog.vala:744
+#, c-format
+msgid ", version %s"
+msgstr ", version %s"
+
+#: src/settings_dialog.vala:747
+#, c-format
+msgid ", updated %s"
+msgstr ", mis à jour %s"
+
+#: src/settings_dialog.vala:757
+msgid "Filter List URL"
+msgstr "URL de la liste de filtres"
+
+#: src/settings_dialog.vala:758
+msgid "Address of a uBlock Origin or AdGuard filter list with $removeparam rules,"
+" for example the AdGuard URL Tracking filter."
+msgstr "Adresse d'une liste de filtres uBlock Origin ou AdGuard avec des règles"
+" $removeparam, par exemple le filtre AdGuard URL Tracking."
+
+#: src/settings_dialog.vala:760
+msgid "Download"
+msgstr "Télécharger"
+
+#: src/settings_dialog.vala:766
+msgid "The filter list URL must start with http(s)://"
+msgstr "L'URL de la liste de filtres doit commencer par http(s)://"
+
+#: src/settings_dialog.vala:787
+#, c-format
+msgid "Filter list updated: %d rules"
+msgstr "Liste de filtres mise à jour : %d règles"
+
+#: src/settings_dialog.vala:788
+msgid "Filter list updated"
+msgstr "Liste de filtres mise à jour"
+
+#: src/settings_dialog.vala:890
+msgid "System default"
+msgstr "Valeur par défaut du système"
+
+#: src/settings_dialog.vala:937 src/settings_dialog.vala:1030
+msgid "Enabled for current profile"
+msgstr "Activé pour le profil actuel"
+
+#: src/settings_dialog.vala:938 src/settings_dialog.vala:1031
+msgid "Disabled for current profile"
+msgstr "Désactivé pour le profil actuel"
+
+#: src/settings_dialog.vala:942
+msgid "Unable to read proxy settings"
+msgstr "Impossible de lire les paramètres du proxy"
+
+#: src/settings_dialog.vala:969
+msgid "Invalid proxy URL: "
+msgstr "URL de proxy invalide : "
+
+#: src/settings_dialog.vala:974
+#, c-format
+msgid "Invalid proxy URL: %s\n%s"
+msgstr "URL de proxy invalide : %s\n%s"
+
+#: src/settings_dialog.vala:996
+msgid "Enter a proxy URL before enabling the proxy."
+msgstr "Entrez une URL de proxy avant d'activer le proxy."
+
+#: src/settings_dialog.vala:1035
+msgid "Proxy settings saved"
+msgstr "Paramètres proxy enregistrés"
+
+#: src/settings_dialog.vala:1037
+msgid "Failed to save proxy settings: "
+msgstr "Échec de l'enregistrement des paramètres de proxy : "
+
+#: src/settings_dialog.vala:1060
+msgid "No custom binary selected"
+msgstr "Aucun binaire personnalisé sélectionné"
+
+#: src/settings_dialog.vala:1063
+msgid "Custom path is not executable"
+msgstr "Le chemin personnalisé n'est pas exécutable"
+
+#: src/settings_dialog.vala:1066 src/settings_dialog.vala:1073
+msgid "Checking version…"
+msgstr "Vérification de la version…"
+
+#: src/settings_dialog.vala:1074
+msgid "Chatmail Core not found"
+msgstr "Chatmail Core introuvable"
+
+#: src/settings_dialog.vala:1076
+msgid "Install Chatmail Core or choose a custom binary"
+msgstr "Installez Chatmail Core ou choisissez un binaire personnalisé"
+
+#: src/settings_dialog.vala:1114 src/settings_dialog.vala:1118
+msgid "Unable to read version"
+msgstr "Impossible de lire la version"
+
+#: src/settings_dialog.vala:1126 src/webxdc.vala:432 src/window.vala:4382
+#: src/window.vala:4400
+msgid "Dismiss"
+msgstr "Ignorer"
+
+#: src/settings_dialog.vala:1139
+msgid "Checking for updates…"
+msgstr "Vérification des mises à jour…"
+
+#: src/settings_dialog.vala:1146
+msgid "Could not parse the latest Chatmail Core version"
+msgstr "Impossible d'analyser la dernière version de Chatmail Core"
+
+#: src/settings_dialog.vala:1151
+#, c-format
+msgid "Chatmail Core is up to date: %s"
+msgstr "Chatmail Core est à jour : %s"
+
+#. Parla doesn't control the active binary, so it can't
+#. overwrite it — point at the release instead.
+#: src/settings_dialog.vala:1165 src/settings_dialog.vala:1174
+#: src/settings_dialog.vala:1187
+msgid "Update Available"
+msgstr "Mise à jour disponible"
+
+#: src/settings_dialog.vala:1166
+#, c-format
+msgid "Chatmail Core %s is available. Parla doesn't manage the active binary, so"
+" open its release page to update it manually."
+msgstr "Chatmail Core %s est disponible. Parla ne gère pas le binaire actif ; ouvrez"
+" sa page de publication pour le mettre à jour manuellement."
+
+#: src/settings_dialog.vala:1167 src/settings_dialog.vala:1176
+msgid "View Release"
+msgstr "Voir la publication"
+
+#: src/settings_dialog.vala:1175
+#, c-format
+msgid "Chatmail Core %s is available, but no prebuilt binary exists for this"
+" platform."
+msgstr "Chatmail Core %s est disponible, mais aucun binaire prédéfini n'existe pour"
+" cette plateforme."
+
+#: src/settings_dialog.vala:1183
+#, c-format
+msgid "Chatmail Core %s is available to install."
+msgstr "Chatmail Core %s est disponible pour l'installation."
+
+#: src/settings_dialog.vala:1184
+#, c-format
+msgid "Chatmail Core %s is available (installed: %s)."
+msgstr "Chatmail Core %s est disponible (installé : %s)."
+
+#: src/settings_dialog.vala:1188
+msgid "Install"
+msgstr "Installer"
+
+#: src/settings_dialog.vala:1188 src/window.vala:1681
+msgid "Update"
+msgstr "Mettre à jour"
+
+#: src/settings_dialog.vala:1193
+msgid "Update check failed: "
+msgstr "Échec de la vérification de la mise à jour : "
+
+#: src/settings_dialog.vala:1217
+msgid "Chatmail Core source saved"
+msgstr "Source de Chatmail Core enregistrée"
+
+#: src/settings_dialog.vala:1224
+msgid "Locate a Chatmail Core binary"
+msgstr "Localiser un binaire Chatmail Core"
+
+#: src/settings_dialog.vala:1239
+msgid "Chatmail Core binary saved"
+msgstr "Binaire Chatmail Core enregistré"
+
+#: src/settings_dialog.vala:1242
+msgid "Selected file is not an executable binary."
+msgstr "Le fichier sélectionné n'est pas un binaire exécutable."
+
+#: src/settings_dialog.vala:1256
+msgid "Changing this folder switches the profiles Parla opens; existing data is not"
+" moved"
+msgstr "Changer ce dossier change les profils ouverts par Parla ; les données"
+" existantes ne sont pas déplacées"
+
+#: src/settings_dialog.vala:1263
+msgid "Choose Profile Storage Folder"
+msgstr "Choisir le dossier de stockage des profils"
+
+#: src/settings_dialog.vala:1278
+msgid "Profile storage folder changed"
+msgstr "Le dossier de stockage des profils a été modifié"
+
+#: src/settings_dialog.vala:1303
+#, c-format
+msgid "Downloading… %.0f%%"
+msgstr "Téléchargement… %.0f%%"
+
+#: src/settings_dialog.vala:1306
+#, c-format
+msgid "Downloading… %.1f MB"
+msgstr "Téléchargement… %.1f Mio"
+
+#: src/settings_dialog.vala:1319
+msgid "Chatmail Core installed"
+msgstr "Chatmail Core installé"
+
+#: src/settings_dialog.vala:1323 src/window.vala:1605 src/window.vala:1643
+msgid "Download failed: "
+msgstr "Échec du téléchargement : "
+
+#: src/settings_dialog.vala:1336 src/window.vala:1670
+msgid "Unable to open download page: "
+msgstr "Impossible d'ouvrir la page de téléchargement : "
+
+#: src/settings_dialog.vala:1342
+msgid "Restore Parla’s preferences and close the app? Profiles and messages are"
+" kept. If a custom profile storage folder is in use, select it again after"
+" restarting."
+msgstr "Restaurer les préférences de Parla et fermer l'application ? Les profils et"
+" les messages sont conservés. Si un dossier de stockage de profil"
+" personnalisé est utilisé, sélectionnez-le à nouveau après le redémarrage."
+
+#: src/settings_dialog.vala:1343
+msgid "Reset and Close"
+msgstr "Réinitialiser et fermer"
+
+#: src/sticker_manager_dialog.vala:44
+msgid "Create a new sticker pack"
+msgstr "Créer un nouveau pack d'autocollants"
+
+#: src/sticker_manager_dialog.vala:62
+msgid "Rename the selected pack"
+msgstr "Renommer le pack sélectionné"
+
+#: src/sticker_manager_dialog.vala:69
+msgid "Delete the selected pack and all of its stickers"
+msgstr "Supprimer le pack sélectionné et tous ses autocollants"
+
+#: src/sticker_manager_dialog.vala:114
+msgid "New Sticker Pack"
+msgstr "Nouveau pack d’autocollants"
+
+#: src/sticker_manager_dialog.vala:115
+msgid "Name for the new sticker pack."
+msgstr "Nom du nouveau pack d’autocollants."
+
+#: src/sticker_manager_dialog.vala:115
+msgid "Pack name"
+msgstr "Nom du pack"
+
+#: src/sticker_manager_dialog.vala:125
+msgid "Add Sticker"
+msgstr "Ajouter un autocollant"
+
+#: src/sticker_manager_dialog.vala:126
+msgid "Choose the sticker pack to add this sticker to."
+msgstr "Choisissez le pack d’autocollants auquel ajouter cet autocollant."
+
+#: src/sticker_manager_dialog.vala:128 src/window.vala:3598
+msgid "Add"
+msgstr "Ajouter"
+
+#: src/sticker_manager_dialog.vala:135
+msgid "New pack…"
+msgstr "Nouveau pack…"
+
+#: src/sticker_manager_dialog.vala:140
+msgid "New pack name"
+msgstr "Nouveau nom du pack"
+
+#: src/sticker_manager_dialog.vala:161
+msgid "Enter a name for the new sticker pack"
+msgstr "Entrez un nom pour le nouveau pack d'autocollants"
+
+#: src/sticker_manager_dialog.vala:168
+#, c-format
+msgid "Sticker added to \"%s\""
+msgstr "Autocollant ajouté à \"%s\""
+
+#: src/sticker_manager_dialog.vala:169 src/sticker_manager_dialog.vala:326
+#, c-format
+msgid "Sticker is already in \"%s\""
+msgstr "L'autocollant est déjà dans \"%s\""
+
+#: src/sticker_manager_dialog.vala:171
+msgid "Could not add sticker: "
+msgstr "Impossible d'ajouter l'autocollant : "
+
+#: src/sticker_manager_dialog.vala:229
+msgid "No sticker packs yet.\nPress + to create one."
+msgstr "Pas encore de pack d'autocollants.\nAppuyez sur + pour en créer un."
+
+#: src/sticker_manager_dialog.vala:234
+msgid "This pack has no stickers yet.\nRight-click a sticker in a conversation and"
+" choose \"Add Sticker…\"."
+msgstr "Ce pack ne contient pas encore d'autocollants.\nFaites un clic droit sur un"
+" autocollant dans une conversation et choisissez « Ajouter un autocollant…"
+" »."
+
+#: src/sticker_manager_dialog.vala:261
+msgid "Emoji associated with this sticker"
+msgstr "Emoji associé à cet autocollant"
+
+#: src/sticker_manager_dialog.vala:291
+msgid "Could not set emoji: "
+msgstr "Impossible de définir l'emoji : "
+
+#: src/sticker_manager_dialog.vala:305
+msgid "Copy File Path"
+msgstr "Copier le chemin du fichier"
+
+#: src/sticker_manager_dialog.vala:309
+msgid "File path copied"
+msgstr "Chemin du fichier copié"
+
+#: src/sticker_manager_dialog.vala:320
+#, c-format
+msgid "Move to \"%s\""
+msgstr "Déplacer vers \"%s\""
+
+#: src/sticker_manager_dialog.vala:325
+#, c-format
+msgid "Sticker moved to \"%s\""
+msgstr "Autocollant déplacé vers \"%s\""
+
+#: src/sticker_manager_dialog.vala:329
+msgid "Could not move sticker: "
+msgstr "Impossible de déplacer l'autocollant : "
+
+#: src/sticker_manager_dialog.vala:348
+msgid "Delete Sticker?"
+msgstr "Supprimer l'autocollant ?"
+
+#: src/sticker_manager_dialog.vala:349
+#, c-format
+msgid "Delete this sticker from \"%s\"? This cannot be undone."
+msgstr "Supprimer cet autocollant de « %s » ? Cela ne peut pas être annulé."
+
+#: src/sticker_manager_dialog.vala:351
+msgid "Delete"
+msgstr "Supprimer"
+
+#: src/sticker_manager_dialog.vala:360
+msgid "Rename Sticker Pack"
+msgstr "Renommer le pack d’autocollants"
+
+#: src/sticker_manager_dialog.vala:361
+#, c-format
+msgid "New name for the pack \"%s\"."
+msgstr "Nouveau nom pour le pack \"%s\"."
+
+#: src/sticker_manager_dialog.vala:361
+msgid "Rename"
+msgstr "Renommer"
+
+#: src/sticker_manager_dialog.vala:368
+msgid "Could not rename pack: "
+msgstr "Impossible de renommer le pack : "
+
+#: src/sticker_manager_dialog.vala:389
+msgid "Delete Sticker Pack?"
+msgstr "Supprimer le pack d'autocollants ?"
+
+#: src/sticker_manager_dialog.vala:390
+#, c-format
+msgid "Delete the pack \"%s\" and all of its stickers? This cannot be undone."
+msgstr "Supprimer le pack \"%s\" et tous ses autocollants ? Cela ne peut pas être"
+" annulé."
+
+#: src/sticker_manager_dialog.vala:392
+msgid "Delete Pack"
+msgstr "Supprimer le pack"
+
+#: src/sticker_picker.vala:60
+msgid "No stickers yet.\nRight-click a sticker in a conversation\nand choose “Add"
+" Sticker…”."
+msgstr "Pas encore d'autocollants.\nCliquez avec le bouton droit sur un autocollant"
+" dans une conversation\net choisissez « Ajouter un autocollant… »."
+
+#: src/sticker_picker.vala:143
+msgid "All stickers"
+msgstr "Tous les autocollants"
+
+#: src/sticker_store.vala:175
+#, c-format
+msgid "Could not rename %s"
+msgstr "Impossible de renommer %s"
+
+#: src/storage_quota.vala:40
+#, c-format
+msgid "%s free of %s"
+msgstr "%s libres sur %s"
+
+#: src/storage_quota.vala:41
+msgid "Free disk space unavailable"
+msgstr "Espace disque libre indisponible"
+
+#: src/storage_quota.vala:66
+#, c-format
+msgid "%s downloaded message files · local profile total unavailable"
+msgstr "%s fichiers de messages téléchargés · total du profil local indisponible"
+
+#: src/storage_quota.vala:69
+#, c-format
+msgid "%s profile and other data · %s downloaded message files · %s total"
+msgstr "%s pour le profil et autres données · %s fichiers de messages téléchargés ·"
+" %s au total"
+
+#: src/storage_quota.vala:136
+msgid "Server quota has not been reported yet."
+msgstr "Le quota du serveur n'a pas encore été signalé."
+
+#: src/storage_quota.vala:137
+#, c-format
+msgid "%s used · %s left of %s"
+msgstr "%s utilisé · %s restant sur %s"
+
+#: src/touch_text_menu.vala:55
+msgid "Cut"
+msgstr "Couper"
+
+#: src/touch_text_menu.vala:57
+msgid "Copy"
+msgstr "Copier"
+
+#: src/touch_text_menu.vala:59
+msgid "Paste"
+msgstr "Coller"
+
+#: src/touch_text_menu.vala:60
+msgid "Select All"
+msgstr "Sélectionner tout"
+
+#: src/tray_icon.vala:171
+msgid "Minimize to tray"
+msgstr "Réduire dans la zone de notification"
+
+#: src/tray_icon.vala:171 src/tray_macos.m:279
+msgid "Show Parla"
+msgstr "Afficher Parla"
+
+#: src/tray_icon.vala:173 src/tray_macos.m:285
+msgid "Go Online"
+msgstr "Aller en ligne"
+
+#: src/tray_icon.vala:173 src/tray_macos.m:285
+msgid "Go Offline"
+msgstr "Passer hors ligne"
+
+#: src/tray_icon.vala:174 src/window.vala:3469
+msgid "Quit"
+msgstr "Quitter"
+
+#: src/tray_macos.m:279
+msgid "Hide Parla"
+msgstr "Masquer Parla"
+
+#: src/tray_macos.m:325
+msgid "Quit Parla"
+msgstr "Quitter Parla"
+
+#: src/video_player.vala:103 src/video_macos.m:92
+msgid "Could not play video"
+msgstr "Impossible de lire la vidéo"
+
+#: src/video_player.vala:155
+msgid "Save video"
+msgstr "Enregistrer la vidéo"
+
+#: src/webxdc.vala:399
+msgid "Webxdc app error"
+msgstr "Erreur de l'application Webxdc"
+
+#: src/webxdc.vala:400
+msgid "This Webxdc app could not start"
+msgstr "Cette application Webxdc n'a pas pu démarrer"
+
+#: src/webxdc.vala:416
+msgid "Enable Web developer tools in Settings → Advanced for full diagnostics."
+msgstr "Activer les outils de développement Web dans Paramètres → Avancé pour des"
+" diagnostics complets."
+
+#: src/webxdc.vala:430
+msgid "This Webxdc app encountered an error"
+msgstr "Cette application Webxdc a rencontré une erreur"
+
+#: src/webxdc.vala:431
+msgid "Unknown JavaScript error"
+msgstr "Erreur JavaScript inconnue"
+
+#: src/webxdc.vala:434
+msgid "Unhandled promise rejection: "
+msgstr "Rejet de promesse non géré : "
+
+#: src/webxdc_bar.vala:118
+msgid "Webxdc app"
+msgstr "Application Webxdc"
+
+#: src/webxdc_bar.vala:132
+msgid "Raise app window"
+msgstr "Mettre la fenêtre de l'application au premier plan"
+
+#: src/webxdc_bar.vala:137
+msgid "Minimize or restore app window"
+msgstr "Réduire ou restaurer la fenêtre de l'application"
+
+#: src/webxdc_bar.vala:144 src/webxdc_bar.vala:190
+msgid "Stop app"
+msgstr "Arrêter l'application"
+
+#: src/webxdc_bar.vala:165
+msgid "View in conversation"
+msgstr "Afficher dans la conversation"
+
+#: src/webxdc_bar.vala:175
+msgid "Save to disk…"
+msgstr "Enregistrer sur le disque…"
+
+#: src/webxdc_manager_dialog.vala:66
+msgid "Search apps…"
+msgstr "Rechercher des applications…"
+
+#: src/webxdc_manager_dialog.vala:89
+msgid "No Apps Yet"
+msgstr "Aucune application pour l'instant"
+
+#: src/webxdc_manager_dialog.vala:90
+msgid "Webxdc apps shared in any chat of any profile will appear here"
+msgstr "Les applications Webxdc partagées dans n'importe quelle discussion de"
+" n'importe quel profil apparaîtront ici"
+
+#: src/webxdc_manager_dialog.vala:168
+#, c-format
+msgid "Profile %d"
+msgstr "Profil %d"
+
+#: src/webxdc_manager_dialog.vala:242
+#, c-format
+msgid "Chat %d"
+msgstr "Discussion %d"
+
+#: src/webxdc_manager_dialog.vala:330
+msgid "Me"
+msgstr "Moi"
+
+#: src/webxdc_manager_dialog.vala:403
+msgid "Remove from favorites"
+msgstr "Retirer des favoris"
+
+#: src/webxdc_manager_dialog.vala:403
+msgid "Add to favorites"
+msgstr "Ajouter aux favoris"
+
+#: src/webxdc_manager_dialog.vala:433
+msgid "No apps match the search"
+msgstr "Aucune application ne correspond à la recherche"
+
+#: src/webxdc_manager_dialog.vala:447
+#, c-format
+msgid "%u chat"
+msgid_plural "%u chats"
+msgstr[0] "%u discussion"
+msgstr[1] "%u discussions"
+
+#: src/webxdc_manager_dialog.vala:522
+#, c-format
+msgid "Shared by %s"
+msgstr "Partagé par %s"
+
+#: src/webxdc_manager_dialog.vala:524
+#, c-format
+msgid "First seen %s"
+msgstr "Vu pour la première fois %s"
+
+#: src/webxdc_manager_dialog.vala:528
+msgid "Requests internet access"
+msgstr "Demande un accès à Internet"
+
+#: src/webxdc_manager_dialog.vala:545
+msgid "Run"
+msgstr "Exécuter"
+
+#: src/webxdc_manager_dialog.vala:551
+msgid "New Chat…"
+msgstr "Nouvelle discussion…"
+
+#: src/webxdc_manager_dialog.vala:554
+msgid "Share and start this app in a chat with a contact"
+msgstr "Partager et démarrer cette application dans une discussion avec un contact"
+
+#: src/webxdc_manager_dialog.vala:558
+msgid "Save to Disk…"
+msgstr "Enregistrer sur le disque…"
+
+#: src/webxdc_manager_dialog.vala:569
+msgid "Description"
+msgstr "Description"
+
+#: src/webxdc_manager_dialog.vala:572
+msgid "Document"
+msgstr "Document"
+
+#: src/webxdc_manager_dialog.vala:575
+msgid "Source Code"
+msgstr "Code source"
+
+#: src/webxdc_manager_dialog.vala:586
+msgid "Used by"
+msgstr "Utilisé par"
+
+#: src/webxdc_manager_dialog.vala:587
+#, c-format
+msgid "%u person"
+msgid_plural "%u people"
+msgstr[0] "%u personne"
+msgstr[1] "%u personnes"
+
+#: src/webxdc_manager_dialog.vala:591 src/window.vala:3467
+msgid "About"
+msgstr "À propos"
+
+#: src/webxdc_manager_dialog.vala:652
+msgid "Running"
+msgstr "En cours d'exécution"
+
+#: src/webxdc_manager_dialog.vala:663
+msgid "Run in this chat"
+msgstr "Exécuter dans cette discussion"
+
+#: src/webxdc_manager_dialog.vala:695
+msgid "Start in a new chat…"
+msgstr "Démarrer dans une nouvelle discussion…"
+
+#: src/webxdc_manager_dialog.vala:728 src/webxdc_manager_dialog.vala:739
+msgid "The app file has not been downloaded yet"
+msgstr "Le fichier de l'application n'a pas encore été téléchargé"
+
+#: src/webxdc_manager_dialog.vala:743
+msgid "Start App With…"
+msgstr "Démarrer l’application avec…"
+
+#: src/webxdc_manager_dialog.vala:763
+msgid "Could not share the app"
+msgstr "Impossible de partager l'application"
+
+#: src/webxdc_manager_dialog.vala:766
+msgid "App shared into the chat"
+msgstr "Application partagée dans la discussion"
+
+#: src/webxdc_manager_dialog.vala:776
+msgid "Could not share the app: "
+msgstr "Impossible de partager l'application : "
+
+#: src/window.vala:19 src/window.vala:31 src/window.vala:53
+msgid "Account storage is busy"
+msgstr "Le stockage du compte est occupé"
+
+#: src/window.vala:55
+msgid "DC_ACCOUNTS_PATH fixes the active folder for this installation. The restored"
+" copy is saved, but this setting prevents switching to it."
+msgstr "DC_ACCOUNTS_PATH impose le dossier actif pour cette installation. La copie"
+" restaurée est enregistrée, mais ce paramètre empêche d'y basculer."
+
+#: src/window.vala:247
+msgid "RPC not ready"
+msgstr "RPC non prêt"
+
+#: src/window.vala:282 src/window.vala:291 src/window.vala:993
+#: src/window.vala:1728
+msgid "Select a chat"
+msgstr "Sélectionner une discussion"
+
+#. Reset any error widget left from a previous failed attempt.
+#: src/window.vala:306 src/window.vala:1053 src/window.vala:1250
+#: src/window.vala:1530
+msgid "Welcome to Parla"
+msgstr "Bienvenue dans Parla"
+
+#: src/window.vala:307
+msgid "Create a profile or bring an existing one to this device."
+msgstr "Créer un profil ou en importer un existant sur cet appareil."
+
+#: src/window.vala:309
+msgid "Set Up Profile"
+msgstr "Configurer le profil"
+
+#: src/window.vala:532
+msgid "Wait for the backup operation to finish, or cancel it first"
+msgstr "Attendre la fin de l'opération de sauvegarde ou l'annuler d'abord"
+
+#: src/window.vala:566
+msgid "Select a chat before dropping a file"
+msgstr "Sélectionner une discussion avant de déposer un fichier"
+
+#: src/window.vala:658
+msgid "Failed to change mail sync mode: "
+msgstr "Échec de la modification du mode de synchronisation du courrier : "
+
+#: src/window.vala:791
+#, c-format
+msgid "Profile Menu (%s)"
+msgstr "Menu du profil (%s)"
+
+#: src/window.vala:802
+msgid "Main Menu"
+msgstr "Menu principal"
+
+#: src/window.vala:813
+msgid "Search chats or messages…"
+msgstr "Rechercher des discussions ou des messages…"
+
+#: src/window.vala:1029
+#, c-format
+msgid "Apps and media (%s)"
+msgstr "Applications et médias (%s)"
+
+#: src/window.vala:1035
+#, c-format
+msgid "Search in conversation (%s)"
+msgstr "Rechercher dans la conversation (%s)"
+
+#: src/window.vala:1054 src/window.vala:1251
+msgid "Select a chat to start messaging"
+msgstr "Sélectionner une discussion pour commencer à discuter"
+
+#: src/window.vala:1114
+msgid "Open Storage Details for the current profile"
+msgstr "Ouvrir les détails du stockage pour le profil actuel"
+
+#: src/window.vala:1128
+msgid "Open Parla on GitHub"
+msgstr "Ouvrir Parla sur GitHub"
+
+#: src/window.vala:1165
+#, c-format
+msgid "Low disk space · %s free"
+msgstr "Espace disque faible · %s libres"
+
+#: src/window.vala:1204
+msgid "Profiles"
+msgstr "Profils"
+
+#: src/window.vala:1217
+msgid "Airplane Mode"
+msgstr "Mode avion"
+
+#: src/window.vala:1218
+msgid "Pause mail sync for all profiles"
+msgstr "Suspendre la synchronisation du courrier pour tous les profils"
+
+#: src/window.vala:1258 src/window.vala:1520 src/core_session.vala:30
+msgid "RPC server not found"
+msgstr "Serveur RPC introuvable"
+
+#: src/window.vala:1264
+msgid "Cannot connect - account store is already in use"
+msgstr "Impossible de se connecter — le stockage de comptes est déjà utilisé"
+
+#: src/window.vala:1266
+msgid "The Delta Chat account store is already in use.\n\nClose the other Delta Chat"
+" or Parla process, then restart this app."
+msgstr "Le stockage de comptes Delta Chat est déjà utilisé.\n\nFermez l'autre"
+" processus Delta Chat ou Parla, puis redémarrez cette application."
+
+#: src/window.vala:1268
+msgid "Account store is already in use"
+msgstr "Le stockage de comptes est déjà utilisé"
+
+#: src/window.vala:1270
+msgid "RPC server error: "
+msgstr "Erreur du serveur RPC : "
+
+#: src/window.vala:1271
+msgid "Failed to start RPC server:\n\n"
+msgstr "Échec du démarrage du serveur RPC :\n\n"
+
+#: src/window.vala:1272
+msgid "Cannot reach RPC server"
+msgstr "Impossible d'atteindre le serveur RPC"
+
+#: src/window.vala:1283
+msgid "Disconnected — "
+msgstr "Déconnecté — "
+
+#: src/window.vala:1309
+msgid "Syncing…"
+msgstr "Synchronisation…"
+
+#: src/window.vala:1310
+msgid "Offline"
+msgstr "Hors ligne"
+
+#: src/window.vala:1424
+msgid "New mention"
+msgstr "Nouvelle mention"
+
+#: src/window.vala:1426
+msgid "Mentioned you"
+msgstr "Je vous ai mentionné"
+
+#: src/window.vala:1525
+msgid "Configured path is missing or not executable:\n"
+msgstr "Le chemin configuré est manquant ou n'est pas exécutable :\n"
+
+#: src/window.vala:1527
+msgid "\n\nDownload the engine to use it instead."
+msgstr "\n\nTéléchargez le moteur pour l'utiliser à la place."
+
+#: src/window.vala:1532
+msgid "Parla needs the Delta Chat engine to connect.\nDownload it once to get"
+" started."
+msgstr "Parla a besoin du moteur Delta Chat pour se connecter.\nTéléchargez-le une"
+" fois pour commencer."
+
+#: src/window.vala:1535
+msgid "Delta Chat engine required"
+msgstr "Moteur Delta Chat requis"
+
+#: src/window.vala:1537
+msgid "No prebuilt deltachat-rpc-server is available for this\narchitecture. Install"
+" it manually (see docs/rpc-server.md)\nor choose a binary in Settings."
+msgstr "Aucun binaire deltachat-rpc-server prédéfini n'est disponible pour"
+" cette\narchitecture. Installez-le manuellement (voir docs/rpc-server.md)\nou"
+" choisissez un binaire dans Paramètres."
+
+#: src/window.vala:1547
+msgid "Download & start"
+msgstr "Télécharger et démarrer"
+
+#: src/window.vala:1554 src/window.vala:1562
+msgid "Open Settings…"
+msgstr "Ouvrir les paramètres…"
+
+#: src/window.vala:1568
+msgid "deltachat-rpc-server not found"
+msgstr "deltachat-rpc-server introuvable"
+
+#: src/window.vala:1582
+msgid "Downloading Delta Chat engine…"
+msgstr "Téléchargement du moteur Delta Chat…"
+
+#: src/window.vala:1586
+msgid "Setting up Parla"
+msgstr "Configuration de Parla"
+
+#: src/window.vala:1594
+#, c-format
+msgid "Downloading Delta Chat engine… %.0f%% (%.1f MB)"
+msgstr "Téléchargement du moteur Delta Chat… %.0f%% (%.1f Mio)"
+
+#: src/window.vala:1597
+#, c-format
+msgid "Downloading Delta Chat engine… %.1f MB"
+msgstr "Téléchargement du moteur Delta Chat… %.1f Mio"
+
+#: src/window.vala:1616
+msgid "Delta Chat engine installed"
+msgstr "Moteur Delta Chat installé"
+
+#: src/window.vala:1627
+msgid "Filter list disabled"
+msgstr "Liste de filtres désactivée"
+
+#: src/window.vala:1629
+msgid "No filter list URL configured"
+msgstr "Aucune URL de liste de filtres configurée"
+
+#: src/window.vala:1631
+msgid "Not connected: the list is downloaded through the active account"
+msgstr "Non connecté : la liste est téléchargée via le compte actif"
+
+#: src/window.vala:1649
+msgid "The downloaded file contains no $removeparam rules"
+msgstr "Le fichier téléchargé ne contient aucune règle $removeparam"
+
+#: src/window.vala:1651
+msgid "Could not save the filter list"
+msgstr "Impossible d'enregistrer la liste de filtres"
+
+#: src/window.vala:1661
+#, c-format
+msgid "Parla %s available"
+msgstr "Parla %s disponible"
+
+#: src/window.vala:1679
+#, c-format
+msgid "Delta Chat engine update available: %s"
+msgstr "Mise à jour du moteur Delta Chat disponible : %s"
+
+#: src/window.vala:1687
+msgid "Updating Delta Chat engine…"
+msgstr "Mise à jour du moteur Delta Chat…"
+
+#: src/window.vala:1691
+msgid "Update installed"
+msgstr "Mise à jour installée"
+
+#: src/window.vala:1694
+msgid "Update failed: "
+msgstr "Échec de la mise à jour : "
+
+#: src/window.vala:1717
+msgid "Connecting"
+msgstr "Connexion"
+
+#: src/window.vala:1718
+msgid "Starting Delta Chat engine…"
+msgstr "Démarrage du moteur Delta Chat…"
+
+#: src/window.vala:1719
+msgid "Reconnecting…"
+msgstr "Reconnexion…"
+
+#: src/window.vala:1731 src/window.vala:3745
+msgid "Select a chat to start messaging."
+msgstr "Sélectionner une discussion pour commencer à discuter."
+
+#: src/window.vala:1830 src/window.vala:1831
+msgid "Back to Chats"
+msgstr "Retour aux discussions"
+
+#: src/window.vala:1835
+#, c-format
+msgid "Archived Chats (%d)"
+msgstr "Discussions archivées (%d)"
+
+#: src/window.vala:1836
+msgid "Show Archived Chats"
+msgstr "Afficher les discussions archivées"
+
+#: src/window.vala:2001
+msgid "Failed to load chats: "
+msgstr "Échec du chargement des discussions : "
+
+#: src/window.vala:2125 src/window.vala:2131
+msgid "Attach failed: chat is unavailable"
+msgstr "Échec de la pièce jointe : la discussion n'est pas disponible"
+
+#: src/window.vala:2285
+msgid "Cannot open search result: "
+msgstr "Impossible d'ouvrir le résultat de la recherche : "
+
+#: src/window.vala:2358
+msgid "Could not open file: "
+msgstr "Impossible d'ouvrir le fichier : "
+
+#: src/window.vala:2371
+msgid "File saved"
+msgstr "Fichier enregistré"
+
+#: src/window.vala:2374
+msgid "Save failed: "
+msgstr "Échec de l'enregistrement : "
+
+#: src/window.vala:2393
+msgid "Cannot Start Webxdc App"
+msgstr "Impossible de démarrer l'application Webxdc"
+
+#: src/window.vala:2394
+#, c-format
+msgid "This version of Parla was built without Webxdc support, so it cannot start"
+" “%s”. You can still download the .xdc file."
+msgstr "Cette version de Parla a été construite sans le support de Webxdc, elle ne"
+" peut donc pas démarrer « %s ». Vous pouvez toujours télécharger le fichier"
+" .xdc."
+
+#: src/window.vala:2398
+msgid "In-Chat Apps Are Disabled"
+msgstr "Les applications de discussion sont désactivées"
+
+#: src/window.vala:2399
+#, c-format
+msgid "In-chat apps are turned off in Settings, so Parla cannot start “%s”. You can"
+" still download the .xdc file."
+msgstr "Les applications de discussion sont désactivées dans les paramètres, Parla"
+" ne peut donc pas démarrer « %s ». Vous pouvez toujours télécharger le"
+" fichier .xdc."
+
+#: src/window.vala:2403
+msgid "Open Webxdc App?"
+msgstr "Ouvrir l'application Webxdc ?"
+
+#: src/window.vala:2404
+#, c-format
+msgid "Start “%s” in Parla, or download its .xdc file without opening it."
+msgstr "Démarrer « %s » dans Parla ou télécharger son fichier .xdc sans l'ouvrir."
+
+#: src/window.vala:2410
+msgid "Download File"
+msgstr "Télécharger le fichier"
+
+#: src/window.vala:2412
+msgid "Start App"
+msgstr "Démarrer l'application"
+
+#: src/window.vala:2441
+msgid "This build of Parla has no Webxdc support"
+msgstr "Cette version de Parla ne prend pas en charge Webxdc"
+
+#: src/window.vala:2445
+msgid "In-chat apps are disabled in Settings"
+msgstr "Les applications de discussion sont désactivées dans les paramètres"
+
+#: src/window.vala:2462
+msgid "The app file is still downloading"
+msgstr "Le fichier de l'application est toujours en cours de téléchargement"
+
+#: src/window.vala:2466
+msgid "The app file is not available for download"
+msgstr "Le fichier de l'application n'est pas disponible au téléchargement"
+
+#: src/window.vala:2471
+msgid "Downloading app…"
+msgstr "Téléchargement de l'application…"
+
+#: src/window.vala:2477
+msgid "The app file has not finished downloading"
+msgstr "Le téléchargement du fichier de l'application n'est pas terminé"
+
+#: src/window.vala:2479
+msgid "App download failed: "
+msgstr "Échec du téléchargement de l'application : "
+
+#: src/window.vala:2570 src/window.vala:2615
+#, c-format
+msgid "%d new message"
+msgid_plural "%d new messages"
+msgstr[0] "%d nouveau message"
+msgstr[1] "%d nouveaux messages"
+
+#: src/window.vala:2573
+#, c-format
+msgid "In %d chat"
+msgid_plural "In %d chats"
+msgstr[0] "Dans %d discussion"
+msgstr[1] "Dans %d discussions"
+
+#: src/window.vala:2612 src/window.vala:2613 src/window.vala:2630
+msgid "New message"
+msgstr "Nouveau message"
+
+#: src/window.vala:2613
+msgid "New reaction"
+msgstr "Nouvelle réaction"
+
+#: src/window.vala:2642
+#, c-format
+msgid "%s reacted %s"
+msgstr "%s a réagi %s"
+
+#: src/window.vala:2643
+#, c-format
+msgid "Reacted %s"
+msgstr "A réagi %s"
+
+#: src/window.vala:2696
+#, c-format
+msgid "Disappearing messages: %s"
+msgstr "Messages éphémères : %s"
+
+#: src/window.vala:2740
+msgid "Open Settings to configure the RPC server"
+msgstr "Ouvrir les paramètres pour configurer le serveur RPC"
+
+#: src/window.vala:2774
+msgid "No profiles"
+msgstr "Aucun profil"
+
+#: src/window.vala:2775
+msgid "Add a profile to get started"
+msgstr "Ajouter un profil pour commencer"
+
+#: src/window.vala:2786
+msgid "Error loading accounts"
+msgstr "Erreur lors du chargement des comptes"
+
+#: src/window.vala:2826 src/window.vala:2964
+msgid "Add Profile"
+msgstr "Ajouter un profil"
+
+#: src/window.vala:2874
+msgid "Unconfigured account"
+msgstr "Compte non configuré"
+
+#: src/window.vala:2908
+msgid "Edit profile"
+msgstr "Modifier le profil"
+
+#: src/window.vala:2917
+msgid "Not configured"
+msgstr "Non configuré"
+
+#: src/window.vala:2943
+msgid "Create new profile"
+msgstr "Créer un nouveau profil"
+
+#: src/window.vala:2943
+msgid "Pick a chatmail relay and create a new account"
+msgstr "Choisissez un relais Chatmail et créez un nouveau compte"
+
+#: src/window.vala:2944
+msgid "Import from another device"
+msgstr "Importer depuis un autre appareil"
+
+#: src/window.vala:2944
+msgid "Link to an existing profile on the same network"
+msgstr "Associer à un profil existant sur le même réseau"
+
+#: src/window.vala:2945
+msgid "Use classic email address"
+msgstr "Utiliser une adresse e-mail classique"
+
+#: src/window.vala:2945
+msgid "Sign in with an existing email account"
+msgstr "Se connecter avec un compte e-mail existant"
+
+#: src/window.vala:2946
+msgid "Use invitation code"
+msgstr "Utiliser le code d'invitation"
+
+#: src/window.vala:2946
+msgid "Join via a dcaccount: link or QR code"
+msgstr "Rejoindre via un lien dcaccount: ou un code QR"
+
+#: src/window.vala:2966
+msgid "Choose how you want to add a profile."
+msgstr "Choisissez comment ajouter un profil."
+
+#: src/window.vala:3043 src/window.vala:3065
+msgid "Profile created"
+msgstr "Profil créé"
+
+#: src/window.vala:3064
+msgid "Profile created and invitation accepted"
+msgstr "Profil créé et invitation acceptée"
+
+#: src/window.vala:3080
+msgid "Profile imported"
+msgstr "Profil importé"
+
+#: src/window.vala:3099
+msgid "Unable to update attachment downloads: "
+msgstr "Impossible de mettre à jour les téléchargements de pièces jointes : "
+
+#: src/window.vala:3154
+msgid "Profile deleted; switched profile"
+msgstr "Profil supprimé ; profil changé"
+
+#: src/window.vala:3155
+msgid "Profile deleted"
+msgstr "Profil supprimé"
+
+#: src/window.vala:3180
+msgid "Failed to select another profile: "
+msgstr "Échec de la sélection d'un autre profil : "
+
+#: src/window.vala:3278
+msgid "Chat created with "
+msgstr "Discussion créée avec "
+
+#: src/window.vala:3280
+msgid "Failed to create chat: "
+msgstr "Échec de la création de la discussion : "
+
+#: src/window.vala:3457
+msgid "New Chat"
+msgstr "Nouvelle discussion"
+
+#: src/window.vala:3460 src/window.vala:3562
+msgid "Use Invite Link"
+msgstr "Utiliser le lien d'invitation"
+
+#: src/window.vala:3466 src/window.vala:4297
+msgid "Shortcuts"
+msgstr "Raccourcis"
+
+#: src/window.vala:3521
+msgid "Invite link will open once a profile is ready"
+msgstr "Le lien d'invitation s'ouvrira dès qu'un profil sera prêt"
+
+#: src/window.vala:3531
+msgid "Contact file will open once a profile is ready"
+msgstr "Le fichier de contact s'ouvrira une fois qu'un profil sera prêt"
+
+#: src/window.vala:3539
+msgid "Open Contact File"
+msgstr "Ouvrir le fichier de contact"
+
+#: src/window.vala:3541
+msgid "vCard files"
+msgstr "Fichiers vCard"
+
+#: src/window.vala:3570
+msgid "Paste a Delta Chat invite link."
+msgstr "Collez un lien d'invitation Delta Chat."
+
+#: src/window.vala:3578
+msgid "https://i.delta.chat/#..."
+msgstr "https://i.delta.chat/#..."
+
+#: src/window.vala:3641
+msgid "Checking invite link…"
+msgstr "Vérification du lien d'invitation…"
+
+#: src/window.vala:3646
+msgid "This is not a valid invite link."
+msgstr "Ce n'est pas un lien d'invitation valide."
+
+#: src/window.vala:3663
+msgid "Accepting invite link…"
+msgstr "Acceptation du lien d'invitation…"
+
+#: src/window.vala:3668
+msgid "Invite link accepted"
+msgstr "Lien d'invitation accepté"
+
+#. Our own link, currently inactive — activate it so others
+#. can join.
+#: src/window.vala:3677
+msgid "Activating your invite link…"
+msgstr "Activation de votre lien d'invitation…"
+
+#: src/window.vala:3679
+msgid "This is your own invite link. It is now active — share it with others so"
+" they can join."
+msgstr "Ceci est votre propre lien d'invitation. Il est maintenant actif —"
+" partagez-le avec d'autres personnes pour qu'elles puissent le rejoindre."
+
+#. Our own link, already active. Nothing to join — just tell
+#. the user it is ready to share.
+#: src/window.vala:3688
+msgid "This is your own invite link and it is active. Share it with others so they"
+" can join."
+msgstr "Ceci est votre propre lien d'invitation et il est actif. Partagez-le avec"
+" d'autres personnes pour qu'elles puissent le rejoindre."
+
+#: src/window.vala:3693
+msgid "This is not a contact, group, or channel invite link."
+msgstr "Il ne s'agit pas d'un lien d'invitation à un contact, un groupe ou un canal."
+
+#: src/window.vala:3697
+msgid "Invite link failed: "
+msgstr "Échec du lien d'invitation : "
+
+#: src/window.vala:3873
+#, c-format
+msgid "Back to Chats (%s)"
+msgstr "Retour aux discussions (%s)"
+
+#: src/window.vala:3874
+#, c-format
+msgid "Show Sidebar (%s)"
+msgstr "Afficher la barre latérale (%s)"
+
+#: src/window.vala:3874
+#, c-format
+msgid "Hide Sidebar (%s)"
+msgstr "Masquer la barre latérale (%s)"
+
+#: src/window.vala:4248
+msgid "New chat"
+msgstr "Nouvelle discussion"
+
+#: src/window.vala:4249
+msgid "New group"
+msgstr "Nouveau groupe"
+
+#: src/window.vala:4250
+msgid "New channel"
+msgstr "Nouveau canal"
+
+#: src/window.vala:4251
+msgid "Open settings"
+msgstr "Ouvrir les paramètres"
+
+#: src/window.vala:4252
+msgid "Increase font size"
+msgstr "Augmenter la taille de la police"
+
+#: src/window.vala:4253
+msgid "Decrease font size"
+msgstr "Diminuer la taille de la police"
+
+#: src/window.vala:4254
+msgid "Reset font size"
+msgstr "Réinitialiser la taille de la police"
+
+#: src/window.vala:4255
+msgid "Open chat info"
+msgstr "Ouvrir les informations de la discussion"
+
+#: src/window.vala:4256
+msgid "Apps and media gallery"
+msgstr "Applications et galerie multimédia"
+
+#: src/window.vala:4257
+msgid "Search in conversation"
+msgstr "Rechercher dans la conversation"
+
+#: src/window.vala:4258
+msgid "Search chats and messages"
+msgstr "Rechercher des discussions et des messages"
+
+#: src/window.vala:4259
+msgid "Quick switch chat"
+msgstr "Changement rapide de discussion"
+
+#: src/window.vala:4260 src/window.vala:4269
+msgid "Focus message entry"
+msgstr "Mettre le focus sur la saisie du message"
+
+#: src/window.vala:4261
+msgid "Message action (from Settings)"
+msgstr "Action du message (à partir des paramètres)"
+
+#: src/window.vala:4262
+msgid "Menu for focused message"
+msgstr "Menu du message ciblé"
+
+#: src/window.vala:4263
+msgid "Account menu"
+msgstr "Menu du compte"
+
+#: src/window.vala:4264
+msgid "Focus next chat"
+msgstr "Aller à la discussion suivante"
+
+#: src/window.vala:4265
+msgid "Focus previous chat"
+msgstr "Aller à la discussion précédente"
+
+#: src/window.vala:4266
+msgid "Refresh messages"
+msgstr "Actualiser les messages"
+
+#: src/window.vala:4267
+msgid "Toggle sidebar"
+msgstr "Basculer la barre latérale"
+
+#: src/window.vala:4268
+msgid "Compact sidebar"
+msgstr "Barre latérale compacte"
+
+#: src/window.vala:4270
+msgid "Select or deselect focused message"
+msgstr "Sélectionner ou désélectionner le message ciblé"
+
+#: src/window.vala:4271
+msgid "Focus message selection actions"
+msgstr "Actions de sélection des messages ciblés"
+
+#: src/window.vala:4272
+msgid "Cancel reply/edit/image/selection"
+msgstr "Annuler la réponse, la modification, l'image ou la sélection"
+
+#: src/window.vala:4273
+msgid "Close window"
+msgstr "Fermer la fenêtre"
+
+#: src/window.vala:4274
+msgid "Quit application"
+msgstr "Quitter l'application"
+
+#: src/window.vala:4323
+msgid "Change font size"
+msgstr "Changer la taille de la police"
+
+#: src/window.vala:4325
+msgid "Mouse Wheel"
+msgstr "Molette de la souris"
+
+#: src/window.vala:4334
+msgid "Emoji picker"
+msgstr "Sélecteur d'emoji"
+
+#: src/core_session.vala:48
+msgid "Connection setup error: "
+msgstr "Erreur de configuration de connexion : "
+
+#: src/core_session.vala:82
+msgid "An I/O change is already in progress"
+msgstr "Un changement d'E/S est déjà en cours"
+
+#: src/ui_helpers.vala:11
+msgid "Messages and their attachments, including in-chat apps, are removed from"
+" this history. Deletion is also requested on the server and linked devices"
+" using this profile. Other participants keep their copies."
+msgstr "Les messages et leurs pièces jointes, y compris les applications de"
+" discussion, sont supprimés de cet historique. La suppression est également"
+" demandée sur le serveur et les appareils liés utilisant ce profil. Les"
+" autres participants conservent leurs copies."
+
+#: src/ui_helpers.vala:13
+msgid "Files saved elsewhere, forwarded copies and backups are not removed. This"
+" cannot be undone."
+msgstr "Les fichiers enregistrés ailleurs, les copies transférées et les sauvegardes"
+" ne sont pas supprimés. Cela ne peut pas être annulé."
+
+#: src/ui_helpers.vala:148
+msgid "Could not check message deletion options: "
+msgstr "Impossible de vérifier les options de suppression des messages : "
+
+#: src/ui_helpers.vala:152
+msgid "Delete Message?"
+msgstr "Supprimer le message ?"
+
+#: src/ui_helpers.vala:153
+#, c-format
+msgid "Delete %d Messages?"
+msgstr "Supprimer %d messages ?"
+
+#: src/ui_helpers.vala:154
+msgid "Delete for Me: "
+msgstr "Supprimer pour moi : "
+
+#: src/ui_helpers.vala:156
+msgid "Delete for Everyone also asks other participants’ apps to delete these"
+" messages. Saved or forwarded copies may remain."
+msgstr "La suppression pour tout le monde demande également aux applications des"
+" autres participants de supprimer ces messages. Des copies enregistrées ou"
+" transférées peuvent rester."
+
+#: src/ui_helpers.vala:161
+msgid "Delete for Me"
+msgstr "Supprimer pour moi"
+
+#: src/ui_helpers.vala:164 src/ui_helpers.vala:204
+msgid "Delete for Everyone"
+msgstr "Supprimer pour tout le monde"
+
+#: src/ui_helpers.vala:184
+msgid "Delete Chat?"
+msgstr "Supprimer la discussion ?"
+
+#: src/ui_helpers.vala:185
+#, c-format
+msgid "Delete “%s” and its messages?\n\n"
+msgstr "Supprimer « %s » et ses messages ?\n\n"
+
+#: src/ui_helpers.vala:187
+msgid "Any draft in this chat is also deleted. This does not leave a group or"
+" channel, unsubscribe from a mailing list, or block a contact. New messages"
+" may make the chat appear again."
+msgstr "Tout brouillon dans cette discussion est également supprimé. Cela ne permet"
+" pas de quitter un groupe ou un canal, de se désinscrire d'une liste de"
+" diffusion ou de bloquer un contact. De nouveaux messages peuvent faire"
+" réapparaître la discussion."
+
+#: src/ui_helpers.vala:189
+msgid "Delete Chat"
+msgstr "Supprimer la discussion"
+
+#: src/ui_helpers.vala:195
+#, c-format
+msgid "Delete 1 message in “%s”?"
+msgstr "Supprimer 1 message dans « %s » ?"
+
+#: src/ui_helpers.vala:196
+#, c-format
+msgid "Delete %d messages in “%s”?"
+msgstr "Supprimer %d messages dans « %s » ?"
+
+#: src/ui_helpers.vala:198
+msgid "Only encrypted messages sent by this profile are selected. They and their"
+" attachments, including in-chat apps, are removed from this history, and"
+" deletion is requested on the server, linked devices and other participants’"
+" apps. Messages from other people, unencrypted messages and status messages"
+" are kept."
+msgstr "Seuls les messages chiffrés envoyés par ce profil sont sélectionnés. Eux et"
+" leurs pièces jointes, y compris les applications de discussion, sont"
+" supprimés de cet historique, et la suppression est demandée sur le serveur,"
+" les appareils liés et les applications des autres participants. Les"
+" messages d'autres personnes, les messages non chiffrés et les messages"
+" d'état sont conservés."
+
+#: src/ui_helpers.vala:201
+msgid "Delete Sent Messages for Everyone?"
+msgstr "Supprimer les messages envoyés pour tout le monde ?"
+
+#: src/ui_helpers.vala:202
+msgid "The chat, its draft and messages arriving after this confirmation opens are"
+" kept."
+msgstr "La discussion, son brouillon et les messages arrivant après l'ouverture de"
+" cette confirmation sont conservés."
+
+#: src/ui_helpers.vala:204
+msgid "Clear for Me"
+msgstr "Effacer pour moi"
+
+#: src/ui_helpers.vala:222
+msgid "Could not check group membership: "
+msgstr "Impossible de vérifier l'appartenance au groupe : "
+
+#: src/ui_helpers.vala:227
+msgid "This group or channel can no longer be left."
+msgstr "Ce groupe ou ce canal ne peut plus être quitté."
+
+#: src/ui_helpers.vala:231
+msgid "Leave Channel"
+msgstr "Quitter le canal"
+
+#: src/ui_helpers.vala:231
+msgid "Leave Group"
+msgstr "Quitter le groupe"
+
+#: src/ui_helpers.vala:232
+#, c-format
+msgid "Leave “%s” and stop receiving new messages?"
+msgstr "Quitter « %s » et ne plus recevoir de nouveaux messages ?"
+
+#: src/ui_helpers.vala:235
+msgid " Other members will be notified."
+msgstr " Les autres membres seront informés."
+
+#: src/ui_helpers.vala:236
+#, c-format
+msgid "%s keeps the chat history. Leave and Delete also deletes the chat, its"
+" draft, messages and attachments for this profile. Deletion is requested on"
+" the server and linked devices. Other participants keep their history."
+msgstr "%s conserve l'historique de la discussion. Quitter et supprimer supprime"
+" également la discussion, son brouillon, les messages et les pièces jointes"
+" pour ce profil. La suppression est demandée sur le serveur et les appareils"
+" liés. Les autres participants conservent leur historique."
+
+#: src/ui_helpers.vala:238
+msgid "Leave Channel?"
+msgstr "Quitter le canal ?"
+
+#: src/ui_helpers.vala:238
+msgid "Leave Group?"
+msgstr "Quitter le groupe ?"
+
+#: src/ui_helpers.vala:241
+msgid "Leave and Delete"
+msgstr "Quitter et supprimer"
+
+#: src/ui_helpers.vala:256
+msgid "Block Contact?"
+msgstr "Bloquer le contact ?"
+
+#: src/ui_helpers.vala:256
+msgid "Block Chat?"
+msgstr "Bloquer la discussion ?"
+
+#: src/ui_helpers.vala:257
+#, c-format
+msgid "Block “%s”? The chat is hidden and its history is kept. Blocking syncs to"
+" linked devices using this profile."
+msgstr "Bloquer « %s » ? La discussion est masquée et son historique est conservé."
+" Le blocage est synchronisé avec les appareils liés utilisant ce profil."
+
+#: src/ui_helpers.vala:260
+msgid "Direct messages from this contact will be blocked. Their messages in shared"
+" groups can still appear. The contact is not notified."
+msgstr "Les messages directs de ce contact seront bloqués. Leurs messages dans les"
+" groupes partagés peuvent toujours apparaître. Le contact n'est pas averti."
+
+#: src/ui_helpers.vala:261
+msgid "New messages in this chat will be hidden. This does not leave a channel or"
+" unsubscribe from a mailing list."
+msgstr "Les nouveaux messages dans cette discussion seront masqués. Cela ne permet"
+" pas de quitter un canal ni de se désinscrire d'une liste de diffusion."
+
+#: src/ui_helpers.vala:262
+msgid "Unblock it later from Profile → Blocked Contacts."
+msgstr "Débloquez-le plus tard depuis Profil → Contacts bloqués."
+
+#: src/ui_helpers.vala:263
+msgid "Block Contact"
+msgstr "Bloquer le contact"
+
+#: src/ui_helpers.vala:263
+msgid "Block Chat"
+msgstr "Bloquer la discussion"
+
+#: src/ui_helpers.vala:442
+msgid "Could not load messages to clear"
+msgstr "Impossible de charger les messages à effacer"
+
+#: src/vcard_preview.vala:48
+#, c-format
+msgid "%u contact"
+msgid_plural "%u contacts"
+msgstr[0] "%u contact"
+msgstr[1] "%u contacts"
+
+#: src/vcard_preview.vala:61
+msgid "Could not preview contact"
+msgstr "Impossible de prévisualiser le contact"
