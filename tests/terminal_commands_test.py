@@ -716,7 +716,7 @@ with tempfile.TemporaryDirectory(prefix="parla-commands-") as folder:
 
     terminal = Terminal(dict(env, PARLA_TEST_SERVER="empty"), width=80, height=24)
     try:
-        terminal.until("Set up your first account in the Parla app")
+        terminal.until("Use /account new to create a profile")
         terminal.until("No configured account")
         assert "Welcome to Parla" in terminal.screen
         assert "No configured account" in terminal.lines[-2]
@@ -727,5 +727,95 @@ with tempfile.TemporaryDirectory(prefix="parla-commands-") as folder:
         terminal.command("/window contacts")
         terminal.until("No conversations yet")
         assert "Use /query ADDRESS to start a chat." in terminal.screen
+    finally:
+        terminal.close()
+
+    terminal = Terminal(dict(env, PARLA_TEST_SERVER="empty"))
+    try:
+        terminal.until("Use /account new to create a profile")
+        terminal.command("/account new reject.example")
+        terminal.until("Relay unavailable")
+        assert requests("remove_account")[-1]["params"] == [3]
+
+        terminal.command("/account new cancel.example")
+        terminal.until("Setting up profile")
+        terminal.command("/account cancel")
+        terminal.until("Account setup cancelled")
+        assert requests("stop_ongoing_process")[-1]["params"] == [4]
+        assert requests("remove_account")[-1]["params"] == [4]
+
+        terminal.command("/account new relay.example")
+        terminal.until("Profile 5 is ready")
+        assert requests("init_transports")[-1]["params"] == [5, "DCACCOUNT:https://relay.example/new"]
+        terminal.command("/account default")
+        terminal.until("Profile 5 will open on startup")
+        assert "default_account_addr=user5@example.org" in (Path(folder) / "parla/settings.ini").read_text()
+        terminal.command("/account relay add other.example")
+        terminal.until("Relay added")
+        assert requests("add_transport_from_qr")[-1]["params"] == [5, "DCACCOUNT:https://other.example/new"]
+        terminal.command("/account relay remove gone@example.org")
+        terminal.until("Use /account relay remove ADDRESS confirm")
+        assert not requests("delete_transport")
+        terminal.command("/account relay remove gone@example.org confirm")
+        terminal.until("Removed relay gone@example.org")
+        assert requests("delete_transport")[-1]["params"] == [5, "gone@example.org"]
+
+        terminal.command("/account invite revoke")
+        terminal.until("Contact invite revoked")
+        terminal.command("/account invite")
+        terminal.until("Use /account invite restore")
+        assert not requests("create_qr_svg")
+        terminal.command("/account invite restore")
+        terminal.until("Contact invite restored")
+        terminal.command("/account invite")
+        terminal.until("QR code (37 columns × 19 rows")
+
+        terminal.command("/account transfer")
+        terminal.until("DCBACKUP:example-transfer")
+        assert requests("provide_backup")[-1]["params"] == [5]
+        terminal.command("/account cancel")
+        terminal.until("Profile transfer cancelled")
+        assert "Device transfer" not in terminal.lines[0]
+        assert "DCBACKUP:example-transfer" not in terminal.screen
+
+        terminal.command("/account import DCBACKUP:example-import")
+        terminal.until("Profile 6 is ready")
+        assert requests("get_backup")[-1]["params"] == [6, "DCBACKUP:example-import"]
+        terminal.command("/account remove 6")
+        terminal.until("This deletes the local profile, chats, and keys")
+        assert [call["params"] for call in requests("remove_account")] == [[3], [4]]
+        terminal.command("/account remove 6 confirm")
+        terminal.until("Removed profile 6")
+        terminal.command("/account remove 5 confirm")
+        terminal.until("No configured account")
+        terminal.until("Removed profile 5")
+
+        terminal.command("/account login private-invalid-token")
+        terminal.until("Enter the contents of a DCLOGIN QR code")
+        assert "private-invalid-token" not in terminal.screen
+        terminal.send("\x1b[A")
+        assert "private-invalid-token" not in terminal.screen
+        terminal.command("/account accept https://i.delta.chat/#group")
+        terminal.until("Shared history")
+        assert requests("secure_join")[-1]["params"] == [8, "https://i.delta.chat/#group"]
+
+        terminal.command("/account login mail@example.org")
+        terminal.until("Password for mail@example.org (Esc cancels)")
+        terminal.send("test-email-secret")
+        terminal.until("[hidden]")
+        assert b"test-email-secret" not in terminal.raw
+        terminal.send("\r")
+        terminal.until("Profile 9 is ready")
+        account, settings = requests("add_or_update_transport")[-1]["params"]
+        assert account == 9 and settings["addr"] == "mail@example.org" and settings["password"] == "test-email-secret"
+        terminal.send("\x1b[A")
+        assert "test-email-secret" not in terminal.screen
+
+        terminal.command("/account relay login user9@example.org")
+        terminal.until("Password for user9@example.org")
+        terminal.send("cancel-this-password")
+        terminal.send("\x1b")
+        assert b"cancel-this-password" not in terminal.raw
+        assert len(requests("add_or_update_transport")) == 1
     finally:
         terminal.close()

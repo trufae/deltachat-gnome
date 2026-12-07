@@ -30,19 +30,17 @@ sets the image tag.
 
 ## Set up a Chatmail profile
 
-A fresh vault starts with no profiles. To create one using a relay's account
-setup link, start `make -C dist/docker repl` and enter these commands at the
-`parla>` prompt. Substitute the account ID returned by `add_account` and the
-contents of your relay's account setup QR code.
+A fresh vault starts with no profiles. In `make -C dist/docker run`, enter
+`/account new` to let Chatmail choose a relay. Pass a relay's domain or the
+text from its account setup QR code to pick it yourself.
 
 ```text
-rpc add_account []
-rpc add_transport_from_qr [1,"DCACCOUNT:https://relay.example/new"]
-quit
+/account new relay.example
 ```
 
-Open `make -C dist/docker run` to use the configured profile in the TUI.
-[Chatmail Core RPC methods](https://github.com/chatmail/core/blob/v2.69.0/deltachat-jsonrpc/src/api.rs)
+Use `/account import LINK` to bring a profile over from another device and
+`/account invite` to show your contact QR code. `/account help` lists the
+profile, relay, and transfer commands.
 
 ## Storage and access
 

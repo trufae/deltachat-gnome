@@ -27,6 +27,11 @@ namespace Parla.Terminal {
             get { return _input_hint; }
             set { if (_input_hint != value) { _input_hint = value; changed (); } }
         }
+        private bool _secret_input;
+        public bool secret_input {
+            get { return _secret_input; }
+            set { if (_secret_input != value) { _secret_input = value; changed (); } }
+        }
         private string _input_mode = "";
         public string input_mode {
             get { return _input_mode; }
@@ -313,6 +318,7 @@ Esc+1..9 (0 for 10): switch tab · Ctrl-P/N or Alt-Left/Right: previous/next
         public InputHistory input_history { get; set; default = new InputHistory (); }
         public signal void invalidated ();
         public signal void submitted (Buffer buffer, string text);
+        public signal bool private_submission (Buffer buffer, string text);
         public signal bool pasted (Buffer buffer, string text);
         public signal void input_cancelled (Buffer buffer);
         public signal void contact_activated (Contact contact);
@@ -763,7 +769,8 @@ Esc+1..9 (0 for 10): switch tab · Ctrl-P/N or Alt-Left/Right: previous/next
             }
             switch (key) {
             case Key.COMPLETE: case Key.COMPLETE_PREVIOUS:
-                if (buffer != null && !contacts_focus) completion_requested (buffer, key == Key.COMPLETE_PREVIOUS);
+                if (buffer != null && !buffer.secret_input && !contacts_focus)
+                    completion_requested (buffer, key == Key.COMPLETE_PREVIOUS);
                 return;
             case Key.QUIT: quit_requested (); return;
             case Key.CLEAR_INPUT:
@@ -806,7 +813,7 @@ Esc+1..9 (0 for 10): switch tab · Ctrl-P/N or Alt-Left/Right: previous/next
             case Key.PAGE_UP: scroll (int.max (1, body_height - 1)); return;
             case Key.PAGE_DOWN: scroll (-int.max (1, body_height - 1)); return;
             case Key.HISTORY_PREVIOUS: case Key.HISTORY_NEXT:
-                if (buffer != null) {
+                if (buffer != null && !buffer.secret_input) {
                     end_contact_filter ();
                     contacts_focus = false; body_dirty = true;
                     input_history.recall (buffer.editor, key == Key.HISTORY_PREVIOUS);
@@ -845,13 +852,16 @@ Esc+1..9 (0 for 10): switch tab · Ctrl-P/N or Alt-Left/Right: previous/next
                     body_dirty = footer_dirty = true;
                 } else if (buffer != null) {
                     if (key == Key.ENTER) {
-                        if (buffer.editor.text.strip () != "" || buffer.input_attachment != "") {
+                        if (buffer.editor.text.strip () != "" || (!buffer.secret_input && buffer.input_attachment != "")) {
                             string draft = buffer.editor.text;
-                            if (draft.strip () != "") input_history.remember (draft);
+                            if (draft.strip () != "" && !buffer.secret_input && !private_submission (buffer, draft))
+                                input_history.remember (draft);
                             buffer.editor.clear ();
                             submitted (buffer, draft);
                         }
-                    } else if (key == Key.UP || key == Key.DOWN) input_history.recall (buffer.editor, key == Key.UP);
+                    } else if (key == Key.UP || key == Key.DOWN) {
+                        if (!buffer.secret_input) input_history.recall (buffer.editor, key == Key.UP);
+                    }
                     else if (key == Key.TEXT) buffer.editor.insert (text);
                     else if (key == Key.NEWLINE) buffer.editor.insert ("\n");
                     else buffer.editor.handle (key, frame == null ? 80 : frame.width - input_column);
@@ -864,7 +874,8 @@ Esc+1..9 (0 for 10): switch tab · Ctrl-P/N or Alt-Left/Right: previous/next
 
         internal bool handle_paste (string text) {
             var buffer = active_buffer;
-            if (buffer == null || account_choices != null || contacts_focus || selecting_messages || !pasted (buffer, text)) return false;
+            if (buffer == null || account_choices != null || contacts_focus || selecting_messages ||
+                buffer.secret_input || !pasted (buffer, text)) return false;
             escape_pending = false;
             dragging_messages = false;
             set_completion_hint ("");
@@ -1035,7 +1046,8 @@ Esc+1..9 (0 for 10): switch tab · Ctrl-P/N or Alt-Left/Right: previous/next
             var prompt_text = new Text.plain (prompt);
             foreach (var cell in prompt_text.glyphs) prompt_width += cell.width;
             prompt_width = int.min (prompt_width, int.max (0, width - 1));
-            string attachment = buffer == null || contacts_filtering ? "" : buffer.input_attachment;
+            bool secret = buffer != null && buffer.secret_input && !contacts_filtering;
+            string attachment = buffer == null || contacts_filtering || secret ? "" : buffer.input_attachment;
             int attachment_width = 0;
             if (attachment != "") {
                 var label = new Text.plain (attachment);
@@ -1045,8 +1057,10 @@ Esc+1..9 (0 for 10): switch tab · Ctrl-P/N or Alt-Left/Right: previous/next
             input_column = prompt_width + attachment_width;
             int input_columns = int.max (1, width - input_column);
             var editor = contacts_filtering ? contact_filter : (buffer == null ? null : buffer.editor);
-            var input_rows = editor == null ? new Text.plain ("").wrap (input_columns) :
-                editor.layout (input_columns, out cx, out cy, int.min (5, available));
+            GenericArray<Row> input_rows;
+            if (editor == null) input_rows = new Text.plain ("").wrap (input_columns);
+            else if (secret) input_rows = new Text.plain (editor.text == "" ? "" : "[hidden]").wrap (input_columns, 0, 1);
+            else input_rows = editor.layout (input_columns, out cx, out cy, int.min (5, available));
             int new_height = int.min (int.min (5, available), (int) input_rows.length);
             if (input_height != new_height) { input_height = new_height; body_dirty = footer_dirty = true; }
             int hint_height = completion_hint != "" && height > input_height + 3 ? 1 : 0;

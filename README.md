@@ -196,6 +196,15 @@ and `@members`.
 Command output goes to the Parla tab. `/account` and `/accounts` open the profile
 picker. Use the arrows and Enter, click a profile, or switch directly with
 `/account ID`, `/account next`, or `/account prev`.
+Use `/account help` to see the profile and relay commands. `/account new [RELAY]`
+creates a profile, `/account login LINK` accepts a DCLOGIN code, and
+`/account import LINK` receives a profile from another device. Paste the text
+encoded in a QR code as `LINK`. `/account login ADDRESS` opens a hidden password
+prompt for a classic email account. `/account accept LINK` joins a contact, group,
+or broadcast invitation. Use `/account relay` to list addresses and
+`/account relay add RELAY` to add another. `/account invite` shows your contact
+link and QR, and `/account transfer` provides a second-device transfer QR.
+`/account cancel` stops a running setup or device transfer.
 `/query name|address` opens or starts a direct chat. `/query` alone closes the current tab.
 `/invite` displays a QR/link.
 Click a message to select it. Drag across messages or Shift-click to select
@@ -221,7 +230,7 @@ Type `help` for details; EOF also exits.
 Both frontends link the same backend and use the same settings, account store,
 core discovery and update policy. Close the GUI before starting `parla-cli`
 over SSH; the core's account lock prevents concurrent access. No import or copy
-is needed. Configure new profiles in the GUI for now. The plain REPL checks for
+is needed. The plain REPL checks for
 updates but does not install them, and its conversation refreshes are explicit
 commands. The TUI refreshes on core events and provides a Contacts tab,
 tabs, Markdown history, a status line and multiline drafts. It uses the

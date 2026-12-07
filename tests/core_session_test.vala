@@ -18,6 +18,13 @@ private int fake_core (string mode) throws Error {
     var deleted = new GenericSet<string> (str_hash, str_equal);
     string? event_file = Environment.get_variable ("PARLA_TEST_EVENT");
     int64 event_request = 0;
+    int64 transfer_request = 0;
+    int64 setup_request = 0;
+    int next_profile = 3;
+    int[] profiles = mode == "empty" ? new int[] {} : new int[] { 1, 2 };
+    var configured = new GenericSet<int> (direct_hash, direct_equal);
+    foreach (int id in profiles) configured.add (id);
+    bool invite_revoked = false;
     var connectivity = new HashTable<int, int> (direct_hash, direct_equal);
     var unread = new HashTable<int, int> (direct_hash, direct_equal);
     string? line;
@@ -52,8 +59,64 @@ private int fake_core (string mode) throws Error {
             result = (connectivity.contains (account) ? connectivity[account] : 4000).to_string ();
             break;
         case "get_system_info": result = "{}"; break;
-        case "get_all_accounts": result = mode == "empty" ? "[]" : "[{\"id\":1},{\"id\":2}]"; break;
-        case "is_configured": result = args.get_int_element (0) <= 2 ? "true" : "false"; break;
+        case "get_all_accounts":
+            var list = new Json.Array ();
+            foreach (int id in profiles) {
+                var profile = new Json.Object ();
+                profile.set_int_member ("id", id);
+                list.add_object_element (profile);
+            }
+            var node = new Json.Node (Json.NodeType.ARRAY);
+            node.set_array (list);
+            result = Json.to_string (node, false);
+            break;
+        case "is_configured": result = configured.contains ((int) args.get_int_element (0)) ? "true" : "false"; break;
+        case "add_account":
+            profiles += next_profile;
+            result = (next_profile++).to_string ();
+            break;
+        case "remove_account":
+            int account = (int) args.get_int_element (0);
+            int[] remaining = {};
+            foreach (int id in profiles) if (id != account) remaining += id;
+            profiles = (owned) remaining;
+            configured.remove (account);
+            break;
+        case "init_transports":
+            var input = args.get_element (1);
+            if (input.get_node_type () == Json.NodeType.VALUE && "cancel.example" in input.get_string ()) {
+                setup_request = request.get_int_member ("id");
+                continue;
+            }
+            if (input.get_node_type () == Json.NodeType.VALUE && "reject.example" in input.get_string ()) {
+                stdout.printf ("{\"jsonrpc\":\"2.0\",\"id\":%" + int64.FORMAT + ",\"error\":{\"code\":-32000,\"message\":\"Relay unavailable\"}}\n", request.get_int_member ("id"));
+                stdout.flush ();
+                continue;
+            }
+            configured.add ((int) args.get_int_element (0));
+            break;
+        case "get_backup": configured.add ((int) args.get_int_element (0)); break;
+        case "add_or_update_transport": configured.add ((int) args.get_int_element (0)); break;
+        case "provide_backup": transfer_request = request.get_int_member ("id"); continue;
+        case "get_backup_qr": result = "\"DCBACKUP:example-transfer\""; break;
+        case "stop_ongoing_process":
+            foreach (int64 pending in new int64[] { setup_request, transfer_request }) {
+                if (pending == 0) continue;
+                stdout.printf ("{\"jsonrpc\":\"2.0\",\"id\":%" + int64.FORMAT + ",\"result\":null}\n", pending);
+            }
+            setup_request = transfer_request = 0;
+            break;
+        case "check_qr":
+            string link = args.get_string_element (1);
+            string kind = "text";
+            if (link == "https://i.delta.chat/#example") kind = invite_revoked ? "reviveVerifyContact" : "withdrawVerifyContact";
+            else if (link.has_prefix ("DCBACKUP:")) kind = "backup2";
+            else if (link.has_prefix ("DCLOGIN:")) kind = "login";
+            else if (link == "https://i.delta.chat/#group") kind = "askVerifyGroup";
+            result = "{\"kind\":\"%s\"}".printf (kind);
+            break;
+        case "set_config_from_qr": invite_revoked = !invite_revoked; break;
+        case "secure_join": result = "10"; break;
         case "list_transports":
             result = ("[{\"addr\":\"user%" + int64.FORMAT + "@example.org\"}]").printf (args.get_int_element (0)); break;
         case "get_config":
@@ -156,7 +219,10 @@ private int fake_core (string mode) throws Error {
         case "create_contact": result = "3"; break;
         case "get_chat_id_by_contact_id": result = args.get_int_element (1) == 2 ? "10" : "null"; break;
         case "create_chat_by_contact_id": result = "11"; break;
-        case "get_chat_securejoin_qr_code": result = "\"https://i.delta.chat/#example\""; break;
+        case "get_chat_securejoin_qr_code":
+            invite_revoked = false;
+            result = "\"https://i.delta.chat/#example\"";
+            break;
         case "create_qr_svg":
             string svg;
             FileUtils.get_contents (Environment.get_variable ("PARLA_TEST_QR_SVG"), out svg);

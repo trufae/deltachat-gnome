@@ -345,6 +345,11 @@ namespace Dc {
                     .build ());
         }
 
+        public async void set_config (int acct_id, string key, string? value) throws Error {
+            yield call ("set_config", Params.begin ().add_int (acct_id)
+                .add_string (key).add_string (value).build ());
+        }
+
         public async string? get_config (string key, int acct_id) throws Error {
             return yield call_string_opt ("get_config",
                 Params.begin ().add_int (acct_id).add_string (key).build ());

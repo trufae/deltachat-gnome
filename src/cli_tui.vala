@@ -46,10 +46,25 @@ internal class CliTerminal : Object {
         public bool sending_attachments;
         public History (Buffer buffer) { this.buffer = buffer; }
     }
+    private class PasswordPrompt : Object {
+        public Buffer buffer;
+        public string address;
+        public string previous_hint;
+        public bool add_relay;
+
+        public PasswordPrompt (Buffer buffer, string address, bool add_relay) {
+            this.buffer = buffer;
+            this.address = address;
+            this.add_relay = add_relay;
+            previous_hint = buffer.input_hint;
+        }
+    }
     private class AccountState : Object {
         public int id;
         public string address = "";
         public string display_name = "";
+        public string? contact_invite;
+        public bool invite_pending;
         public string self_name { get { return display_name == "" ? "me" : display_name; } }
         public bool name_command_pending;
         public uint name_generation;
@@ -67,9 +82,36 @@ internal class CliTerminal : Object {
     private const string[] COMMANDS = { "account", "accounts", "bottom", "clear", "close", "color", "contacts", "copy", "delete", "edit", "forward", "help",
         "info", "invite", "join", "list", "msg", "name", "offline", "online", "part", "paste", "qr", "query", "quit", "react", "refresh", "reply", "select",
         "set", "theme", "unreact", "version", "window" };
+    private const string[] ACCOUNT_COMMANDS = { "help", "list", "info", "new", "login", "import", "accept",
+        "name", "status", "avatar", "default", "remove", "relay", "invite", "transfer", "cancel", "next", "prev" };
+    private const string ACCOUNT_HELP = """# Account commands
+/account [ID|next|prev]       Pick or switch profiles
+/account list                Show all profile IDs and addresses
+/account info                Show the current profile
+/account new [RELAY|LINK]    Create a profile on a relay, or let Chatmail choose
+/account login LINK|ADDRESS  Use a DCLOGIN link or enter a classic email password
+/account import LINK         Receive a profile from another device
+/account accept LINK         Accept a contact, group, or broadcast invitation
+/account name [NAME]          Show or change the profile name
+/account status [TEXT]        Show or change the profile status
+/account avatar [PATH|clear]  Show, set, or clear the profile picture
+/account default [ID]         Choose the profile to open on startup
+/account remove ID confirm    Permanently remove a local profile and its data
+/account relay                List the current profile's relays
+/account relay add RELAY|LINK Add a relay by domain, DCACCOUNT, or DCLOGIN link
+/account relay login ADDRESS Add an email relay or update its password
+/account relay remove ADDRESS confirm
+                             Stop receiving mail at an address
+/account invite [new|revoke|restore]
+                             Show, renew, revoke, or restore your contact invite
+/account transfer             Show a second-device transfer QR code
+/account cancel               Cancel a running account setup or device transfer
+Use "" to clear the name or status. Paste the text encoded in a QR code as LINK.
+""";
     private const string HELP_TEXT = """# Parla commands
 /help [COMMAND]             Show help
 /account [ID|next|prev]      Open the account picker or switch directly (/accounts also works)
+/account help              Set up and manage profiles, relays, and device transfers
 /offline                    Pause mail sync for all accounts
 /online                     Resume mail sync for all accounts
 /name [NAME]                Show or change the current profile name. /name "" clears it
@@ -133,6 +175,16 @@ Image/file links use terminal hyperlinks.
     private bool refreshing;
     private bool refresh_pending;
     private bool switching;
+    private bool account_busy;
+    private bool setting_up_profile;
+    private bool setup_cancelled;
+    private int setup_id;
+    private AccountState? transfer_account;
+    private Buffer? transfer_buffer;
+    private bool transfer_cancelled;
+    private PasswordPrompt? password_prompt;
+    private uint shutdown_source;
+    private const string TRANSFER_TAB = "__transfer";
     private bool forwarding;
     private bool applying_options;
     private bool running = true;
@@ -161,12 +213,14 @@ Image/file links use terminal hyperlinks.
         options.apply (state.view);
         state.view.quit_requested.connect (() => terminal.close ());
         state.view.submitted.connect ((buffer, text) => submit.begin (state, buffer, text));
+        state.view.private_submission.connect ((buffer, text) => private_account_input (text));
         state.view.pasted.connect ((buffer, text) => attach_files (state, buffer, text));
         state.view.contact_activated.connect ((contact) => open_chat (state, contact.id, contact.name));
         state.view.contact_pin_requested.connect ((contact, pinned) => pin_chat.begin (state, contact, pinned));
         state.view.account_activated.connect ((id) => select_account.begin (state, id));
         state.view.message_selected.connect (() => update_status (state));
         state.view.input_cancelled.connect ((buffer) => {
+            if (password_prompt != null && password_prompt.buffer == buffer) { clear_password_prompt (); return; }
             var history = state.histories[buffer.id];
             if (history == null) return;
             if (history.deletion != null) {
@@ -199,6 +253,7 @@ Image/file links use terminal hyperlinks.
             update_status (state);
         });
         state.view.tab_changed.connect ((buffer) => {
+            if (password_prompt != null && password_prompt.buffer != buffer) clear_password_prompt ();
             completion.reset ();
             if (buffer.id == "home") buffer.set_unread (0);
             state.view.set_info ("Chat information", state.histories.contains (buffer.id) ? "Loading…" : "Select a conversation");
@@ -230,12 +285,13 @@ Image/file links use terminal hyperlinks.
         current.view.set_status ("Starting Chatmail Core…");
         try { terminal = new Session (current.view); }
         catch (Error e) { stderr.printf ("%s\n", e.message); return 1; }
-        terminal.closed.connect (() => { running = false; loop.quit (); });
+        terminal.closed.connect (close_session);
         terminal.failed.connect ((message) => { status = 1; stderr.printf ("%s\n", message); });
         terminal.use_theme (options.theme ());
         start.begin ();
         if (running) loop.run ();
         running = false;
+        if (shutdown_source != 0) Source.remove (shutdown_source);
         if (refresh_source != 0) Source.remove (refresh_source);
         if (options_source != 0) {
             Source.remove (options_source);
@@ -244,6 +300,28 @@ Image/file links use terminal hyperlinks.
         terminal.close ();
         core.rpc.stop ();
         return status;
+    }
+
+    private void close_session () {
+        clear_password_prompt ();
+        running = false;
+        if (!account_busy && transfer_account == null) {
+            loop.quit ();
+            return;
+        }
+        shutdown_source = Timeout.add_seconds (5, () => {
+            shutdown_source = 0;
+            loop.quit ();
+            return Source.REMOVE;
+        });
+        cancel_account_process.begin ((obj, result) => {
+            try { cancel_account_process.end (result); }
+            catch (Error e) { /* The core may already have disconnected. */ }
+        });
+    }
+
+    private void finish_account_shutdown () {
+        if (!running && !account_busy && transfer_account == null) loop.quit ();
     }
 
     private async void start () {
@@ -270,7 +348,7 @@ Image/file links use terminal hyperlinks.
             if (current.id > 0)
                 activity (current, "Account", "Signed in as " + current.address);
             else
-                activity (current, "Welcome", "Set up your first account in the Parla app, then come back here.");
+                activity (current, "Welcome", "Use /account new to create a profile, or /account help for setup options.");
             if (description != null) activity (current, "Account", description);
             if (notice != null) activity (current, "Notice", notice, Style.ERROR, true);
             update_status (current);
@@ -745,6 +823,7 @@ Image/file links use terminal hyperlinks.
     }
 
     private async void switch_account (string value) throws Error {
+        if (account_busy) throw new IOError.PENDING ("An account operation is already in progress");
         if (switching) throw new IOError.PENDING ("An account switch is already in progress");
         switching = true;
         try {
@@ -758,30 +837,420 @@ Image/file links use terminal hyperlinks.
                 if (index < 0) id = account_ids[next ? 0 : account_ids.length - 1];
                 else id = account_ids[(index + (next ? 1 : account_ids.length - 1)) % account_ids.length];
             } else if (!int.try_parse (value, out id) || id <= 0)
-                throw new IOError.INVALID_ARGUMENT ("Usage: /account ID|next|prev");
+                throw new IOError.INVALID_ARGUMENT ("Unknown account command. Use /account help.");
             if (!(id in account_ids)) throw new IOError.NOT_FOUND ("Account is not configured");
-            if (id == current.id) return;
-            string address = (yield core.rpc.get_account_address (id)) ?? "";
-            var target = state_for (id);
+            yield activate_account (id);
+        } finally { switching = false; }
+    }
+
+    private async void activate_account (int id) throws Error {
+        if (id == current.id || !running) return;
+        var target = state_for (id);
+        if (id > 0) {
+            target.address = (yield core.rpc.get_account_address (id)) ?? "";
             yield load_self_name (target);
             yield core.rpc.select_account (id);
-            if (!running) return;
-            core.rpc.account_id = id;
-            core.rpc.self_email = null;
-            current = target;
-            applying_options = true;
-            options.apply (current.view);
-            applying_options = false;
-            input_history.reset ();
-            current.address = address;
-            completion.reset ();
-            terminal.set_view (current.view);
-            if (current.view.active_buffer.id == "home") current.view.active_buffer.set_unread (0);
-            activity (current, "Account", "Switched to " + current.address);
-            update_status (current);
-            schedule_refresh ();
-            yield load_connection (current);
-        } finally { switching = false; }
+        }
+        if (!running) return;
+        core.rpc.account_id = id;
+        core.rpc.self_email = null;
+        clear_password_prompt ();
+        current = target;
+        applying_options = true;
+        options.apply (target.view);
+        applying_options = false;
+        input_history.reset ();
+        completion.reset ();
+        terminal.set_view (target.view);
+        if (target.view.active_buffer.id == "home") target.view.active_buffer.set_unread (0);
+        if (id > 0) activity (target, "Account", "Switched to " + target.address);
+        update_status (target);
+        schedule_refresh ();
+        yield load_connection (target);
+    }
+
+    private static bool private_account_input (string text) {
+        string[] words = text.strip ().down ().split (" ", 2);
+        if (words.length != 2 || (words[0] != "/account" && words[0] != "/accounts")) return false;
+        string arg = words[1].strip ();
+        string[] parts = arg.split (" ", 2);
+        if (parts.length != 2) return false;
+        switch (parts[0]) {
+        case "new": case "login": case "import": case "accept": return true;
+        case "relay": return parts[1].strip ().has_prefix ("add ");
+        default: return false;
+        }
+    }
+
+    private static int profile_id (string value) throws Error {
+        int id;
+        if (!int.try_parse (value, out id) || id <= 0)
+            throw new IOError.INVALID_ARGUMENT ("Enter a positive profile ID from /account list");
+        return id;
+    }
+
+    private static string relay_link (string value, bool allow_login = false) throws Error {
+        string lower = value.down ();
+        if (lower.has_prefix ("dcaccount:") || (allow_login && lower.has_prefix ("dclogin:")))
+            return value;
+        if (Regex.match_simple ("\\A[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+\\z", lower))
+            return build_chatmail_qr (lower);
+        throw new IOError.INVALID_ARGUMENT ("Enter a relay domain or a Chatmail setup link");
+    }
+
+    private async void list_profiles (AccountState state) throws Error {
+        var node = yield core.rpc.get_all_accounts ();
+        if (node == null || node.get_node_type () != Json.NodeType.ARRAY)
+            throw new IOError.INVALID_DATA ("Core did not return a list of profiles");
+        var profiles = node.get_array ();
+        if (profiles.get_length () == 0) {
+            reply (state, "No profiles. Use /account new to create one.");
+            return;
+        }
+        var list = new StringBuilder ("Profiles (* current):\n");
+        for (uint i = 0; i < profiles.get_length (); i++) {
+            int id = (int) json_int (profiles.get_object_element (i), "id");
+            if (id <= 0) continue;
+            bool configured = yield core.rpc.is_configured (id);
+            string[] addresses = {};
+            if (configured) addresses = yield core.rpc.get_account_addresses (id);
+            list.append_printf ("%s%d  %s\n", id == state.id ? "* " : "  ", id,
+                configured ? string.joinv (", ", addresses) : "Setup incomplete");
+        }
+        if (running) reply (state, list.str);
+    }
+
+    private async void remove_profile (string value) throws Error {
+        string[] parts = value.split (" ", 2);
+        int id = profile_id (parts[0]);
+        if (parts.length != 2 || parts[1].strip () != "confirm")
+            throw new IOError.INVALID_ARGUMENT ("This deletes the local profile, chats, and keys. Use /account remove %d confirm".printf (id));
+        if (transfer_account != null && transfer_account.id == id)
+            throw new IOError.PENDING ("Cancel the device transfer before removing its profile");
+        var rpc = core.rpc;
+        string[] addresses = {};
+        if (core.settings.default_account_addr != "" && (yield rpc.is_configured (id)))
+            addresses = yield rpc.get_account_addresses (id);
+        yield rpc.remove_account (id);
+        if (copied_messages != null && copied_messages.account_id == id) copied_messages = null;
+        accounts.remove (id);
+        foreach (var address in addresses) {
+            if (address.down () == core.settings.default_account_addr.down ())
+                core.settings.save_default_account_addr ("");
+        }
+        if (!running) return;
+        if (current.id == id) yield activate_account (0);
+        yield load_accounts ();
+        if (current.id == 0 && account_ids.length > 0) yield activate_account (account_ids[0]);
+        if (running) reply (current, "Removed profile %d.".printf (id));
+    }
+
+    private async string? qr_kind (int id, string link) throws Error {
+        try {
+            var qr = yield core.rpc.check_qr (id, link);
+            return qr == null ? null : json_str (qr, "kind");
+        } catch (Error e) {
+            throw new IOError.INVALID_ARGUMENT ("Core could not read this QR link");
+        }
+    }
+
+    private async void stop_account_process (int id) {
+        try { yield core.rpc.stop_ongoing_process (id); }
+        catch (Error e) { /* Cleanup can continue if the process has already ended. */ }
+    }
+
+    private async void cancel_account_process () throws Error {
+        if (setting_up_profile) {
+            setup_cancelled = true;
+            if (setup_id > 0) yield stop_account_process (setup_id);
+        }
+        if (transfer_account != null && !transfer_cancelled) {
+            transfer_cancelled = true;
+            try { yield core.rpc.stop_ongoing_process (transfer_account.id); }
+            catch (Error e) { transfer_cancelled = false; throw e; }
+        }
+    }
+
+    private void check_setup_cancelled () throws Error {
+        if (setup_cancelled || !running) throw new IOError.CANCELLED ("Account setup cancelled");
+    }
+
+    private async void create_profile (AccountState state, string action, string value,
+                                       EnteredLoginParams? login = null) throws Error {
+        if (transfer_account != null)
+            throw new IOError.PENDING ("Finish or cancel the device transfer before setting up another profile");
+        if (action != "new" && value == "" && login == null)
+            throw new IOError.INVALID_ARGUMENT ("Usage: /account %s LINK".printf (action));
+        string? link = null;
+        if (value != "") {
+            if (action == "new") link = relay_link (value);
+            else link = value;
+        }
+        var rpc = core.rpc;
+        int id = 0, chat = 0;
+        setting_up_profile = true;
+        setup_cancelled = false;
+        reply (state, action == "import" ? "Receiving profile…" : "Setting up profile…");
+        try {
+            setup_id = id = yield rpc.add_account ();
+            if (id <= 0) throw new IOError.FAILED ("Core did not create a profile");
+            check_setup_cancelled ();
+            if (action != "new" && login == null) {
+                string? kind = yield qr_kind (id, link);
+                check_setup_cancelled ();
+                if (action == "login" && kind != "login")
+                    throw new IOError.INVALID_ARGUMENT ("Enter the contents of a DCLOGIN QR code");
+                if (action == "import" && kind != "backup2")
+                    throw new IOError.INVALID_ARGUMENT ("Enter a second-device transfer link from a compatible Chatmail client");
+                if (action == "accept" && !is_contact_or_chat_invite (kind))
+                    throw new IOError.INVALID_ARGUMENT ("This link does not invite you to a contact, group, or broadcast");
+            }
+            try {
+                if (login != null) yield rpc.add_or_update_transport (id, login);
+                else if (action == "import") yield rpc.get_backup (id, link);
+                else yield initialize_profile_transports (rpc, id, link);
+                check_setup_cancelled ();
+                if (action == "accept") chat = yield rpc.secure_join (id, link);
+            } catch (Error e) {
+                check_setup_cancelled ();
+                if (login != null)
+                    throw new IOError.FAILED ("Email setup failed. Check the email address, app password, and provider settings.");
+                if (link != null && value.contains (":"))
+                    throw new IOError.FAILED ("Core could not complete profile setup with this link");
+                throw e;
+            }
+            check_setup_cancelled ();
+            if (!(yield rpc.is_configured (id))) throw new IOError.FAILED ("Core left the new profile unconfigured");
+            check_setup_cancelled ();
+        } catch (Error e) {
+            if (id > 0) {
+                try { yield rpc.remove_account (id); }
+                catch (Error cleanup) {
+                    if (running) reply (state, "Could not remove unfinished profile %d. Use /account list to review it.".printf (id));
+                }
+                accounts.remove (id);
+            }
+            throw e;
+        } finally {
+            setup_id = 0;
+            setting_up_profile = false;
+        }
+
+        yield load_accounts ();
+        yield activate_account (id);
+        if (!running) return;
+        reply (current, "Profile %d is ready.".printf (id));
+        if (core.is_offline) yield rpc.stop_io (id);
+        else yield core.start_io ();
+        if (running && chat > 0) open_chat (current, chat.to_string (), "Invitation");
+    }
+
+    private void prompt_for_password (Buffer buffer, string address, bool add_relay) throws Error {
+        if (!Regex.match_simple ("\\A[^@\\s:]+@[^@\\s:]+\\z", address))
+            throw new IOError.INVALID_ARGUMENT ("Enter an email address");
+        clear_password_prompt ();
+        password_prompt = new PasswordPrompt (buffer, address, add_relay);
+        buffer.secret_input = true;
+        buffer.input_hint = "Password for %s (Esc cancels)".printf (address);
+    }
+
+    private void clear_password_prompt () {
+        if (password_prompt == null) return;
+        var buffer = password_prompt.buffer;
+        buffer.editor.clear ();
+        buffer.input_hint = password_prompt.previous_hint;
+        buffer.secret_input = false;
+        password_prompt = null;
+    }
+
+    private async void email_login (AccountState state, PasswordPrompt prompt, string password) throws Error {
+        if (account_busy || switching || core.changing_io)
+            throw new IOError.PENDING ("An account operation is already in progress");
+        if (password.contains ("\n")) throw new IOError.INVALID_ARGUMENT ("Enter a single-line password");
+        var rpc = core.rpc;
+        account_busy = true;
+        try {
+            var params = new EnteredLoginParams ();
+            params.addr = prompt.address;
+            if (prompt.add_relay) {
+                if (transfer_account == state) throw new IOError.PENDING ("Cancel the device transfer before changing its relays");
+                var transports = yield rpc.list_transports (state.id);
+                if (transports != null && transports.get_node_type () == Json.NodeType.ARRAY) {
+                    var entries = transports.get_array ();
+                    for (uint i = 0; i < entries.get_length (); i++) {
+                        var entry = entries.get_object_element (i);
+                        if ((json_str (entry, "addr") ?? "").down () != prompt.address.down ()) continue;
+                        params = EnteredLoginParams.from_json (entry);
+                        break;
+                    }
+                }
+            }
+            params.password = password;
+            if (prompt.add_relay) {
+                try { yield rpc.add_or_update_transport (state.id, params); }
+                catch (Error e) { throw new IOError.FAILED ("Email relay login failed. Check the app password and provider settings."); }
+                if (core.is_offline) yield rpc.stop_io (state.id);
+                state.address = (yield rpc.get_account_address (state.id)) ?? "";
+                if (running) { update_status (state); reply (state, "Email relay saved."); }
+            } else yield create_profile (state, "login", "", params);
+        } finally {
+            account_busy = false;
+            finish_account_shutdown ();
+        }
+    }
+
+    private async void accept_invite (AccountState state, string link) throws Error {
+        if (link == "") throw new IOError.INVALID_ARGUMENT ("Usage: /account accept LINK");
+        if (!is_contact_or_chat_invite (yield qr_kind (state.id, link)))
+            throw new IOError.INVALID_ARGUMENT ("This link does not invite you to a contact, group, or broadcast");
+        int chat;
+        try { chat = yield core.rpc.secure_join (state.id, link); }
+        catch (Error e) { throw new IOError.FAILED ("Core could not accept this invitation"); }
+        if (running && chat > 0) open_chat (state, chat.to_string (), "Invitation");
+    }
+
+    private async void manage_relays (AccountState state, string value) throws Error {
+        if (transfer_account == state && value != "" && value != "list")
+            throw new IOError.PENDING ("Cancel the device transfer before changing its relays");
+        var rpc = core.rpc;
+        string[] parts = value.split (" ", 2);
+        string arg = parts.length > 1 ? parts[1].strip () : "";
+        string removed_address = "";
+        switch (parts[0]) {
+        case "": case "list":
+            if (arg != "") break;
+            var addresses = yield rpc.get_account_addresses (state.id);
+            if (running) reply (state, addresses.length == 0 ? "No relays configured." :
+                "Profile relays:\n" + string.joinv ("\n", addresses));
+            return;
+        case "add":
+            string link = relay_link (arg, true);
+            try { yield rpc.add_transport_from_qr (state.id, link); }
+            catch (Error e) {
+                if (arg.contains (":")) throw new IOError.FAILED ("Core could not add a relay with this link");
+                throw e;
+            }
+            if (core.is_offline) yield rpc.stop_io (state.id);
+            if (running) reply (state, "Relay added.");
+            break;
+        case "remove":
+            string[] removal = arg.split (" ", 2);
+            if (removal[0] == "" || removal.length != 2 || removal[1].strip () != "confirm")
+                throw new IOError.INVALID_ARGUMENT ("This stops mail at that address. Use /account relay remove ADDRESS confirm");
+            removed_address = removal[0];
+            yield rpc.delete_transport (state.id, removed_address);
+            if (core.is_offline) yield rpc.stop_io (state.id);
+            if (running) reply (state, "Removed relay " + removal[0] + ".");
+            break;
+        default: throw new IOError.INVALID_ARGUMENT ("Use /account relay [list|add|login|remove]. See /account help.");
+        }
+        if (running) {
+            state.address = (yield rpc.get_account_address (state.id)) ?? "";
+            if (removed_address != "" && core.settings.default_account_addr.down () == removed_address.down ())
+                core.settings.save_default_account_addr (state.address);
+            update_status (state);
+        }
+    }
+
+    private async void show_profile_info (AccountState state) throws Error {
+        var addresses = yield core.rpc.get_account_addresses (state.id);
+        string name = (yield core.rpc.get_config ("displayname", state.id)) ?? "";
+        string about = (yield core.rpc.get_config ("selfstatus", state.id)) ?? "";
+        bool is_default = false;
+        foreach (var address in addresses) {
+            if (address.down () == core.settings.default_account_addr.down ()) is_default = true;
+        }
+        if (running) reply (state, "Profile %d%s\nName: %s\nStatus: %s\nRelays: %s".printf (
+            state.id, is_default ? " (startup default)" : "", name, about, string.joinv (", ", addresses)));
+    }
+
+    private async void set_default_profile (AccountState state, int id) throws Error {
+        if (!(yield core.rpc.is_configured (id))) throw new IOError.NOT_FOUND ("Profile is not configured");
+        var address = yield core.rpc.get_account_address (id);
+        if (address == null) throw new IOError.NOT_FOUND ("Profile has no relay address");
+        core.settings.save_default_account_addr (address);
+        if (running) reply (state, "Profile %d will open on startup.".printf (id));
+    }
+
+    private async void set_profile_field (AccountState state, string field, string arg) throws Error {
+        string key = field == "status" ? "selfstatus" : "selfavatar";
+        if (arg == "") {
+            string value = (yield core.rpc.get_config (key, state.id)) ?? "";
+            if (running) reply (state, value == "" ? "Profile " + field + " is empty." : value);
+            return;
+        }
+        string? value;
+        if (field == "status") value = arg == "\"\"" ? "" : arg.replace ("\n", " ");
+        else if (arg == "clear") value = null;
+        else {
+            value = File.new_for_commandline_arg (arg).get_path ();
+            if (value == null || !FileUtils.test (value, FileTest.IS_REGULAR))
+                throw new IOError.NOT_FOUND ("Enter the path to a local image file");
+        }
+        yield core.rpc.set_config (state.id, key, value);
+        if (running) reply (state, "Updated profile " + field + ".");
+    }
+
+    private async void account_command (AccountState state, Buffer buffer, string value) throws Error {
+        if (value == "help") { reply (state, ACCOUNT_HELP); return; }
+        if (value == "cancel") {
+            if (!setting_up_profile && transfer_account == null)
+                throw new IOError.NOT_FOUND ("No account setup or transfer to cancel");
+            yield cancel_account_process ();
+            return;
+        }
+        if (!core.rpc.is_connected) throw new IOError.NOT_CONNECTED ("Chatmail Core is still connecting");
+        if (account_busy || switching || core.changing_io)
+            throw new IOError.PENDING ("An account operation is already in progress");
+        if (value == "") { yield show_accounts (state, buffer); return; }
+        string[] parts = value.split (" ", 2);
+        string action = parts[0].down ();
+        int id;
+        if (int.try_parse (value, out id) || value == "next" || value == "prev") {
+            yield switch_account (value);
+            return;
+        }
+        string arg = parts.length > 1 ? parts[1].strip () : "";
+        account_busy = true;
+        try {
+            switch (action) {
+            case "list": yield list_profiles (state); return;
+            case "login":
+                if (!arg.down ().has_prefix ("dclogin:") && arg.contains ("@")) {
+                    prompt_for_password (buffer, arg, false);
+                    return;
+                }
+                yield create_profile (state, action, arg);
+                return;
+            case "new": case "import": yield create_profile (state, action, arg); return;
+            case "remove": yield remove_profile (arg); return;
+            case "accept":
+                if (state.id > 0) yield accept_invite (state, arg);
+                else yield create_profile (state, action, arg);
+                return;
+            }
+            if (state.id <= 0 && !(action == "default" && arg != ""))
+                throw new IOError.NOT_INITIALIZED ("Select an account first. Use /account new to create one.");
+            switch (action) {
+            case "info": yield show_profile_info (state); break;
+            case "name": yield name_command (state, arg); break;
+            case "status": case "avatar": yield set_profile_field (state, action, arg); break;
+            case "default": yield set_default_profile (state, arg == "" ? state.id : profile_id (arg)); break;
+            case "relay":
+                if (arg.has_prefix ("login ")) prompt_for_password (buffer, arg.substring (6).strip (), true);
+                else yield manage_relays (state, arg);
+                break;
+            case "invite": yield account_invite (state, arg); break;
+            case "transfer":
+                if (arg != "") throw new IOError.INVALID_ARGUMENT ("Usage: /account transfer");
+                yield show_transfer (state);
+                break;
+            default: throw new IOError.INVALID_ARGUMENT ("Unknown account command. Use /account help.");
+            }
+        } finally {
+            account_busy = false;
+            finish_account_shutdown ();
+        }
     }
 
     private async ChatEntry find_chat (AccountState state, string value) throws Error {
@@ -867,16 +1336,94 @@ Image/file links use terminal hyperlinks.
             string kind = chat == null ? "" : json_str (chat, "chatType") ?? "";
             if (kind == "Group" || kind == "Broadcast" || kind == "OutBroadcast") chat_id = int.parse (buffer.id);
         }
+        if (chat_id == 0) { yield account_invite (state, ""); return; }
         string link = yield core.rpc.get_chat_securejoin_qr_code (state.id, chat_id);
         if (!running) return;
-        reply (state, (chat_id == 0 ? "Your contact invite:\n" : "Chat invite:\n") + link);
+        reply (state, "Chat invite:\n" + link);
+        yield show_qr (state, link);
+    }
+
+    private async void show_qr (AccountState state, string link, Buffer? transfer = null) throws Error {
         string svg = yield core.rpc.create_qr_svg (link);
-        if (!running) return;
+        if (!running || (transfer != null && transfer_buffer != transfer)) return;
         int columns, rows;
         string qr = CliQr.render (svg, out columns, out rows);
-        reply (state, "QR code (%d columns × %d rows; enlarge the terminal if needed):".printf (columns, rows));
-        state.view.add_tab ("home", "Parla").append_block (qr, columns, Style.QR);
-        if (state.view.active_buffer.id == "home") state.view.scroll (-int.MAX);
+        string caption = "QR code (%d columns × %d rows; enlarge the terminal if needed):".printf (columns, rows);
+        if (transfer == null) reply (state, caption); else transfer.append_text (caption);
+        var destination = transfer ?? state.view.add_tab ("home", "Parla");
+        destination.append_block (qr, columns, Style.QR);
+        if (state.view.active_buffer == destination) state.view.scroll (-int.MAX);
+    }
+
+    private async void account_invite (AccountState state, string arg) throws Error {
+        if (arg != "" && arg != "new" && arg != "revoke" && arg != "restore")
+            throw new IOError.INVALID_ARGUMENT ("Usage: /account invite [new|revoke|restore]");
+        var rpc = core.rpc;
+        string? link = state.contact_invite;
+        if (arg == "restore" && link == null)
+            throw new IOError.NOT_FOUND ("No invite from this session to restore. Use /account invite to show a new one.");
+        if (state.invite_pending) throw new IOError.PENDING ("An invite operation is already in progress");
+        state.invite_pending = true;
+        try {
+            // Core issues a fresh authentication token on each request. Keep
+            // the displayed link so revoke/restore works on the same token.
+            if (link == null || arg == "new") state.contact_invite = link = yield rpc.get_chat_securejoin_qr_code (state.id);
+            string? kind = yield qr_kind (state.id, link);
+            if (arg == "" || arg == "new") {
+                if (!running) return;
+                if (kind == "reviveVerifyContact") { reply (state, "Contact invite revoked. Use /account invite restore."); return; }
+                reply (state, "Your contact invite:\n" + link);
+                yield show_qr (state, link);
+                return;
+            }
+            string action = arg == "revoke" ? "withdrawVerifyContact" : "reviveVerifyContact";
+            if (kind == action) yield rpc.set_config_from_qr (state.id, link);
+            else if (kind != "withdrawVerifyContact" && kind != "reviveVerifyContact")
+                throw new IOError.INVALID_DATA ("Core did not recognize this profile's invite");
+            if (running) reply (state, arg == "revoke" ? "Contact invite revoked." : "Contact invite restored. Use /account invite to show it.");
+        } finally {
+            state.invite_pending = false;
+        }
+    }
+
+    private async void show_transfer (AccountState state) throws Error {
+        if (transfer_account != null) throw new IOError.PENDING ("A device transfer is already in progress");
+        var rpc = core.rpc;
+        transfer_account = state;
+        transfer_cancelled = false;
+        var tab = state.view.add_tab (TRANSFER_TAB, "Device transfer");
+        transfer_buffer = tab;
+        tab.closable = false;
+        tab.append_text ("Preparing profile for transfer…\nUse /account cancel to close this code.");
+        state.view.select_tab (TRANSFER_TAB);
+        rpc.provide_backup.begin (state.id, (obj, result) => {
+            string message;
+            try {
+                rpc.provide_backup.end (result);
+                message = "Profile transfer complete.";
+            } catch (Error e) { message = "Profile transfer failed: " + e.message; }
+            if (transfer_cancelled) message = "Profile transfer cancelled.";
+            transfer_account = null;
+            transfer_buffer = null;
+            tab.clear ();
+            tab.editor.clear ();
+            tab.closable = true;
+            if (state.view.active_buffer == tab) state.view.select_tab ("home");
+            state.view.close_tab (TRANSFER_TAB);
+            if (running) reply (state, message);
+            finish_account_shutdown ();
+        });
+        string link;
+        try { link = yield rpc.get_backup_qr (state.id); }
+        catch (Error e) {
+            if (!running || transfer_buffer != tab || transfer_cancelled) return;
+            yield cancel_account_process ();
+            throw e;
+        }
+        if (!running || transfer_buffer != tab || transfer_cancelled) return;
+        tab.clear ();
+        tab.append_text ("Scan this code on the second device, or paste the link in /account import.\n" + link);
+        yield show_qr (state, link, tab);
     }
 
     private async Message message_target (AccountState state, Buffer buffer, string arg,
@@ -1201,8 +1748,16 @@ Image/file links use terminal hyperlinks.
                 foreach (var value in colors) result += "/color " + words[1] + " " + value;
             }
         } else if (words[0] == "/account" || words[0] == "/accounts") {
-            result = { words[0] + " next", words[0] + " prev" };
-            foreach (int id in account_ids) result += words[0] + " " + id.to_string ();
+            if (words.length == 2) {
+                foreach (var action in ACCOUNT_COMMANDS) result += words[0] + " " + action;
+                foreach (int id in account_ids) result += words[0] + " " + id.to_string ();
+            } else if (words.length == 3 && words[1] == "relay") {
+                foreach (var action in new string[] { "list", "add", "login", "remove" }) result += words[0] + " relay " + action;
+            } else if (words.length == 3 && words[1] == "invite") {
+                result = { words[0] + " invite new", words[0] + " invite revoke", words[0] + " invite restore" };
+            } else if (words.length == 3 && (words[1] == "default" || words[1] == "remove")) {
+                foreach (int id in account_ids) result += words[0] + " " + words[1] + " " + id.to_string ();
+            }
         } else if (words[0] == "/help") {
             foreach (var command in COMMANDS) result += "/help " + command;
         } else if (words[0] == "/query" || words[0] == "/join" || words[0] == "/msg" || words[0] == "/window" || words[0] == "/forward") {
@@ -1419,7 +1974,13 @@ Image/file links use terminal hyperlinks.
 
     private async void submit (AccountState state, Buffer buffer, owned string text) {
         completion.reset ();
+        var prompt = password_prompt != null && password_prompt.buffer == buffer ? password_prompt : null;
         try {
+            if (prompt != null) {
+                clear_password_prompt ();
+                yield email_login (state, prompt, text);
+                return;
+            }
             var history = state.histories[buffer.id];
             if (history != null && history.deletion != null) {
                 yield save_delete (state, history, text.strip ());
@@ -1436,9 +1997,10 @@ Image/file links use terminal hyperlinks.
                 switch (command) {
                 case "/quit": terminal.close (); return;
                 case "/version": reply (state, "Parla " + Parla.VERSION); return;
-                case "/help": reply (state, HELP_TEXT); return;
+                case "/help": reply (state, arg == "account" || arg == "accounts" ? ACCOUNT_HELP : HELP_TEXT); return;
                 case "/offline": case "/online":
                     if (arg != "") throw new IOError.INVALID_ARGUMENT ("Usage: " + command);
+                    if (account_busy) throw new IOError.PENDING ("Wait for the account operation to finish");
                     bool offline = command == "/offline";
                     yield core.set_offline (offline);
                     if (!running) return;
@@ -1485,7 +2047,7 @@ Image/file links use terminal hyperlinks.
                 case "/invite": case "/qr": yield invite (state, buffer, arg); return;
                 case "/reply": case "/react": case "/unreact": yield message_action (state, buffer, command, arg); return;
                 case "/account": case "/accounts":
-                    if (arg == "") yield show_accounts (state, buffer); else yield switch_account (arg);
+                    yield account_command (state, buffer, arg);
                     return;
                 case "/refresh":
                     yield load_self_name (state);
@@ -1544,7 +2106,7 @@ Image/file links use terminal hyperlinks.
         } catch (Error e) {
             if (!running) return;
             reply (state, "Error: " + e.message);
-            if (buffer.editor.text == "") buffer.editor.insert (text);
+            if (buffer.editor.text == "" && prompt == null && !private_account_input (text)) buffer.editor.insert (text);
         }
     }
 }

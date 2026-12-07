@@ -120,6 +120,7 @@ core_sources = files(
   'src/rpc_parsers.vala',
   'src/rpc_client.vala',
   'src/account_finder.vala',
+  'src/profile_setup.vala',
   'src/rpc_installer.vala',
   'src/models.vala',
   'src/message_history.vala',
@@ -182,7 +183,7 @@ if get_option('cli') and not android
       dependencies: parla_terminal_dep, install: false)
     test('cli-options', cli_options_test)
     test('terminal-pty', python, args: [files('tests/terminal_pty_test.py'), parla_cli, core_session_test], timeout: 30)
-    test('terminal-commands', python, args: [files('tests/terminal_commands_test.py'), parla_cli, core_session_test], timeout: 60)
+    test('terminal-commands', python, args: [files('tests/terminal_commands_test.py'), parla_cli, core_session_test], timeout: 90)
   endif
 endif
 

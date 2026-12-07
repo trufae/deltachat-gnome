@@ -12,7 +12,7 @@ namespace Dc {
     }
 
     public const ChatmailRelay[] CHATMAIL_RELAYS = {
-        { "nine.testrun.org",                N_("Default") },
+        { DEFAULT_CHATMAIL_RELAY,             N_("Default") },
         { "mehl.cloud",                      N_("German") },
         { "mailchat.pl",                     N_("Poland") },
         { "chatmail.woodpeckersnest.space",  N_("Italy") },
@@ -39,15 +39,6 @@ namespace Dc {
         { "sweetfern.net",                   N_("Ashburn, USA") },
         { "delta.disobey.net",               N_("Roon, Netherlands") }
     };
-
-    /**
-     * Builds the canonical chatmail account QR link for a relay domain.
-     * The DCACCOUNT scheme expects an HTTPS URL pointing at the relay's
-     * /new endpoint.
-     */
-    public static string build_chatmail_qr (string domain) {
-        return "DCACCOUNT:https://%s/new".printf (domain);
-    }
 
     /**
      * Reusable widget that lets the user pick a chatmail relay from the

@@ -1,32 +1,5 @@
 namespace Dc {
 
-    /* New cores choose a fast initial relay and manage additional ones.
-       Keep single-relay setup for engines predating init_transports (2.61). */
-    public static async void initialize_profile_transports (
-            RpcClient rpc, int account_id, string? qr) throws Error {
-        try {
-            yield rpc.init_transports (account_id, qr);
-            return;
-        } catch (Error e) {
-            string message = e.message.down ();
-            if (!("method not found" in message || "procedure not found" in message
-                  || "unknown method" in message)) throw e;
-        }
-        if (qr != null) {
-            var code = yield rpc.check_qr (account_id, qr);
-            string? kind = code != null ? json_str (code, "kind") : null;
-            if (kind == "account" || kind == "login") {
-                yield rpc.add_transport_from_qr (account_id, qr);
-                return;
-            }
-            if (kind != "askVerifyContact" && kind != "askVerifyGroup"
-                && kind != "askJoinBroadcast")
-                throw new IOError.INVALID_ARGUMENT (_("This code cannot create a profile"));
-        }
-        yield rpc.add_transport_from_qr (account_id,
-            build_chatmail_qr (CHATMAIL_RELAYS[0].domain));
-    }
-
     private static Gtk.Box account_setup_content () {
         var content = new Gtk.Box (Gtk.Orientation.VERTICAL, 12);
         content.margin_start = content.margin_end = 18;

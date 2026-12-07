@@ -1,6 +1,7 @@
 data/io.github.trufae.Parla.desktop
 src/account_backup.vala
 src/account_creation.vala
+src/profile_setup.vala
 src/account_finder.vala
 src/application.vala
 src/vcard.vala
