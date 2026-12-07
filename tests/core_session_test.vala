@@ -169,8 +169,13 @@ private int fake_core (string mode) throws Error {
             var map = parsed_messages.get_root ().get_object ();
             if (mode == "terminal") {
                 var older = new Json.Parser ();
-                older.load_from_data ("{\"kind\":\"message\",\"id\":41,\"chatId\":10,\"timestamp\":1699913600,\"state\":26,\"text\":\"Earlier own text\",\"sender\":{\"id\":1,\"displayName\":\"Me\"}}");
+                older.load_from_data ("""{"kind":"message","id":41,"chatId":10,"timestamp":1699913600,"state":26,
+                    "text":"Earlier own text","sender":{"id":1,"displayName":"Me"},
+                    "reactions":{"reactions":[{"emoji":"🫣","count":1}]}}""");
                 map.set_member ("41", older.get_root ().copy ());
+                var reactions = new Json.Parser ();
+                reactions.load_from_data ("""{"reactions":[{"emoji":"🫣","count":2},{"emoji":"👍","count":1}]}""");
+                map.get_object_member ("42").set_member ("reactions", reactions.get_root ().copy ());
                 foreach (string id in map.get_members ()) {
                     string key = ("%" + int64.FORMAT + ":%s").printf (args.get_int_element (0), id);
                     if (edited_text.contains (key)) map.get_object_member (id).set_string_member ("text", edited_text[key]);

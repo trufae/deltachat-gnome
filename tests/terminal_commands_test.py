@@ -168,6 +168,8 @@ with tempfile.TemporaryDirectory(prefix="parla-commands-") as folder:
         terminal.until("Latest message preview")
         terminal.send("/PrOf\r")
         terminal.until("My own text")
+        terminal.until("[🫣]")
+        terminal.until("[🫣x2 👍]")
         date_rows = [line for line in terminal.lines if line.startswith("─")]
         assert len(date_rows) == 2, date_rows
         assert re.fullmatch(r"─+ 13 November 2023 ─+", date_rows[0])

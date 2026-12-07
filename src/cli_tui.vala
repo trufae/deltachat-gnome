@@ -584,6 +584,18 @@ Image/file links use terminal hyperlinks.
         return message.is_outgoing ? state.self_name : (message.sender_name ?? message.sender_address ?? "?");
     }
 
+    private static string reaction_badges (GenericArray<MessageReaction>? reactions) {
+        if (reactions == null || reactions.length == 0) return "";
+        var badges = new StringBuilder (" [");
+        for (int i = 0; i < reactions.length; i++) {
+            if (i > 0) badges.append_c (' ');
+            var reaction = reactions[i];
+            badges.append (reaction.emoji);
+            if (reaction.count > 1) badges.append_printf ("x%d", reaction.count);
+        }
+        return badges.append_c (']').str;
+    }
+
     private void render_history (AccountState state, History history, Message[] messages, bool force = false) {
         string[] signatures = {};
         foreach (var message in messages)
@@ -626,8 +638,7 @@ Image/file links use terminal hyperlinks.
             string body = message.text ?? "";
             if (message.quote_text != null && message.quote_text != "") body = "> " +
                 (message.quote_sender_name ?? "") + ": " + message.quote_text.replace ("\n", " ") + "\n" + body;
-            string suffix = message.is_failed ? "[failed]" : "";
-            if (message.reactions != null && message.reactions != "") suffix += " [" + message.reactions.replace (",", " ") + "]";
+            string suffix = (message.is_failed ? "[failed]" : "") + reaction_badges (message.reaction_details);
             buffer.append_message (time, nick, body, suffix,
                 message.sender_address ?? nick, message.is_outgoing, options.enabled ("markdown"),
                 options.enabled ("nick_colors"), options.value ("message_layout") == "compact",
