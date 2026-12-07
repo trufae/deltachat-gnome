@@ -20,6 +20,7 @@ namespace Dc.Localization {
         case "": return _("System Language");
         case "en": return "English";
         case "ca": return "Català";
+        case "fr": return "Français";
         case "nl": return "Nederlands";
         case "zh_CN": return "简体中文";
         default: return code;
