@@ -160,21 +160,22 @@ private async int repl (CoreSession core, MainLoop loop) {
 }
 
 int main (string[] args) {
-    if (args.length > 1) {
+    bool force_repl = args.length == 2 && args[1] == "--repl";
+    if (args.length > 1 && !force_repl) {
         if (args.length == 2 && args[1] == "--version") {
             stdout.printf ("Parla %s\n", Parla.VERSION);
             return 0;
         }
-        stdout.puts ("Usage: parla-cli [--help|--version]\n\n");
+        stdout.puts ("Usage: parla-cli [--help|--version|--repl]\n\n");
 #if TERMINAL_UI
-        stdout.puts ("Interactive terminals open the TUI. Click to select, wheel to scroll,\nCtrl-G then j/k or arrows for contacts. Piped input uses these commands:\n\n");
+        stdout.puts ("Interactive terminals open the TUI. Click to select, wheel to scroll,\nCtrl-G then j/k or arrows for contacts. Use --repl or pipe input for these commands:\n\n");
 #endif
         stdout.puts (HELP);
         return args.length == 2 && args[1] == "--help" ? 0 : 1;
     }
     Localization.initialize (SettingsManager.load_language ());
 #if TERMINAL_UI
-    if (Posix.isatty (stdin.fileno ()) && Posix.isatty (stdout.fileno ()))
+    if (!force_repl && Posix.isatty (stdin.fileno ()) && Posix.isatty (stdout.fileno ()))
         return new CliTerminal ().run ();
 #endif
     var core = new CoreSession ();
