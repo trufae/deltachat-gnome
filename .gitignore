@@ -6,6 +6,7 @@ www/stickers/SHA256SUMS
 .DS_Store
 builddir/
 builddir-cfabric/
+builddir-cfabric-gtk/
 builddir-macos/
 builddir-windows/
 accounts/

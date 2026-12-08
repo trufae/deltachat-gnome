@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compile the Vala sources for Meson's parla-cli target with CFabric."""
+"""Compile a Parla executable's Vala sources with CFabric."""
 
 import json
 from pathlib import Path
@@ -35,17 +35,17 @@ def vala_command(compiler, flags, groups, output):
             *flags, "-c", "-o", output, *sources]
 
 
-def build_cli(build_dir, compiler, flags):
+def build(target_name, build_dir, compiler, flags):
     info = build_dir / "meson-info" / "intro-targets.json"
     targets = json.loads(info.read_text(encoding="utf-8"))
-    cli = next(target for target in targets if target["name"] == "parla-cli")
-    linker = next(group for group in cli["target_sources"] if "linker" in group)
+    executable = next(target for target in targets if target["name"] == target_name)
+    linker = next(group for group in executable["target_sources"] if "linker" in group)
 
     # Replace the project's archives with a single Vala object and the
     # hand-written native objects. Keep Meson's external library flags.
     archives = {Path(target["filename"][0]): target for target in targets
                 if target["type"] == "static library"}
-    project_targets = {cli["id"]: cli}
+    project_targets = {executable["id"]: executable}
     link_flags = []
     for flag in linker["parameters"]:
         library = archives.get(build_dir / flag)
@@ -55,6 +55,16 @@ def build_cli(build_dir, compiler, flags):
             link_flags.append(flag)
 
     groups = [group for target in project_targets.values() for group in target["target_sources"]]
+    # Generate Meson's custom inputs without building its valac-generated C.
+    custom_outputs = {path for target in targets if target["type"] == "custom"
+                      for path in target["filename"]}
+    inputs = dict.fromkeys(path for group in groups if "language" in group
+                          for path in group["sources"] + group["generated_sources"]
+                          if path in custom_outputs)
+    if inputs:
+        subprocess.run(["ninja", "-C", build_dir,
+                        *(Path(path).relative_to(build_dir) for path in inputs)], check=True)
+
     with tempfile.TemporaryDirectory(dir=build_dir) as temporary_dir:
         stage = Path(temporary_dir)
         vala_object = stage / "vala.o"
@@ -63,23 +73,33 @@ def build_cli(build_dir, compiler, flags):
 
         objects = [vala_object]
         for group in groups:
-            if group.get("language") in ("c", "objc"):
-                for source in group["sources"]:
-                    native_object = stage / f"native-{len(objects)}.o"
-                    subprocess.run([*group["compiler"], *group["parameters"],
-                                    "-c", source, "-o", native_object], cwd=build_dir, check=True)
-                    objects.append(native_object)
+            if group.get("language") not in ("c", "objc"):
+                continue
+            native_sources = group["sources"] + [path for path in group["generated_sources"]
+                                                if path in inputs]
+            for source in native_sources:
+                native_object = stage / f"native-{len(objects)}.o"
+                subprocess.run([*group["compiler"], *group["parameters"],
+                                "-c", source, "-o", native_object], cwd=build_dir, check=True)
+                objects.append(native_object)
 
-        binary = stage / "parla-cli"
+        output = Path(executable["filename"][0])
+        binary = stage / output.name
         subprocess.run([*linker["linker"], "-o", binary, *objects, *link_flags],
                        cwd=build_dir, check=True)
-        binary.replace(cli["filename"][0])
+        if target_name == "parla":
+            helpers = [target["name"] for target in targets if target["type"] == "executable"
+                       and target["name"] in ("parla-webxdc", "parla-webxdc-launcher")]
+            if helpers:
+                subprocess.run(["meson", "compile", "-C", build_dir, *helpers], check=True)
+        binary.replace(output)
 
 
 if __name__ == "__main__":
+    target_name, build_dir, compiler, *flags = sys.argv[1:]
     try:
-        build_cli(Path(sys.argv[1]).resolve(), sys.argv[2], sys.argv[3:])
+        build(target_name, Path(build_dir).resolve(), compiler, flags)
     except subprocess.CalledProcessError as error:
         sys.exit(error.returncode)
     except OSError as error:
-        sys.exit(f"cli-cfabric: {error}")
+        sys.exit(f"{target_name}: {error}")

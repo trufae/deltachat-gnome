@@ -164,6 +164,15 @@ make run
 On GNOME, install the desktop entry with `sudo make install` so the app
 switcher can resolve Parla's name and icon, especially on Wayland.
 
+`make gtk-cfabric` is the experimental GTK build on ARM64 Linux and macOS.
+It uses the usual desktop build dependencies, including Meson and `valac`
+for configuration and the optional Webxdc helpers. CFabric compiles the GTK
+app and its shared Vala backend. The target uses `../cfabric/cfabric` by
+default and writes `builddir-cfabric-gtk/parla` on success. Set `CFABRIC`,
+`CFABRIC_FLAGS`, or `CFABRIC_GTK_BUILD_DIR` to override those settings.
+This build requires CFabric support for the GLib, GTK, and libadwaita Vala
+bindings used by Parla.
+
 The desktop build also produces **`parla-cli`**, with a line-oriented REPL and
 a styled, tabbed terminal interface on Linux and macOS.
 For a CLI-only build, install Vala, Meson, a C compiler, GLib/GIO and JSON-GLib
