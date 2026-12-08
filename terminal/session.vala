@@ -28,7 +28,7 @@ namespace Parla.Terminal {
             input.pasted.connect ((text) => this.view.handle_paste (text));
             set_view (view);
             var channel = new IOChannel.unix_new (0);
-            input_source = channel.add_watch (IOCondition.IN | IOCondition.HUP | IOCondition.ERR, (source, condition) => {
+            input_source = channel.add_watch_full (Priority.DEFAULT, IOCondition.IN | IOCondition.HUP | IOCondition.ERR, (source, condition) => {
                 if ((condition & (IOCondition.HUP | IOCondition.ERR)) != 0) {
                     input_source = 0; close (); return Source.REMOVE;
                 }
@@ -46,7 +46,7 @@ namespace Parla.Terminal {
                 return Source.CONTINUE;
             });
             channel = new IOChannel.unix_new (tty.resize_fd ());
-            resize_source = channel.add_watch (IOCondition.IN, () => {
+            resize_source = channel.add_watch_full (Priority.DEFAULT, IOCondition.IN, () => {
                 if (tty != null) { tty.size (out width, out height); schedule (); }
                 return Source.CONTINUE;
             });
