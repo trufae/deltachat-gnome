@@ -1,4 +1,9 @@
 #include "platform.h"
+#include "sigpipe_compat.h"
+
+#ifndef _WIN32
+# include <signal.h>
+#endif
 
 #if defined(__APPLE__)
 # include <mach-o/dyld.h>
@@ -11,6 +16,17 @@
 #elif defined(_WIN32)
 # include <windows.h>
 #endif
+
+void
+parla_ignore_sigpipe (void)
+{
+#ifndef _WIN32
+	struct sigaction sa = {0};
+	sa.sa_handler = SIG_IGN;
+	sigemptyset (&sa.sa_mask);
+	sigaction (SIGPIPE, &sa, NULL);
+#endif
+}
 
 gchar *
 parla_get_executable_path (void)
