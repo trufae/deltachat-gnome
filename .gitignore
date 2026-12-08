@@ -5,6 +5,7 @@ www/stickers/manifest.json
 www/stickers/SHA256SUMS
 .DS_Store
 builddir/
+builddir-cfabric/
 builddir-macos/
 builddir-windows/
 accounts/

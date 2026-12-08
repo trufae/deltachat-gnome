@@ -20,8 +20,11 @@ MESON_OPTIONS+=-Dwebxdc=$(if $(filter 0,$(WITH_WEBXDC)),false,true)
 BUNDLE_ICONS?=0
 MESON_OPTIONS+=-Dbundle_icons=$(if $(filter 1,$(BUNDLE_ICONS)),true,false)
 SANITIZER_DEBUG_OPTIONS=-Dstrip=false -Dvala_args=--debug -Dc_args=-g
+CFABRIC?=../cfabric/cfabric
+CFABRIC_BUILD_DIR?=builddir-cfabric
+CFABRIC_FLAGS?=
 
-.PHONY: all cli asan tsan run clean install uninstall install-cli uninstall-cli \
+.PHONY: all cli cli-cfabric asan tsan run clean install uninstall install-cli uninstall-cli \
 	user-install user-uninstall user-install-cli user-uninstall-cli \
 	deb app macos appimage
 
@@ -34,6 +37,10 @@ all:
 cli: BUILD_DIR=$(CLI_BUILD_DIR)
 cli: MESON_OPTIONS += -Dgui=false -Dcli=true
 cli: all
+
+cli-cfabric:
+	$(RUN_ENV) meson setup --reconfigure "$(CFABRIC_BUILD_DIR)" . --buildtype="$(BUILDTYPE)" --prefix="$(PREFIX)" -Dwerror="$(WERROR)" $(MESON_OPTIONS) -Dgui=false -Dcli=true
+	$(RUN_ENV) python3 scripts/build-cli-cfabric.py "$(CFABRIC_BUILD_DIR)" "$(CFABRIC)" $(CFABRIC_FLAGS)
 
 asan: BUILD_DIR=builddir-asan
 asan: BUILDTYPE=debug

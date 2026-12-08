@@ -238,6 +238,16 @@ independent Vala [terminal library](docs/terminal.md), which caches layout and
 writes only changed terminal cells.
 See [the shared backend API](docs/rpc-server.md#shared-frontend-api).
 
+For the experimental build, run `make cli-cfabric` with a Vala-enabled CFabric
+on Linux or macOS ARM64.
+It uses `../cfabric/cfabric` by default. Override the compiler with
+`CFABRIC=/path/to/cfabric` or pass options such as `CFABRIC_FLAGS=--stats`.
+Meson uses the standard CLI build dependencies, including `valac` for setup,
+to configure the sources and native linker flags. CFabric compiles the Vala
+sources for the REPL, TUI and backend. A successful build writes
+`builddir-cfabric/parla-cli`, with the directory configurable via
+`CFABRIC_BUILD_DIR`.
+
 AES-256 backups optionally use libzip 1.7+: install its development package
 before building to enable the adapter, and its runtime library to use backups.
 Parla builds and starts without it. Ordinary `zip`/`unzip` only support the
