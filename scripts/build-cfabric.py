@@ -69,6 +69,9 @@ def build(target_name, build_dir, compiler, flags):
         stage = Path(temporary_dir)
         vala_object = stage / "vala.o"
         vala_groups = [group for group in groups if group.get("language") == "vala"]
+        if target_name == "parla":
+            flags = [*flags, "--vala-c-header=pixbuf_animation_compat.h",
+                     "--vala-c-header=qr_svg_compat.h"]
         subprocess.run(vala_command(compiler, flags, vala_groups, vala_object), check=True)
 
         objects = [vala_object]
