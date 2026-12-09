@@ -69,10 +69,8 @@ namespace Dc {
 
         public async File save (File destination, ExportFormat formats,
                                 bool attachments, Cancellable cancel) throws Error {
-            cancel.set_error_if_cancelled ();
             message_count = missing_messages = missing_full_bodies = missing_attachments = 0;
-            var chat = yield rpc.get_full_chat_by_id_for (account_id, chat_id);
-            cancel.set_error_if_cancelled ();
+            var chat = yield rpc.get_full_chat_by_id_for (account_id, chat_id, cancel);
             if (chat == null) throw new IOError.NOT_FOUND (_("Chat is no longer available"));
             string name = json_str (chat, "name") ?? _("Chat");
             var entries = yield read_messages (cancel);
@@ -122,8 +120,7 @@ namespace Dc {
             Json.Array? history = null;
             uint count;
             if (selected_ids == null) {
-                history = yield rpc.get_message_ids_for (account_id, chat_id);
-                cancel.set_error_if_cancelled ();
+                history = yield rpc.get_message_ids_for (account_id, chat_id, false, cancel);
                 if (history == null) throw new IOError.FAILED (_("Could not read the chat history"));
                 count = history.get_length ();
             } else {
@@ -137,8 +134,7 @@ namespace Dc {
                     ids[i] = history != null ? (int) history.get_int_element (offset + i)
                         : selected_ids[offset + i];
                 }
-                var batch = yield rpc.get_messages_for (account_id, ids);
-                cancel.set_error_if_cancelled ();
+                var batch = yield rpc.get_messages_for (account_id, ids, cancel);
                 if (batch == null) throw new IOError.FAILED (_("Could not read the chat history"));
                 foreach (int id in ids) {
                     var obj = json_obj (batch, id.to_string ());
@@ -167,17 +163,13 @@ namespace Dc {
         }
 
         private async string? read_full_body (int id, Cancellable cancel) throws Error {
-            string? html;
             try {
-                html = yield rpc.get_message_html_for (account_id, id);
+                return yield rpc.get_message_html_for (account_id, id, cancel);
             } catch (IOError.FAILED e) {
-                cancel.set_error_if_cancelled ();
                 if (!rpc.is_connected) throw e;
                 // Core can no longer resolve this body, but the batch text is usable.
                 return null;
             }
-            cancel.set_error_if_cancelled ();
-            return html;
         }
 
         private static async File create_folder (File parent, string name,

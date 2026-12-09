@@ -81,8 +81,9 @@ namespace Dc {
             yield transport.stop_gracefully (cancel);
         }
 
-        public async Json.Node? call (string method, Json.Node params) throws Error {
-            return yield transport.call (method, params);
+        public async Json.Node? call (string method, Json.Node params,
+                                      Cancellable? cancel = null) throws Error {
+            return yield transport.call (method, params, cancel);
         }
 
         /* ---- Typed result unwrappers shared by the wrappers below ---- */
@@ -97,21 +98,24 @@ namespace Dc {
             return result.get_string ();
         }
 
-        private async string? call_string_opt (string method, Json.Node p) throws Error {
-            var result = yield call (method, p);
+        private async string? call_string_opt (string method, Json.Node p,
+                                               Cancellable? cancel = null) throws Error {
+            var result = yield call (method, p, cancel);
             if (result == null || result.is_null ()) return null;
             return result.get_string ();
         }
 
-        private async Json.Object? call_object (string method, Json.Node p) throws Error {
-            var result = yield call (method, p);
+        private async Json.Object? call_object (string method, Json.Node p,
+                                                Cancellable? cancel = null) throws Error {
+            var result = yield call (method, p, cancel);
             if (result == null || result.get_node_type () != Json.NodeType.OBJECT)
                 return null;
             return result.get_object ();
         }
 
-        private async Json.Array? call_array (string method, Json.Node p) throws Error {
-            var result = yield call (method, p);
+        private async Json.Array? call_array (string method, Json.Node p,
+                                              Cancellable? cancel = null) throws Error {
+            var result = yield call (method, p, cancel);
             if (result == null || result.get_node_type () != Json.NodeType.ARRAY)
                 return null;
             return result.get_array ();
@@ -397,9 +401,10 @@ namespace Dc {
         }
 
         public async Json.Object? get_full_chat_by_id_for (int acct_id,
-                                                            int chat_id) throws Error {
+                                                            int chat_id,
+                                                            Cancellable? cancel = null) throws Error {
             return yield call_object ("get_full_chat_by_id",
-                Params.begin ().add_int (acct_id).add_int (chat_id).build ());
+                Params.begin ().add_int (acct_id).add_int (chat_id).build (), cancel);
         }
 
         public async Json.Object? get_message_info_object_for (int acct_id,
@@ -410,14 +415,15 @@ namespace Dc {
 
         public async Json.Array? get_message_ids_for (int acct_id,
                                                        int chat_id,
-                                                       bool info_only = false) throws Error {
+                                                       bool info_only = false,
+                                                       Cancellable? cancel = null) throws Error {
             return yield call_array ("get_message_ids",
                 Params.begin ()
                     .add_int (acct_id)
                     .add_int (chat_id)
                     .add_bool (info_only)
                     .add_bool (false)       /* addDayMarker */
-                    .build ());
+                    .build (), cancel);
         }
 
         public async Json.Object? get_message_for (int acct_id, int msg_id) throws Error {
@@ -439,9 +445,10 @@ namespace Dc {
                 Params.begin ().add_int (acct_id).add_int_array (ids).build ());
         }
 
-        public async string? get_message_html_for (int acct_id, int msg_id) throws Error {
+        public async string? get_message_html_for (int acct_id, int msg_id,
+                                                   Cancellable? cancel = null) throws Error {
             return yield call_string_opt ("get_message_html",
-                Params.begin ().add_int (acct_id).add_int (msg_id).build ());
+                Params.begin ().add_int (acct_id).add_int (msg_id).build (), cancel);
         }
 
         public async string? get_message_html (int msg_id) throws Error {
@@ -464,12 +471,13 @@ namespace Dc {
         }
 
         public async Json.Object? get_messages_for (int acct_id,
-                                                     int[] msg_ids) throws Error {
+                                                     int[] msg_ids,
+                                                     Cancellable? cancel = null) throws Error {
             return yield call_object ("get_messages",
                 Params.begin ()
                     .add_int (acct_id)
                     .add_int_array (msg_ids)
-                    .build ());
+                    .build (), cancel);
         }
 
         /** Fetch and parse several messages at once, keeping msg_ids

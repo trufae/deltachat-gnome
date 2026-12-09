@@ -12,6 +12,7 @@ private int run_fake_server (string mode, string? environment_output = null) {
             return 3;
         }
     }
+    int64 held_read_id = 0;
     string? line;
     while ((line = stdin.read_line ()) != null) {
         try {
@@ -23,6 +24,17 @@ private int run_fake_server (string mode, string? environment_output = null) {
 
             if (mode == "flush" && method == "get_next_event") continue;
             if (mode == "flush" && method == "save_draft") Thread.usleep (100000);
+            if (mode == "hold-read" && method == "held_read") {
+                held_read_id = id;
+                continue;
+            }
+            if (mode == "hold-read" && method == "confirm_hold" && held_read_id == 0) return 4;
+            if (mode == "hold-read" && method == "release_read") {
+                if (held_read_id == 0) return 4;
+                stdout.printf ("""{"jsonrpc":"2.0","id":%s,"result":"late result"}""" + "\n",
+                    held_read_id.to_string ());
+                held_read_id = 0;
+            }
             var builder = new Json.Builder ();
             builder.begin_object ();
             builder.set_member_name ("jsonrpc");
@@ -88,7 +100,7 @@ private class BatchState : Object {
 
 private void begin_echo (RpcTransport transport, string method,
                          string payload, BatchState state) {
-    transport.call.begin (method, Params.begin ().add_string (payload).build (),
+    transport.call.begin (method, Params.begin ().add_string (payload).build (), null,
         (obj, result) => {
             try {
                 var response = transport.call.end (result);
@@ -110,7 +122,7 @@ private async void nonblocking_write_async () throws Error {
     Error? call_error = null;
     string payload = string.nfill (2 * 1024 * 1024, 'x');
     int64 started = get_monotonic_time ();
-    transport.call.begin ("blocked", Params.begin ().add_string (payload).build (),
+    transport.call.begin ("blocked", Params.begin ().add_string (payload).build (), null,
         (obj, result) => {
             try {
                 transport.call.end (result);
@@ -129,6 +141,40 @@ private async void nonblocking_write_async () throws Error {
     yield delay (75);
     assert (call_finished);
     assert (call_error != null);
+}
+
+private async void cancelled_read_async () throws Error {
+    var transport = new RpcTransport ();
+    yield transport.start (fake_server_argv ("hold-read"));
+
+    var cancel = new Cancellable ();
+    int completions = 0;
+    Error? call_error = null;
+    transport.call.begin ("held_read", Params.begin ().build (), cancel, (obj, result) => {
+        try {
+            transport.call.end (result);
+        } catch (Error e) {
+            call_error = e;
+        }
+        completions++;
+    });
+
+    var confirmed = yield transport.call ("confirm_hold", Params.begin ().build ());
+    assert (confirmed.get_string () == "confirm_hold");
+    assert (completions == 0);
+
+    cancel.cancel ();
+    for (int waited = 0; completions == 0 && waited < 2000; waited += 10)
+        yield delay (10);
+    assert (completions == 1);
+    assert (call_error is IOError.CANCELLED);
+
+    // The fixture sends the cancelled read's reply before responding here.
+    var released = yield transport.call ("release_read", Params.begin ().build ());
+    assert (released.get_string () == "release_read");
+    assert (completions == 1);
+    assert (transport.is_connected);
+    transport.stop ();
 }
 
 private async void serialized_writes_async () throws Error {
@@ -174,10 +220,10 @@ private async void graceful_shutdown_async () throws Error {
     transport.disconnected.connect (() => { disconnects++; });
     yield transport.start ({test_executable, "--fake-rpc-server", "flush", marker});
     bool saved = false;
-    transport.call.begin ("save_draft", Params.begin ().build (), (obj, result) => {
+    transport.call.begin ("save_draft", Params.begin ().build (), null, (obj, result) => {
         try { transport.call.end (result); saved = true; } catch (Error e) { Test.fail_printf ("%s", e.message); }
     });
-    transport.call.begin ("get_next_event", Params.begin ().build (), (obj, result) => {
+    transport.call.begin ("get_next_event", Params.begin ().build (), null, (obj, result) => {
         try { transport.call.end (result); } catch (Error e) { }
     });
     yield transport.stop_gracefully ();
@@ -214,6 +260,22 @@ private void test_nonblocking_write () {
     nonblocking_write_async.begin ((obj, result) => {
         try {
             nonblocking_write_async.end (result);
+        } catch (Error e) {
+            failure = e;
+        }
+        loop.quit ();
+    });
+    loop.run ();
+    if (failure != null) Test.message ("%s", failure.message);
+    assert (failure == null);
+}
+
+private void test_cancelled_read () {
+    var loop = new MainLoop ();
+    Error? failure = null;
+    cancelled_read_async.begin ((obj, result) => {
+        try {
+            cancelled_read_async.end (result);
         } catch (Error e) {
             failure = e;
         }
@@ -308,6 +370,7 @@ public int main (string[] args) {
     Test.init (ref args);
     Test.add_func ("/rpc-transport/graceful-shutdown", test_graceful_shutdown);
     Test.add_func ("/rpc-transport/nonblocking-write", test_nonblocking_write);
+    Test.add_func ("/rpc-transport/cancelled-read", test_cancelled_read);
     Test.add_func ("/rpc-transport/serialized-writes", test_serialized_writes);
     Test.add_func ("/rpc-transport/stale-generation", test_stale_generation);
 #if !WINDOWS

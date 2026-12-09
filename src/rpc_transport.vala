@@ -254,7 +254,11 @@ namespace Dc {
                    !io_cancellable.is_cancelled ();
         }
 
-        public async Json.Node? call (string method, Json.Node params) throws Error {
+        /** Use cancel for reads. It stops waiting for this request, and the
+         * server may still process the request on the shared connection. */
+        public async Json.Node? call (string method, Json.Node params,
+                                      Cancellable? cancel = null) throws Error {
+            cancel?.set_error_if_cancelled ();
             uint generation = connection_generation;
             var connection_writer = writer;
             var cancellable = io_cancellable;
@@ -270,11 +274,23 @@ namespace Dc {
             resume_source.set_callback (call.callback);
             pc.resume_source = resume_source;
             pending.add (pc);
+
+            CancellableSource? cancel_source = null;
+            if (cancel != null) {
+                cancel_source = new CancellableSource (cancel);
+                cancel_source.set_callback (() => {
+                    resume_pending (pc);
+                    return Source.REMOVE;
+                });
+                cancel_source.attach (MainContext.default ());
+            }
             queue_request (pc, method, params, connection_writer, cancellable);
 
             yield;
 
+            cancel_source?.destroy ();
             remove_pending (id, generation);
+            cancel?.set_error_if_cancelled ();
 
             if (pc.error_msg != null) {
                 throw new IOError.FAILED ("RPC %s: %s", method, pc.error_msg);
@@ -320,7 +336,7 @@ namespace Dc {
 
                     int resp_id = (int) obj.get_int_member ("id");
                     PendingCall? pc = find_pending (resp_id, generation);
-                    if (pc == null) continue;
+                    if (pc == null || pc.resume_source == null) continue;
 
                     if (obj.has_member ("error") &&
                         !obj.get_member ("error").is_null ()) {
