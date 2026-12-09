@@ -59,12 +59,31 @@ cat > "$CONTENTS/Info.plist" <<EOF
   <key>CFBundlePackageType</key>
   <string>APPL</string>
   <key>CFBundleDocumentTypes</key>
+  <array>
+    <dict>
+      <key>CFBundleTypeName</key><string>vCard Contact</string>
+      <key>CFBundleTypeRole</key><string>Viewer</string>
+      <key>LSHandlerRank</key><string>Alternate</string>
+      <key>LSItemContentTypes</key><array><string>public.vcard</string></array>
+      <key>CFBundleTypeExtensions</key><array><string>vcf</string></array>
+    </dict>
+    <dict>
+      <key>CFBundleTypeName</key><string>Webxdc app</string>
+      <key>CFBundleTypeRole</key><string>Viewer</string>
+      <key>LSHandlerRank</key><string>Alternate</string>
+      <key>LSItemContentTypes</key><array><string>org.webxdc.archive</string></array>
+    </dict>
+  </array>
+  <key>UTImportedTypeDeclarations</key>
   <array><dict>
-    <key>CFBundleTypeName</key><string>vCard Contact</string>
-    <key>CFBundleTypeRole</key><string>Viewer</string>
-    <key>LSHandlerRank</key><string>Alternate</string>
-    <key>LSItemContentTypes</key><array><string>public.vcard</string></array>
-    <key>CFBundleTypeExtensions</key><array><string>vcf</string></array>
+    <key>UTTypeIdentifier</key><string>org.webxdc.archive</string>
+    <key>UTTypeDescription</key><string>Webxdc app</string>
+    <key>UTTypeConformsTo</key><array><string>public.zip-archive</string></array>
+    <key>UTTypeTagSpecification</key>
+    <dict>
+      <key>public.filename-extension</key><array><string>xdc</string></array>
+      <key>public.mime-type</key><array><string>application/x-webxdc</string></array>
+    </dict>
   </dict></array>
   <key>CFBundleShortVersionString</key>
   <string>$VERSION</string>

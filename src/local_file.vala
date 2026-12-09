@@ -7,22 +7,34 @@ namespace Dc {
         public string name { get; private set; default = "attachment"; }
         public bool temporary { get; private set; default = false; }
 
-        public static async LocalFile from_file (GLib.File file) throws Error {
+        public static async FileInfo query_info (File file, string attributes) throws Error {
+#if ANDROID
+            // GTK's content resolver calls require an attached JNI thread.
+            if (file.has_uri_scheme ("content"))
+                return file.query_info (attributes, FileQueryInfoFlags.NONE);
+#endif
+            return yield file.query_info_async (attributes, FileQueryInfoFlags.NONE);
+        }
+
+        public static async LocalFile from_file (GLib.File file,
+                                                  string? name = null) throws Error {
             var result = new LocalFile ();
-            result.name = file.get_basename () ?? "attachment";
+            result.name = name ?? file.get_basename () ?? "attachment";
             string? path = file.is_native () ? file.get_path () : null;
             if (path != null) {
                 result.path = path;
                 return result;
             }
 
-            try {
-                var info = yield file.query_info_async (
-                    FileAttribute.STANDARD_DISPLAY_NAME, FileQueryInfoFlags.NONE);
-                string? name = info.get_display_name ();
-                if (name != null && name.length > 0) result.name = name;
-            } catch (Error e) {
-                // Some content providers allow reading but expose no metadata.
+            if (name == null) {
+                try {
+                    var info = yield query_info (file, FileAttribute.STANDARD_DISPLAY_NAME);
+                    string? display_name = info.get_display_name ();
+                    if (display_name != null && display_name.length > 0)
+                        result.name = display_name;
+                } catch (Error e) {
+                    // Some content providers allow reading but expose no metadata.
+                }
             }
             string basename = Path.get_basename (result.name);
             int dot = basename.last_index_of_char ('.');
@@ -31,6 +43,17 @@ namespace Dc {
             var tmp = GLib.File.new_tmp ("parla-XXXXXX" + suffix, out stream);
             result.path = tmp.get_path ();
             result.temporary = true;
+#if ANDROID
+            if (file.has_uri_scheme ("content")) {
+                // Open the resolver stream on the JNI thread. GTK's stream
+                // implementation attaches worker threads for reading.
+                var input = file.read ();
+                yield stream.output_stream.splice_async (input,
+                    OutputStreamSpliceFlags.CLOSE_SOURCE | OutputStreamSpliceFlags.CLOSE_TARGET);
+                yield stream.close_async ();
+                return result;
+            }
+#endif
             stream.close ();
             yield file.copy_async (tmp, FileCopyFlags.OVERWRITE,
                                    Priority.DEFAULT, null, null);

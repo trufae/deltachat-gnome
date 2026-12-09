@@ -7,8 +7,7 @@ namespace Dc {
             Stickers are marked explicitly by the sticker action. */
         public static string? infer_outgoing_view_type (
                 string? file_path, string? file_name = null) {
-            if (has_xdc_extension (file_path)
-                || has_xdc_extension (file_name)) {
+            if (is_webxdc (file_path) || is_webxdc (file_name)) {
                 return "Webxdc";
             }
             if (is_vcard (file_path, file_name)) return "Vcard";
@@ -32,7 +31,7 @@ namespace Dc {
                 || type == "text/directory";
         }
 
-        private static bool has_xdc_extension (string? value) {
+        public static bool is_webxdc (string? value) {
             return value != null && value.down ().has_suffix (".xdc");
         }
     }

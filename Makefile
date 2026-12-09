@@ -105,12 +105,14 @@ uninstall:
 	rm -f "$(DESTDIR)/etc/apparmor.d/parla"
 	rm -f "$(DESTDIR)$(BINDIR)/parla" "$(DESTDIR)$(BINDIR)/parla-cli"
 	rm -f "$(DESTDIR)$(DATADIR)/applications/io.github.trufae.Parla.desktop"
+	rm -f "$(DESTDIR)$(DATADIR)/dbus-1/services/io.github.trufae.Parla.service"
+	rm -f "$(DESTDIR)$(DATADIR)/mime/packages/io.github.trufae.Parla.xml"
 	rm -f "$(DESTDIR)$(DATADIR)/icons/hicolor/scalable/apps/io.github.trufae.Parla.svg"
 	rm -f "$(DESTDIR)$(DATADIR)/icons/hicolor/scalable/apps/parla-welcome.svg"
 	rm -f "$(DESTDIR)$(DATADIR)/icons/hicolor/scalable/apps/parla-tray.svg"
 	rm -f "$(DESTDIR)$(DATADIR)/metainfo/io.github.trufae.Parla.metainfo.xml"
 	-gtk-update-icon-cache -f -t $(DESTDIR)$(DATADIR)/icons/hicolor 2>/dev/null
-	-update-desktop-database $(DESTDIR)$(DATADIR)/applications 2>/dev/null
+	-DESTDIR="$(DESTDIR)" sh scripts/update-file-associations.sh "$(DATADIR)"
 
 deb: PREFIX=/usr
 deb: all

@@ -69,9 +69,8 @@ namespace Dc {
                    invocations see invite URIs verbatim: GFile rewrites
                    "openpgp4fpr:FPR#..." into "openpgp4fpr:///FPR#..." which
                    Delta Chat's check_qr rejects. HANDLES_OPEN is still set
-                   for the D-Bus activation path (org.freedesktop.Application
-                   .Open), where GLib forces the GFile round-trip — open ()
-                   repairs the known damage there. */
+                   for native file-open events and D-Bus activation, where
+                   open () repairs the known URI round-trip damage. */
                 flags: ApplicationFlags.HANDLES_COMMAND_LINE
                     | ApplicationFlags.HANDLES_OPEN
 #if ANDROID
@@ -88,6 +87,14 @@ namespace Dc {
             add_main_option (
                 "show", 's', OptionFlags.NONE, OptionArg.NONE,
                 _("Show the main window"), null);
+#if WINDOWS
+            add_main_option (
+                "register-webxdc", 0, OptionFlags.NONE, OptionArg.NONE,
+                _("Add Parla to Open with for Webxdc files"), null);
+            add_main_option (
+                "unregister-webxdc", 0, OptionFlags.NONE, OptionArg.NONE,
+                _("Remove Parla from Open with for Webxdc files"), null);
+#endif
 
             /* GApplication builds its option context internally. Adding an
                empty option group with our translation domain propagates the
@@ -97,6 +104,24 @@ namespace Dc {
             group.set_translation_domain (Parla.GETTEXT_PACKAGE);
             add_option_group (group);
         }
+
+#if WINDOWS
+        protected override int handle_local_options (VariantDict options) {
+            bool install = options.contains ("register-webxdc");
+            bool remove = options.contains ("unregister-webxdc");
+            if (!install && !remove) return base.handle_local_options (options);
+            if (install && remove) {
+                printerr ("%s\n", _("Choose one Webxdc registration option"));
+                return 1;
+            }
+            try {
+                return Platform.set_webxdc_association (install) ? 0 : 1;
+            } catch (Error e) {
+                printerr ("%s\n", e.message);
+                return 1;
+            }
+        }
+#endif
 
         public void apply_theme_override (ThemeOverride theme) {
             if (theme_override_applied && current_theme_override == theme) {
@@ -366,12 +391,17 @@ namespace Dc {
            the SecureJoin code receives the exact link the user clicked. */
         protected override int command_line (ApplicationCommandLine cmd) {
             string? invite_uri = null;
-            File[] contact_files = {};
-            foreach (unowned string arg in cmd.get_arguments ()) {
-                if (AttachmentTypes.is_vcard (arg)) contact_files += cmd.create_file_for_arg (arg);
-                if (is_delta_invite_uri (arg)) {
+            File[] files = {};
+            string[] args = cmd.get_arguments ();
+            for (int i = 1; i < args.length; i++) {
+                unowned string arg = args[i];
+                if (invite_uri == null && is_delta_invite_uri (arg)) {
                     invite_uri = arg;
-                    break;
+                } else {
+                    var file = cmd.create_file_for_arg (arg);
+                    string? name = file.get_basename ();
+                    if (AttachmentTypes.is_vcard (name) || AttachmentTypes.is_webxdc (name))
+                        files += file;
                 }
             }
 
@@ -385,7 +415,7 @@ namespace Dc {
             if (options.contains ("background")
                 && !options.contains ("show")
                 && invite_uri == null
-                && contact_files.length == 0
+                && files.length == 0
                 && Platform.supports_background_mode ()) {
                 if (!cmd.get_is_remote ()) enter_background_mode ();
                 return 0;
@@ -397,7 +427,7 @@ namespace Dc {
             var window = get_or_create_window ();
             window.restore_from_tray ();
             if (invite_uri != null) window.handle_invite_uri (invite_uri);
-            foreach (var file in contact_files) window.handle_vcard_file (file);
+            open_files (window, files);
             return 0;
         }
 
@@ -423,17 +453,33 @@ namespace Dc {
         protected override void open (File[] files, string hint) {
             var window = get_or_create_window ();
             window.restore_from_tray ();
+            open_files (window, files);
+        }
+
+        private void open_files (Dc.Window window, File[] files) {
+            File[] webxdc_files = {};
+            bool handled_invite = false;
             foreach (var file in files) {
-                if (AttachmentTypes.is_vcard (file.get_basename ())) {
+                if (file.has_uri_scheme ("content")) {
+                    webxdc_files += file;
+                    continue;
+                }
+                string? name = file.get_basename ();
+                if (AttachmentTypes.is_vcard (name)) {
                     window.handle_vcard_file (file);
                     continue;
                 }
-                string uri = repair_dbus_open_uri (file.get_uri ());
-                if (is_delta_invite_uri (uri)) {
-                    window.handle_invite_uri (uri);
-                    break;
+                if (!handled_invite) {
+                    string uri = repair_dbus_open_uri (file.get_uri ());
+                    if (is_delta_invite_uri (uri)) {
+                        window.handle_invite_uri (uri);
+                        handled_invite = true;
+                        continue;
+                    }
                 }
+                if (AttachmentTypes.is_webxdc (name)) webxdc_files += file;
             }
+            if (webxdc_files.length > 0) window.handle_webxdc_files.begin (webxdc_files);
         }
 
         private static string repair_dbus_open_uri (string uri) {

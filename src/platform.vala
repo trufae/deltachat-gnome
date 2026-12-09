@@ -1,4 +1,9 @@
 namespace Dc.Platform {
+#if WINDOWS
+    [CCode (cheader_filename = "platform.h", cname = "parla_win32_set_webxdc_association")]
+    public extern bool set_webxdc_association (bool install) throws Error;
+#endif
+
 #if ANDROID
     [CCode (cheader_filename = "platform.h", cname = "parla_setup_android_environment")]
     public extern void setup_android_environment ();

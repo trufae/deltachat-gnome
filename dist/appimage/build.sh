@@ -95,7 +95,10 @@ main() {
     DESTDIR="$APPDIR" meson install -C "$BUILD_DIR"
     install_rpc_server
 
-    cp "$ROOT/data/io.github.trufae.Parla.desktop" "$APPDIR/"
+    # Launch through AppRun so desktop integrations can forward file arguments.
+    sed '/^DBusActivatable=/d' "$ROOT/data/io.github.trufae.Parla.desktop" \
+        > "$APPDIR/io.github.trufae.Parla.desktop"
+    cp "$APPDIR/io.github.trufae.Parla.desktop" "$APPDIR/usr/share/applications/"
     cp "$ROOT/data/icons/hicolor/scalable/apps/io.github.trufae.Parla.svg" "$APPDIR/"
 
     download_tools

@@ -136,6 +136,8 @@ namespace Dc {
         private bool messages_loaded = false;
         private bool messages_stale = false;
         private bool draft_loaded = false;
+        private bool draft_loading = false;
+        private GenericArray<LocalFile>? attachments_waiting_for_draft = null;
         private bool draft_rpc_available = true;
         private uint draft_save_timer = 0;
         private bool draft_save_pending = false;
@@ -1322,7 +1324,16 @@ namespace Dc {
             load_messages.begin (messages_loaded);
             if (!draft_loaded) {
                 draft_loaded = true;
-                load_draft.begin ();
+                draft_loading = true;
+                load_draft.begin ((obj, result) => {
+                    load_draft.end (result);
+                    draft_loading = false;
+                    var files = attachments_waiting_for_draft;
+                    attachments_waiting_for_draft = null;
+                    if (!closed && files != null) {
+                        foreach (var file in files) attach_dropped_file (file);
+                    }
+                });
             }
             if (focus_compose && !is_contact_request && !selection_mode)
                 compose_bar.grab_entry_focus ();
@@ -1339,6 +1350,12 @@ namespace Dc {
         }
 
         public void attach_dropped_file (LocalFile file) {
+            if (draft_loading) {
+                if (attachments_waiting_for_draft == null)
+                    attachments_waiting_for_draft = new GenericArray<LocalFile> ();
+                attachments_waiting_for_draft.add (file);
+                return;
+            }
             if (!validate_local_attachment (file.path)) return;
             bool temporary = file.temporary;
             attach_local_file (file.take_path (), file.name, temporary);

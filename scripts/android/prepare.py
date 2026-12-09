@@ -3,6 +3,8 @@
 import re
 import sys
 import xml.etree.ElementTree as ET
+from copy import deepcopy
+from itertools import product
 from pathlib import Path
 
 root = Path(__file__).resolve().parents[2]
@@ -37,10 +39,34 @@ else:
     app = manifest.find('application')
     app.set(f'{{{ns}}}name', 'io.github.trufae.parla.ParlaApplication')
     app.set(f'{{{ns}}}allowBackup', 'false')
+    activity = app.find(f"activity[@{{{ns}}}name='org.gtk.android.ToplevelActivity']")
+    # Keep GTK's own activity for additional native toplevels. Only Parla's
+    # launcher accepts external intents and reuses the already running window.
+    secondary = deepcopy(activity)
+    secondary.set(f'{{{ns}}}exported', 'false')
+    for intent in secondary.findall('intent-filter'):
+        secondary.remove(intent)
+    app.append(secondary)
+    activity.set(f'{{{ns}}}name', 'io.github.trufae.parla.ParlaActivity')
+    activity.set(f'{{{ns}}}launchMode', 'singleTask')
+    # Pixiewood adds the Webxdc MIME filter from AppStream. File managers may
+    # report ZIP or binary instead, so also match URIs with a visible suffix.
+    for schemes, mime in [(('content', 'file'), '*/*'), (('file',), None)]:
+        intent = ET.SubElement(activity, 'intent-filter')
+        ET.SubElement(intent, 'action', {f'{{{ns}}}name': 'android.intent.action.VIEW'})
+        ET.SubElement(intent, 'category', {f'{{{ns}}}name': 'android.intent.category.DEFAULT'})
+        for scheme in schemes:
+            ET.SubElement(intent, 'data', {f'{{{ns}}}scheme': scheme})
+        ET.SubElement(intent, 'data', {f'{{{ns}}}host': '*'})
+        for suffix in product('xX', 'dD', 'cC'):
+            ET.SubElement(intent, 'data', {f'{{{ns}}}pathSuffix': '.' + ''.join(suffix)})
+        if mime:
+            ET.SubElement(intent, 'data', {f'{{{ns}}}mimeType': mime})
     manifest.write(android / 'src/main/AndroidManifest.xml', encoding='utf-8', xml_declaration=True)
     java = android / 'src/main/java/io/github/trufae/parla'
     java.mkdir(parents=True, exist_ok=True)
-    (java / 'ParlaApplication.java').write_text((root / 'dist/android/ParlaApplication.java').read_text())
+    for source in ('ParlaApplication.java', 'ParlaActivity.java'):
+        (java / source).write_text((root / 'dist/android' / source).read_text())
     gradle = android / 'build.gradle'
     content = gradle.read_text().replace('enable = true', 'enable = false')
     # AGP sets extractNativeLibs in the merged manifest: the RPC executable

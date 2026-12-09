@@ -19,6 +19,9 @@
     <p xml:lang="zh_CN">通过电子邮件进行去中心化的加密聊天。</p>
   </description>
   <launchable type="desktop-id">io.github.trufae.Parla.desktop</launchable>
+  <provides>
+    <mediatype>application/x-webxdc</mediatype>
+  </provides>
   <supports>
     <control>keyboard</control>
     <control>pointing</control>

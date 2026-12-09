@@ -449,7 +449,8 @@ if get_option('webxdc') \
 endif
 
 if host_machine.system() == 'windows'
-  deps += dependency('gio-windows-2.0')
+  deps += [dependency('gio-windows-2.0'), cc.find_library('advapi32'), cc.find_library('shell32')]
+  sources += files('src/file_associations_win32.c')
   windows = import('windows')
   sources += windows.compile_resources(
     'data/parla.rc',
@@ -476,6 +477,19 @@ install_data(
   'data/io.github.trufae.Parla.desktop',
   install_dir: get_option('datadir') / 'applications',
 )
+
+if host_machine.system() == 'linux' and not get_option('sailfish')
+  install_data(
+    'data/io.github.trufae.Parla.xml',
+    install_dir: get_option('datadir') / 'mime' / 'packages',
+  )
+  if get_option('prefix') != '/app'
+    meson.add_install_script(
+      'sh', files('scripts/update-file-associations.sh'),
+      get_option('prefix') / get_option('datadir'),
+    )
+  endif
+endif
 
 # D-Bus activation (DBusActivatable=true in the desktop file): launchers
 # start Parla by asking the bus for this name instead of forking Exec.

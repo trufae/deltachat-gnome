@@ -256,7 +256,12 @@ namespace Dc {
 
         private void present_modal (Adw.Dialog dialog) {
             active_modal = dialog;
-            dialog.closed.connect (() => { active_modal = null; });
+            unowned Adw.Dialog modal = dialog;
+            dialog.closed.connect (() => {
+                if (active_modal != modal) return;
+                active_modal = null;
+                show_pending_webxdc_files ();
+            });
             dialog.present (this);
         }
 
@@ -313,6 +318,7 @@ namespace Dc {
            before a profile was connected; opened once try_connect finishes. */
         private string? pending_invite_uri = null;
         private File[] pending_vcard_files = {};
+        private GenericArray<LocalFile> pending_webxdc_files = new GenericArray<LocalFile> ();
 
 #if MACOS
         private MacosTray? tray = null;
@@ -685,6 +691,7 @@ namespace Dc {
         public void restore_from_tray () {
             release_background_hold ();
             present_window ();
+            show_pending_webxdc_files ();
         }
 
         private void present_window () {
@@ -1243,6 +1250,7 @@ namespace Dc {
             finally {
                 connecting_rpc = false;
                 sync_offline_controls ();
+                show_pending_webxdc_files ();
             }
         }
 
@@ -3566,6 +3574,77 @@ namespace Dc {
             VcardDialog.open_file.begin (this, rpc, rpc.account_id, file);
         }
 
+        public async void handle_webxdc_files (File[] files) {
+            var opened = new GenericArray<LocalFile> ();
+            foreach (var file in files) {
+                try {
+                    var info = yield LocalFile.query_info (file,
+                        "standard::type,standard::display-name,standard::content-type");
+                    if (info.get_file_type () != FileType.REGULAR)
+                        throw new IOError.NOT_REGULAR_FILE (_("Select a Webxdc file"));
+
+                    string? name = info.get_display_name ();
+                    if (!AttachmentTypes.is_webxdc (name)) {
+                        string? basename = file.get_basename ();
+                        string? type = info.get_content_type ();
+                        if (AttachmentTypes.is_webxdc (basename)) {
+                            name = basename;
+                        } else if (type != null && (type == "application/x-webxdc"
+                                   || ContentType.get_mime_type (type) == "application/x-webxdc")) {
+                            name = name == null || name.length == 0 ? "app.xdc" : name + ".xdc";
+                        } else {
+                            throw new IOError.INVALID_DATA (_("Select a Webxdc file"));
+                        }
+                    }
+                    opened.add (yield LocalFile.from_file (file, name));
+                } catch (Error e) {
+                    show_toast (_("Attach failed: ") + e.message);
+                }
+            }
+            if (opened.length == 0) return;
+            foreach (var file in opened) pending_webxdc_files.add (file);
+            if (rpc == null || rpc.account_id <= 0 || connecting_rpc)
+                show_toast (_("Webxdc files will open once a profile is ready"));
+            show_pending_webxdc_files ();
+        }
+
+        private void show_pending_webxdc_files () {
+            if (pending_webxdc_files.length == 0 || rpc == null
+                || !rpc.is_connected || connecting_rpc || !can_show_account_modal ()) return;
+
+            var files = pending_webxdc_files;
+            pending_webxdc_files = new GenericArray<LocalFile> ();
+            int account_id = rpc.account_id;
+            var picker = new ContactPickerDialog (rpc, chat_store, _("Attach Webxdc To"));
+            picker.chat_picked.connect ((chat_id) => {
+                attach_webxdc_to_chat.begin (files, account_id, chat_id);
+            });
+            picker.contact_picked.connect ((contact_id, email) => {
+                attach_webxdc_to_chat.begin (files, account_id, 0, contact_id, email);
+            });
+            present_modal (picker);
+        }
+
+        private async void attach_webxdc_to_chat (GenericArray<LocalFile> files,
+                int account_id, int chat_id, int contact_id = 0, string? email = null) {
+            try {
+                if (account_id != rpc.account_id) return;
+                if (chat_id == 0) {
+                    if (contact_id == 0)
+                        contact_id = yield rpc.get_or_create_contact_for (account_id, email);
+                    chat_id = yield rpc.get_or_create_chat_by_contact_for (account_id, contact_id);
+                }
+                yield open_chat_from_details (account_id, chat_id);
+                if (account_id != rpc.account_id || current_chat_id != chat_id) return;
+                var view = current_view ();
+                if (view != null) {
+                    foreach (var file in files) view.attach_dropped_file (file);
+                }
+            } catch (Error e) {
+                show_toast (_("Attach failed: ") + e.message);
+            }
+        }
+
         private async void pick_vcard_file () {
             var dialog = new Gtk.FileDialog ();
             dialog.title = _("Open Contact File");
@@ -3782,6 +3861,7 @@ namespace Dc {
             if (events != null && !events.is_listening) {
                 events.start.begin ();
             }
+            show_pending_webxdc_files ();
         }
 
         private void discard_all_views () {

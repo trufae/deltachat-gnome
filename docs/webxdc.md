@@ -49,6 +49,28 @@ Flatpak (WebKitGTK comes with the GNOME runtime). The AppImage still ships the s
 WebKitGTK's helper processes into an AppImage is its own project. Users
 can always turn apps off at runtime in Settings → Advanced.
 
+## Open a Webxdc file from another app
+
+Open an `.xdc` file with Parla, or run `parla "/path/to/My app.xdc"`.
+Parla asks which chat or contact should receive it and adds it to the message
+draft. Choose **Saved Messages** to keep it in your own chat. After sending,
+you can start it from its message card on builds with Webxdc runtime support.
+
+- On **Linux**, native installs and Flatpak register Parla for
+  `application/x-webxdc`. An AppImage needs desktop integration for
+  **Open With**. See the [AppImage instructions](../dist/appimage/README.md).
+- On **macOS**, move Parla to Applications and use Finder’s **Open With → Parla**.
+  From a terminal, use `open -a Parla "/path/to/My app.xdc"`.
+- On **Windows**, extract the ZIP and run `Register-Webxdc.cmd` from its root.
+  Then choose Parla from Explorer’s **Open with** menu. If you move the
+  folder, run the script again. To remove the registration, run
+  `bin\parla.exe --unregister-webxdc`.
+- On **Android**, use **Open with** in the file manager. Android can offer Parla
+  when the provider supplies the Webxdc MIME type or includes the file suffix
+  in its URI. For a provider that exposes only a generic type and an opaque
+  URI, use Parla’s attachment picker. Android supports adding the file to a
+  draft and sending it.
+
 ## How it works
 
 App source links open in the browser when the URL uses HTTP or HTTPS.

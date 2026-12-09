@@ -60,6 +60,9 @@
             "config-opts": [
                 "-Dupdate_checks=false"
             ],
+            "post-install": [
+                "sed -i '/^DBusActivatable=/d' /app/share/applications/io.github.trufae.Parla.desktop"
+            ],
             "sources": [
                 {
                     "type": "dir",

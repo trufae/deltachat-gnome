@@ -77,6 +77,8 @@ void parla_audio_recorder_free (gpointer handle);
 #ifdef _WIN32
 #include <gio/gio.h>
 
+gboolean parla_win32_set_webxdc_association (gboolean install, GError **error);
+
 /*
  * GLib's g_spawn on win32 goes through the CRT spawn functions, which do
  * not set STARTF_USESTDHANDLES: a console child of a GUI parent then gets

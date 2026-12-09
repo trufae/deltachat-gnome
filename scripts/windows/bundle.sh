@@ -52,6 +52,7 @@ meson compile -C "$BUILD_DIR"
 meson install -C "$BUILD_DIR"
 
 BIN="$DIST/bin"
+cp "$ROOT/scripts/windows/Register-Webxdc.cmd" "$DIST/"
 
 # Helper executables GLib spawns at runtime: gdbus.exe for the win32
 # D-Bus autolaunch, gspawn-*.exe for GSubprocess (the rpc server and
