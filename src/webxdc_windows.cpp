@@ -26,7 +26,7 @@
 
 static constexpr wchar_t kWindowClass[] = L"ParlaWebxdcWindow";
 static constexpr wchar_t kOrigin[] = L"https://webxdc.invalid";
-static constexpr wchar_t kStartUri[] = L"https://webxdc.invalid/index.html";
+static constexpr char kHelperOrigin[] = "webxdc://app";
 
 struct WebxdcWindow;
 struct RequestTask;
@@ -162,7 +162,6 @@ struct WebxdcWindow {
     bool cleaned = false;
     bool closed_notified = false;
     bool script_ready = false;
-    bool load_requested = false;
     bool allow_internet = false;
     bool allow_wasm = false;
     bool allow_webgl = false;
@@ -172,6 +171,7 @@ struct WebxdcWindow {
     ParlaWebxdcClosedFn closed_cb = nullptr;
     gpointer user_data = nullptr;
     std::wstring user_data_folder;
+    std::wstring app_uri;
     ICoreWebView2Environment *environment = nullptr;
     ICoreWebView2Controller *controller = nullptr;
     ICoreWebView2 *view = nullptr;
@@ -576,7 +576,7 @@ WebxdcWindow::controller_created (HRESULT result,
                     fail ("install document-start policy", error);
                 else if (!closed) {
                     script_ready = true;
-                    if (load_requested)
+                    if (!app_uri.empty ())
                         navigate ();
                 }
                 return S_OK;
@@ -594,7 +594,7 @@ WebxdcWindow::navigate ()
 {
     if (view == nullptr)
         return;
-    HRESULT result = view->Navigate (kStartUri);
+    HRESULT result = view->Navigate (app_uri.c_str ());
     if (FAILED (result)) {
         g_warning ("webxdc: could not navigate to app (HRESULT 0x%08lx)",
                    static_cast<unsigned long> (result));
@@ -869,12 +869,15 @@ parla_webxdc_open (const char *title, ParlaWebxdcBlobFn blob,
 }
 
 extern "C" void
-parla_webxdc_load (gpointer handle, const char *)
+parla_webxdc_load (gpointer handle, const char *uri)
 {
     auto *window = static_cast<WebxdcWindow *> (handle);
     if (window == nullptr || window->closed)
         return;
-    window->load_requested = true;
+    // The helper validated its local URI. Keep the path, query and fragment
+    // under the synthetic HTTPS origin used by WebView2.
+    window->app_uri = kOrigin;
+    window->app_uri += utf8_to_wide (uri + sizeof (kHelperOrigin) - 1);
     if (window->script_ready && window->view != nullptr)
         window->navigate ();
 }

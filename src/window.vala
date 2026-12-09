@@ -2447,10 +2447,35 @@ namespace Dc {
             }
         }
 
-        /** Start (or re-present) a Webxdc instance from the Apps manager.
+        public async void open_webxdc_info (RpcClient app_rpc, Message info) {
+            int account_id = app_rpc.account_id;
+            if (rpc != app_rpc || info.webxdc_parent_id <= 0) return;
+            if (!Webxdc.enabled ()) {
+                show_toast (_("In-chat apps are disabled in Settings"));
+                return;
+            }
+            Message? app;
+            try {
+                app = yield app_rpc.fetch_message_for (account_id, info.webxdc_parent_id);
+            } catch (Error e) {
+                if (rpc == app_rpc && app_rpc.account_id == account_id
+                        && current_chat_id == info.chat_id)
+                    show_toast (_("Failed to load app: ") + e.message);
+                return;
+            }
+            if (rpc != app_rpc || app_rpc.account_id != account_id
+                    || current_chat_id != info.chat_id) return;
+            if (app == null || !app.is_webxdc () || app.chat_id != info.chat_id) {
+                show_toast (_("The app file is not available for download"));
+                return;
+            }
+            yield run_webxdc_instance (account_id, app, info.webxdc_href);
+        }
+
+        /** Start (or re-present) a Webxdc instance from the chat or Apps manager.
             The instance may live in another profile; switch first so the
             app window talks to the account its chat belongs to. */
-        public async bool run_webxdc_instance (int acct_id, Message msg) {
+        public async bool run_webxdc_instance (int acct_id, Message msg, string? href = null) {
             if (!Webxdc.AVAILABLE) {
                 show_toast (_("This build of Parla has no Webxdc support"));
                 return false;
@@ -2467,7 +2492,7 @@ namespace Dc {
             if (app_rpc.account_id != acct_id) return false;
             var local_msg = yield ensure_webxdc_file (app_rpc, acct_id, msg);
             if (local_msg == null || rpc != app_rpc || app_rpc.account_id != acct_id) return false;
-            Webxdc.open (this, app_rpc, local_msg);
+            Webxdc.open (this, app_rpc, local_msg, href);
             return true;
         }
 

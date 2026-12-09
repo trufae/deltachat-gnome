@@ -90,9 +90,10 @@ private class Helper : Object {
             }
             switch (op) {
             case "load":
-                if (Wire.text (obj, "value", 4096) != "webxdc://app/index.html")
-                    throw new IOError.INVALID_DATA ("Invalid start URI");
-                load (view, "webxdc://app/index.html"); break;
+                string uri = Wire.text (obj, "value", Wire.MAX_URI);
+                if (!Wire.app_uri (uri)) throw new IOError.INVALID_DATA ("Invalid app URI");
+                load (view, uri);
+                break;
             case "eval": eval (view, Wire.text (obj, "value", Wire.MAX_FRAME)); break;
             case "title": title (view, Wire.text (obj, "value", 4096)); break;
             case "present": present (view); break;

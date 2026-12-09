@@ -590,7 +590,7 @@ namespace Dc {
                    Deny the capture gesture for this pointer sequence so the
                    first click reaches the button unambiguously. */
                 if (pointer_on_css (x, y, { "message-full-text-button", "profile-avatar-button",
-                                            "webxdc-card" })) {
+                                            "webxdc-card", "webxdc-info" })) {
                     dc.set_state (Gtk.EventSequenceState.DENIED);
                     dc_last_id = -1;
                     dc_last_time = 0;
@@ -986,6 +986,11 @@ namespace Dc {
                 var msg = find_message (message_store, msg_id);
                 if (msg != null)
                     window.prompt_webxdc_app.begin (window, rpc, msg);
+                break;
+            case "webxdc-info":
+                var info = find_message (message_store, msg_id);
+                if (info != null)
+                    window.open_webxdc_info.begin (rpc, info);
                 break;
             case "vcard":
                 var card_message = find_message (message_store, msg_id);

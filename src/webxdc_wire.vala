@@ -2,6 +2,18 @@
  * Lengths are checked before allocation; writes and outstanding resources
  * are bounded so an unresponsive or compromised helper cannot grow queues. */
 namespace Dc.Webxdc {
+    public string? resolve_href (string? href) {
+        if (href == null || href.length == 0 || href.length > Wire.MAX_URI
+                || href.contains ("\\") || href.has_prefix ("//")
+                || Uri.peek_scheme (href) != null) return null;
+        try {
+            string uri = Uri.resolve_relative (Wire.START_URI, href, UriFlags.ENCODED);
+            return Wire.app_uri (uri) ? uri : null;
+        } catch (Error e) {
+            return null;
+        }
+    }
+
     internal class Wire : Object {
         public const int VERSION = 1;
         public const int MAX_FRAME = 24 * 1024 * 1024;
@@ -9,6 +21,9 @@ namespace Dc.Webxdc {
         // array. Keep that supported while bounding arbitrary bridge input.
         public const int MAX_MESSAGE = 1024 * 1024;
         public const int MAX_RESOURCES = 32;
+        public const int MAX_URI = 4096;
+        public const string APP_ROOT = "webxdc://app/";
+        public const string START_URI = APP_ROOT + "index.html";
         private InputStream input;
         private OutputStream output;
         private Cancellable cancel = new Cancellable ();
@@ -67,6 +82,10 @@ namespace Dc.Webxdc {
                 if (part == "." || part == "..") return false;
             }
             return !relative.has_prefix ("/");
+        }
+
+        public static bool app_uri (string uri) {
+            return uri.length <= MAX_URI && uri.has_prefix (APP_ROOT) && !uri.contains ("\\");
         }
 
         public void send (Json.Object obj) {
