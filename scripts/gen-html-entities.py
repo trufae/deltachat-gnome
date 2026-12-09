@@ -25,6 +25,8 @@ def main():
         for name, value in sorted(references.items()):
             name_literal = json.dumps(name)
             value_literal = json.dumps(value, ensure_ascii=False)
+            # Keep direction marks escaped in the C emitted by valac for GCC's bidi check.
+            value_literal = value_literal.replace("\u200e", r"\u200e").replace("\u200f", r"\u200f")
             output.write(f"        {{ {name_literal}, {value_literal} }},\n")
         output.write("""    };
 
