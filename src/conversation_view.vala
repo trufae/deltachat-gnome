@@ -990,7 +990,7 @@ namespace Dc {
             case "webxdc-info":
                 var info = find_message (message_store, msg_id);
                 if (info != null)
-                    window.open_webxdc_info.begin (rpc, info);
+                    window.open_webxdc_info (rpc, info);
                 break;
             case "vcard":
                 var card_message = find_message (message_store, msg_id);

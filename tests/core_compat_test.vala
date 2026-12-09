@@ -632,6 +632,8 @@ private void test_mention_notification_privacy () {
 }
 
 public int main (string[] args) {
+    if (args.length == 1 && Environment.get_variable ("PARLA_TEST_WEBXDC_CORE") == "1")
+        return run_fake_realtime_server ();
     if (args.length == 6 && args[1] == "--startup-updates") {
         var settings = new SettingsManager ();
         settings.load ();
@@ -714,6 +716,10 @@ public int main (string[] args) {
     if (args.length > 1 && args[1] == "--realtime-ui") {
         test_executable = File.new_for_path (args[0]).get_path ();
         return run_realtime_ui_test ();
+    }
+    if (args.length > 1 && args[1] == "--webxdc-info-ui") {
+        test_executable = File.new_for_path (args[0]).get_path ();
+        return run_webxdc_info_ui_test ();
     }
 #endif
     if (args.length > 1 && args[1] == "--fake-realtime")

@@ -22,8 +22,13 @@ static void resource (WebKitURISchemeRequest *request, gpointer data)
         g_error_free (error);
         return;
     }
+    char *path = g_uri_unescape_string (webkit_uri_scheme_request_get_path (request), NULL);
     g_hash_table_add (v->tasks, g_object_ref (request));
-    v->blob (webkit_uri_scheme_request_get_path (request), request, v->data);
+    if (path == NULL)
+        parla_webxdc_fail_task (v, request);
+    else
+        v->blob (path, request, v->data);
+    g_free (path);
 }
 
 static void message (WebKitUserContentManager *manager, JSCValue *value, gpointer data)
