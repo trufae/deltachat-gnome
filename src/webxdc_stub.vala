@@ -27,7 +27,7 @@ namespace Dc.Webxdc {
 
     public async CardInfo card_info (int account_id, int msg_id) { return new CardInfo (); }
 
-    public void open (Gtk.Window? parent, RpcClient rpc, Message msg) { }
+    public void open (Gtk.Window? parent, RpcClient rpc, Message msg, string? href = null) { }
 
     public bool handle_event (RpcClient rpc, int account_id, string kind,
                               Json.Object event) { return false; }

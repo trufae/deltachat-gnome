@@ -263,6 +263,28 @@ private void test_video_attachments () {
     assert (msg.is_video_file ());
 }
 
+private void test_webxdc_info_messages () {
+    var info = RpcParsers.parse_message (object_from_json ("""
+        {"isInfo":true,"systemMessageType":"WebxdcInfoMessage",
+         "parentId":42,"webxdcHref":"board.html#latest"}
+        """));
+    assert (info.webxdc_parent_id == 42 && info.webxdc_href == "board.html#latest");
+    var copy = info.dup ();
+    assert (copy.webxdc_parent_id == 42 && copy.webxdc_href == info.webxdc_href);
+    var no_href = RpcParsers.parse_message (object_from_json ("""
+        {"isInfo":true,"systemMessageType":"WebxdcInfoMessage","parentId":42,"webxdcHref":null}
+        """));
+    assert (no_href.webxdc_parent_id == 42 && no_href.webxdc_href == null);
+    var no_parent = RpcParsers.parse_message (object_from_json ("""
+        {"isInfo":true,"systemMessageType":"WebxdcInfoMessage","parentId":null}
+        """));
+    assert (no_parent.webxdc_parent_id == 0);
+    var other = RpcParsers.parse_message (object_from_json ("""
+        {"isInfo":true,"systemMessageType":"GroupNameChanged","parentId":42}
+        """));
+    assert (other.webxdc_parent_id == 0);
+}
+
 private void test_channel_reactions () {
     foreach (string type in new string[] { "InBroadcast", "OutBroadcast" }) {
         assert (ChatActions.is_channel (type));
@@ -734,6 +756,7 @@ public int main (string[] args) {
     register_account_backup_tests ();
     Test.add_func ("/core-compat/presence", test_presence);
     Test.add_func ("/core-compat/message-identity", test_message_identity);
+    Test.add_func ("/core-compat/webxdc-info-messages", test_webxdc_info_messages);
     Test.add_func ("/core-compat/video-attachments", test_video_attachments);
     Test.add_func ("/core-compat/channel-reactions", test_channel_reactions);
     Test.add_func ("/core-compat/account-addresses", test_account_addresses);

@@ -21,6 +21,13 @@ namespace Dc {
             msg.text = json_str (obj, "text");
             msg.timestamp = json_int (obj, "timestamp");
             msg.is_info = json_bool (obj, "isInfo");
+            if (msg.is_info && json_str (obj, "systemMessageType") == "WebxdcInfoMessage") {
+                int64 parent_id = json_int (obj, "parentId");
+                if (parent_id > 0 && parent_id <= int.MAX) {
+                    msg.webxdc_parent_id = (int) parent_id;
+                    msg.webxdc_href = json_str (obj, "webxdcHref");
+                }
+            }
             msg.is_forwarded = json_bool (obj, "isForwarded");
             msg.is_edited = json_bool (obj, "isEdited");
             msg.is_pinned = json_bool (obj, "isPinned");

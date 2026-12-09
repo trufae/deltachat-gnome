@@ -236,19 +236,20 @@ namespace Dc.Webxdc {
         return info;
     }
 
-    public void open (Gtk.Window? parent, RpcClient rpc, Message msg) {
+    public void open (Gtk.Window? parent, RpcClient rpc, Message msg, string? href = null) {
         if (!enabled () || security_close_pending) return;
         if (windows == null) {
             windows = new HashTable<string, Instance> (str_hash, str_equal);
         }
         var key = instance_key (rpc.account_id, msg.id);
+        string? uri = resolve_href (href);
         var existing = windows.lookup (key);
         if (existing != null) {
             // Native close callbacks may still own this window's user_data.
-            if (!existing.closed) existing.present ();
+            if (!existing.closed) existing.open_link (uri);
             return;
         }
-        windows.insert (key, new Instance (rpc, msg));
+        windows.insert (key, new Instance (rpc, msg, uri));
         Monitor.get_default ().changed (msg.id);
     }
 
@@ -285,6 +286,7 @@ namespace Dc.Webxdc {
         private string app_name;
         private string document_name = "";
         private string? chat_name = null;
+        private string? pending_uri;
         private bool allow_internet = false;
         private bool allow_wasm = false;
         private bool allow_webgl = false;
@@ -295,12 +297,13 @@ namespace Dc.Webxdc {
            actual transition (a plain show would un-minimize, say). */
         private bool hidden_by_follow = false;
 
-        public Instance (RpcClient rpc, Message msg) {
+        public Instance (RpcClient rpc, Message msg, string? uri) {
             this.rpc = rpc;
             this.account_id = rpc.account_id;
             this.msg_id = msg.id;
             this.chat_id = msg.chat_id;
             this.app_name = msg.display_file_name ("Webxdc");
+            pending_uri = uri ?? Wire.START_URI;
             if (config == null || config.webxdc_realtime) {
                 realtime = new RealtimeSession (rpc, account_id, msg_id);
                 realtime_data_handler = realtime.data_received.connect ((id, data) => {
@@ -385,7 +388,8 @@ namespace Dc.Webxdc {
             } catch (Error e) {
                 warning ("webxdc config: %s", e.message);
             }
-            if (!closed) load_view ("webxdc://app/index.html");
+            if (!closed) load_view (pending_uri);
+            pending_uri = null;
         }
 
         /* Everything the page loads is pulled out of the .xdc archive by
@@ -748,6 +752,14 @@ font:12px ui-monospace,monospace}.hint{color:#555}
                     return Source.REMOVE;
                 });
             }
+        }
+
+        public void open_link (string? uri) {
+            if (uri != null) {
+                if (pending_uri != null) pending_uri = uri;
+                else load_view (uri);
+            }
+            present ();
         }
 
         public void present () { if (host != null) host.command ("present"); }

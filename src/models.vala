@@ -197,6 +197,8 @@ namespace Dc {
         public string? view_type { get; set; default = null; }
         public VcardContact? vcard_contact { get; set; default = null; }
         public bool is_info { get; set; default = false; }
+        public int webxdc_parent_id { get; set; default = 0; }
+        public string? webxdc_href { get; set; default = null; }
         public bool has_html { get; set; default = false; }
         public string download_state { get; set; default = "Done"; }
         public string? reactions { get; set; default = null; }

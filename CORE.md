@@ -41,7 +41,7 @@ recommendations, not release commitments.
 | [CORE-016](#core-016-core-controlled-composer-availability) | P1 | TODO | Core-controlled composer availability |
 | [CORE-017](#core-017-complete-contact-freshness-presentation) | P3 | TODO | Complete contact freshness presentation |
 | [CORE-018](#core-018-network-change-and-resume-notification) | P2 | TODO | Network change and resume notification |
-| [CORE-019](#core-019-webxdc-activity-links) | P2 | TODO | Webxdc activity links |
+| [CORE-019](#core-019-webxdc-activity-links) | P2 | Done | Webxdc activity links |
 | [CORE-020](#core-020-persistent-profile-order) | P3 | TODO | Persistent profile order |
 
 Suggested next sequence: CORE-014, CORE-016, then CORE-004/CORE-005.
@@ -438,17 +438,12 @@ network events do not flood RPC or require reconfiguring the profile.
 
 ## CORE-019: Webxdc activity links
 
-**Gap:** The message parser does not retain `webxdcHref` or the parent-message
-relationship needed to open a Webxdc activity message at its referenced state.
+**Status:** Done.
 
-**Implement:** Handle Webxdc info messages using their parent instance and
-`webxdcHref`/`get_webxdc_href`. Open or reuse the correct app instance with the
-referenced in-app location, preserving its profile scope and existing launch
-policy. Use core's metadata rather than guessing from the displayed text.
-
-**Done when:** Activating an app's activity message reaches the intended app
-location. Deleted instances, unavailable downloads, and disabled Webxdc have
-clear outcomes. The href cannot escape the app's resource and navigation rules.
+**Implemented:** Activating a Webxdc info message opens or raises the app
+identified by core's `parentId` in the same profile and chat. A relative
+`webxdcHref` opens the requested location within the app. The shortcut
+uses the existing app download and launch policy.
 
 **Entry points:** [rpc_parsers.vala](src/rpc_parsers.vala),
 [conversation_view.vala](src/conversation_view.vala), [webxdc.vala](src/webxdc.vala).

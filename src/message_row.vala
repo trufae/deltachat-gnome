@@ -1233,7 +1233,20 @@ namespace Dc {
             /* WORD wrapping alone cannot break a long token (an address, a
                fingerprint), so it would widen the list past a narrow screen. */
             label.wrap_mode = Pango.WrapMode.WORD_CHAR;
-            this.append (label);
+            if (Webxdc.AVAILABLE && msg.webxdc_parent_id > 0) {
+                label.remove_css_class ("dim-label");
+                label.add_css_class ("accent");
+                var button = new Gtk.Button ();
+                button.add_css_class ("flat");
+                button.add_css_class ("webxdc-info");
+                button.hexpand = true;
+                button.halign = Gtk.Align.CENTER;
+                button.child = label;
+                connect_action_button (button, "webxdc-info");
+                append (button);
+            } else {
+                append (label);
+            }
         }
 
         private static Gtk.Widget build_video_preview (Message msg) {

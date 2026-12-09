@@ -17,6 +17,19 @@ private void fields () {
     try { Wire.text (obj, "missing"); assert_not_reached (); } catch (Error e) {}
 }
 
+private void hrefs () {
+    assert (resolve_href ("pages/board.html?mode=chat#latest") ==
+        "webxdc://app/pages/board.html?mode=chat#latest");
+    assert (resolve_href ("#latest") == "webxdc://app/index.html#latest");
+    assert (resolve_href ("/board.html") == "webxdc://app/board.html");
+    assert (resolve_href (null) == null);
+    foreach (string href in new string[] { "", "https://example.org/", "//example.org/",
+        "webxdc://app/index.html", "a\\b", "%", string.nfill (Wire.MAX_URI, 'a') }) {
+        assert (resolve_href (href) == null);
+    }
+    assert (!Wire.app_uri ("webxdc://app.example.org/index.html"));
+}
+
 private void read_frame (uint8[] data, bool valid, int limit = Wire.MAX_FRAME) {
     var input = new MemoryInputStream.from_bytes (new Bytes (data));
     var output = new MemoryOutputStream.resizable ();
@@ -57,6 +70,7 @@ private void writes () {
 int main (string[] args) {
     Test.init (ref args);
     Test.add_func ("/webxdc-wire/paths", paths);
+    Test.add_func ("/webxdc-wire/hrefs", hrefs);
     Test.add_func ("/webxdc-wire/types", fields);
     Test.add_func ("/webxdc-wire/frames", frames);
     Test.add_func ("/webxdc-wire/writes", writes);

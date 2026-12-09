@@ -46,6 +46,11 @@ private async void check_realtime_ui () {
         handler.start.begin ();
         yield rpc.call ("test_link", Params.begin ().build ());
         string page = """<!doctype html><script src='webxdc.js'></script><script>
+const reportLocation = () => {
+  if (location.hash) webxdc.sendUpdate({payload: location.pathname + location.search + location.hash}, '');
+};
+reportLocation();
+addEventListener('hashchange', reportLocation);
 if (webxdc.joinRealtimeChannel) {
   const c = webxdc.joinRealtimeChannel();
   let received = false;
@@ -71,7 +76,7 @@ if (webxdc.joinRealtimeChannel) {
         yield rpc.call ("test_page", Params.begin ().add_string (page).build ());
         var msg = new Message ();
         msg.id = 100; msg.chat_id = 10; msg.file_name = "realtime.xdc";
-        Webxdc.open (null, rpc, msg);
+        Webxdc.open (null, rpc, msg, "pages/board.html?mode=chat#first");
         rpc.account_id = 2;
         Webxdc.open (null, rpc, msg);
         yield wait_status (rpc, 1, "ready");
@@ -80,6 +85,11 @@ if (webxdc.joinRealtimeChannel) {
         yield wait_status (rpc, 2, "[0,127,128,255]");
         yield wait_status (rpc, 1, "maximum-packet");
         yield wait_status (rpc, 2, "maximum-packet");
+        yield wait_status (rpc, 1, "/pages/board.html?mode=chat#first");
+        rpc.account_id = 1;
+        Webxdc.open (null, rpc, msg, "pages/board.html?mode=chat#second");
+        yield wait_status (rpc, 1, "/pages/board.html?mode=chat#second");
+        rpc.account_id = 2;
         Webxdc.handle_event (rpc, 1, "WebxdcInstanceDeleted", object_from_json ("{\"msgId\":100}"));
         assert (Webxdc.running_apps (1, 10).length == 0);
         assert (Webxdc.is_running (100));
