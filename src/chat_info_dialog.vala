@@ -370,6 +370,11 @@ namespace Dc {
                     dialog.presenter_dialog = this;
                     dialog.present (this);
                 });
+                add_action_row (ephem_list, _("Export Conversation…"),
+                    _("Save messages and attachments to files"), "document-save-symbolic", () => {
+                    var dialog = new ConversationExportDialog (app_window, rpc, account_id, chat_id);
+                    dialog.present (this);
+                });
                 ephem_list.append (mute_row);
                 ephem_list.append (timer_row);
                 content.append (ephem_list);

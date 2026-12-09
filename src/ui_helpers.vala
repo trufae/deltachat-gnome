@@ -100,6 +100,32 @@ namespace Dc {
             || error is Gtk.DialogError.DISMISSED;
     }
 
+    internal static string message_html_to_text (string html) {
+        string text = html;
+        try {
+            var hidden = new Regex ("<(head|script|style)\\b[^>]*>.*?</\\1>",
+                RegexCompileFlags.CASELESS | RegexCompileFlags.DOTALL);
+            var breaks = new Regex ("<br\\s*/?>", RegexCompileFlags.CASELESS);
+            var blocks = new Regex ("</(p|div|section|article|li|tr|h[1-6])>",
+                RegexCompileFlags.CASELESS);
+            var tags = new Regex ("<[^>]+>");
+
+            text = hidden.replace (text, -1, 0, "");
+            text = breaks.replace (text, -1, 0, "\n");
+            text = blocks.replace (text, -1, 0, "\n");
+            text = tags.replace (text, -1, 0, "");
+        } catch (RegexError e) {
+        }
+        return text
+            .replace ("&nbsp;", " ")
+            .replace ("&quot;", "\"")
+            .replace ("&apos;", "'")
+            .replace ("&lt;", "<")
+            .replace ("&gt;", ">")
+            .replace ("&amp;", "&")
+            .strip ();
+    }
+
     public static async bool confirm_action (Gtk.Widget parent, string title,
                                              string body, string action_id,
                                              string action_label) {

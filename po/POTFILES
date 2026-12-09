@@ -18,6 +18,8 @@ src/classic_email_dialog.vala
 src/compose_bar.vala
 src/contact_picker_dialog.vala
 src/conversation_media_bar.vala
+src/conversation_export.vala
+src/conversation_export_dialog.vala
 src/conversation_view.vala
 src/file_drop.vala
 src/full_message_dialog.vala

@@ -77,6 +77,7 @@ namespace Dc {
         private Gtk.Box selection_bar;
         private Gtk.Button selection_delete_btn;
         private Gtk.Button selection_forward_btn;
+        private Gtk.Button selection_export_btn;
         private Gtk.Box request_bar;
         private Gtk.Label request_notice;
         private Gtk.Button request_block_btn;
@@ -1080,6 +1081,16 @@ namespace Dc {
             }));
             bar.append (selection_forward_btn);
 
+            selection_export_btn = new Gtk.Button.with_label (_("Export…"));
+            selection_export_btn.hexpand = true;
+            track_signal (selection_export_btn, selection_export_btn.clicked.connect (() => {
+                int[] ids = selected_message_ids ();
+                if (ids.length == 0) return;
+                var dialog = new ConversationExportDialog (window, rpc, rpc.account_id, chat_id, ids);
+                dialog.present (window);
+            }));
+            bar.append (selection_export_btn);
+
             var cancel_btn = new Gtk.Button.with_label (_("Cancel"));
             cancel_btn.hexpand = true;
             track_signal (cancel_btn, cancel_btn.clicked.connect (() => {
@@ -1206,12 +1217,13 @@ namespace Dc {
         }
 
         private void update_selection_actions () {
-            if (selection_delete_btn == null || selection_forward_btn == null) {
+            if (selection_export_btn == null) {
                 return;
             }
             bool has_selection = selected_message_count () > 0;
             selection_delete_btn.sensitive = has_selection;
             selection_forward_btn.sensitive = has_selection;
+            selection_export_btn.sensitive = has_selection;
         }
 
         private void forward_selected_messages () {
@@ -1636,7 +1648,7 @@ namespace Dc {
             if (msg == null || !msg.has_html) return null;
             string? html = yield rpc.get_message_html (msg_id);
             return html != null && html.length > 0
-                ? html_to_text (html) : null;
+                ? message_html_to_text (html) : null;
         }
 
         private void set_full_message_loading (Message msg, bool loading) {
@@ -1657,35 +1669,6 @@ namespace Dc {
             new_msg.full_message_text = old_msg.full_message_text;
             new_msg.full_message_expanded = old_msg.full_message_expanded;
             new_msg.full_message_loading = old_msg.full_message_loading;
-        }
-
-        private static string html_to_text (string html) {
-            string text = html;
-            try {
-                var hidden = new Regex ("<(head|script|style)\\b[^>]*>.*?</\\1>",
-                    RegexCompileFlags.CASELESS | RegexCompileFlags.DOTALL);
-                var breaks = new Regex ("<br\\s*/?>", RegexCompileFlags.CASELESS);
-                var blocks = new Regex ("</(p|div|section|article|li|tr|h[1-6])>",
-                    RegexCompileFlags.CASELESS);
-                var tags = new Regex ("<[^>]+>");
-
-                text = hidden.replace (text, -1, 0, "");
-                text = breaks.replace (text, -1, 0, "\n");
-                text = blocks.replace (text, -1, 0, "\n");
-                text = tags.replace (text, -1, 0, "");
-            } catch (RegexError e) {
-            }
-            return decode_basic_html_entities (text).strip ();
-        }
-
-        private static string decode_basic_html_entities (string text) {
-            return text
-                .replace ("&nbsp;", " ")
-                .replace ("&quot;", "\"")
-                .replace ("&apos;", "'")
-                .replace ("&lt;", "<")
-                .replace ("&gt;", ">")
-                .replace ("&amp;", "&");
         }
 
         private void show_full_message_text (int msg_id, string full_text) {
@@ -3000,7 +2983,7 @@ namespace Dc {
                 return;
             }
             if (!content.validate ()) content = content.make_valid ();
-            if (msg.is_html_file ()) content = html_to_text (content);
+            if (msg.is_html_file ()) content = message_html_to_text (content);
             if (content.strip ().length == 0) {
                 window.show_toast (_("File is empty"));
                 return;

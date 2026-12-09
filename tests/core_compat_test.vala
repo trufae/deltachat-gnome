@@ -632,6 +632,8 @@ private void test_mention_notification_privacy () {
 }
 
 public int main (string[] args) {
+    if (args.length == 3 && args[1] == "--fake-export-core")
+        return run_fake_export_core (args[2]);
     if (args.length == 1 && Environment.get_variable ("PARLA_TEST_WEBXDC_CORE") == "1")
         return run_fake_realtime_server ();
     if (args.length == 6 && args[1] == "--startup-updates") {
@@ -776,6 +778,7 @@ public int main (string[] args) {
     Test.add_func ("/core-compat/unread-calls", test_unread_calls);
     Test.add_func ("/core-compat/message-retry", test_message_retry);
     Test.add_func ("/core-compat/message-search", test_message_search);
+    Test.add_func ("/core-compat/conversation-export", () => test_conversation_export (test_executable));
 #if WEBXDC
     Test.add_func ("/core-compat/webxdc-cards", test_webxdc_cards);
 #endif
