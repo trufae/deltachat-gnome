@@ -40,13 +40,21 @@ public int run_fake_export_core (string attachment) {
                 } else if (id == 12) {
                     msg.set_string_member ("fileName", "missing.jpg");
                 }
+                if (id == 12 || id == 13) msg.set_boolean_member ("hasHtml", true);
                 messages.set_object_member (id.to_string (), msg);
             }
             result.init_object (messages);
             break;
         case "get_message_html":
-            assert (args.get_int_element (1) == 11);
-            result.init_string ("<p>Full message</p><p>Second line</p>");
+            int id = (int) args.get_int_element (1);
+            if (id == 12) {
+                stdout.printf ("""{"jsonrpc":"2.0","id":%s,"error":{"code":-32000,"message":"Message removed"}}""" + "\n",
+                    request.get_int_member ("id").to_string ());
+                stdout.flush ();
+                continue;
+            }
+            assert (id == 11 || id == 13);
+            if (id == 11) result.init_string ("<p>Full message</p><p>Second line</p>");
             break;
         default:
             assert_not_reached ();
@@ -73,23 +81,27 @@ private async void check_export (string executable) throws Error {
     rpc.account_id = 2;
     var cancel = new Cancellable ();
 
-    var selected = new ConversationExport (rpc, 1, 10, { 11, 111 });
+    var selected = new ConversationExport (rpc, 1, 10, { 11, 12, 111 });
     var single = parent.get_child ("selected.txt");
     var saved = yield selected.save (single, ExportFormat.TEXT, false, cancel);
-    assert (saved.equal (single) && selected.message_count == 2);
+    assert (saved.equal (single) && selected.message_count == 3 && selected.missing_full_bodies == 1);
     string text = export_contents (single);
     assert ("Full message\nSecond line" in text && "Message 111" in text);
+    assert ("Message 12\n" in text);
     assert (!("Message 110" in text) && !("ping" in text) && !("attachments/" in text));
 
     var full = new ConversationExport (rpc, 1, 10, null);
     var folder = yield full.save (parent, ExportFormat.JSON | ExportFormat.CSV |
         ExportFormat.MARKDOWN | ExportFormat.HTML | ExportFormat.TEXT, true, cancel);
     assert (full.message_count == 101 && full.missing_messages == 1 && full.missing_attachments == 1);
+    assert (full.missing_full_bodies == 2);
     var json = object_from_json (export_contents (folder.get_child ("conversation.json")));
     var messages = json.get_array_member ("messages");
     assert (messages.get_length () == 101);
     assert (messages.get_object_element (0).get_int_member ("id") == 10);
     assert (messages.get_object_element (100).get_int_member ("id") == 111);
+    assert (messages.get_object_element (2).get_string_member ("text") == "Message 12");
+    assert (messages.get_object_element (3).get_string_member ("text") == "Message 13");
     var attachment = messages.get_object_element (1).get_object_member ("attachment");
     string path = attachment.get_string_member ("path");
     assert (path == "attachments/11-sticker #1.png");

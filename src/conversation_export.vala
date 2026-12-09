@@ -27,6 +27,7 @@ namespace Dc {
         private int[]? selected_ids;
         public uint message_count { get; private set; }
         public uint missing_messages { get; private set; }
+        public uint missing_full_bodies { get; private set; }
         public uint missing_attachments { get; private set; }
         public signal void messages_loaded ();
 
@@ -69,7 +70,7 @@ namespace Dc {
         public async File save (File destination, ExportFormat formats,
                                 bool attachments, Cancellable cancel) throws Error {
             cancel.set_error_if_cancelled ();
-            message_count = missing_messages = missing_attachments = 0;
+            message_count = missing_messages = missing_full_bodies = missing_attachments = 0;
             var chat = yield rpc.get_full_chat_by_id_for (account_id, chat_id);
             cancel.set_error_if_cancelled ();
             if (chat == null) throw new IOError.NOT_FOUND (_("Chat is no longer available"));
@@ -151,9 +152,10 @@ namespace Dc {
                         continue;
                     }
                     if (msg.has_html) {
-                        string? html = yield rpc.get_message_html_for (account_id, id);
-                        cancel.set_error_if_cancelled ();
-                        if (html != null && html != "") {
+                        string? html = yield read_full_body (id, cancel);
+                        if (html == null || html == "") {
+                            missing_full_bodies++;
+                        } else {
                             string full_text = message_html_to_text (html);
                             if (full_text != "") msg.text = full_text;
                         }
@@ -162,6 +164,20 @@ namespace Dc {
                 }
             }
             return entries;
+        }
+
+        private async string? read_full_body (int id, Cancellable cancel) throws Error {
+            string? html;
+            try {
+                html = yield rpc.get_message_html_for (account_id, id);
+            } catch (IOError.FAILED e) {
+                cancel.set_error_if_cancelled ();
+                if (!rpc.is_connected) throw e;
+                // Core can no longer resolve this body, but the batch text is usable.
+                return null;
+            }
+            cancel.set_error_if_cancelled ();
+            return html;
         }
 
         private static async File create_folder (File parent, string name,

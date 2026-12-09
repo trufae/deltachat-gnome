@@ -155,6 +155,11 @@ namespace Dc {
                     count = exporter.missing_messages;
                     summary += "\n" + ngettext ("%u message unavailable", "%u messages unavailable", count).printf (count);
                 }
+                if (exporter.missing_full_bodies > 0) {
+                    count = exporter.missing_full_bodies;
+                    summary += "\n" + ngettext ("Full text unavailable for %u message",
+                        "Full text unavailable for %u messages", count).printf (count);
+                }
                 if (exporter.missing_attachments > 0) {
                     count = exporter.missing_attachments;
                     summary += "\n" + ngettext ("%u attachment unavailable", "%u attachments unavailable", count).printf (count);
