@@ -167,6 +167,7 @@ namespace Dc {
         public int current_chat_id {
             get { return _current_chat_id; }
             private set {
+                if (_current_chat_id != value) pending_webxdc_info_open = null;
                 _current_chat_id = value;
                 if (value == 0 && content_timer_button != null) {
                     header_timer_revision++;
@@ -491,6 +492,7 @@ namespace Dc {
 
         private bool on_close_request () {
             if (backup_busy) return true;
+            pending_webxdc_info_open = null;
             if (quit_requested) return false;
 
 #if MACOS
@@ -1082,6 +1084,8 @@ namespace Dc {
                     split_view.show_sidebar = current_chat_id == 0 && !showing_profile_setup;
             });
             split_view.notify["show-sidebar"].connect (() => {
+                if (split_view.collapsed && split_view.show_sidebar)
+                    pending_webxdc_info_open = null;
                 set_sidebar_toggle_tooltip (!split_view.show_sidebar);
             });
 
@@ -2447,29 +2451,98 @@ namespace Dc {
             }
         }
 
-        public async void open_webxdc_info (RpcClient app_rpc, Message info) {
-            int account_id = app_rpc.account_id;
-            if (rpc != app_rpc || info.webxdc_parent_id <= 0) return;
+        private class WebxdcInfoOpen : Object {
+            public RpcClient rpc;
+            public int account_id;
+            public int chat_id;
+            public int msg_id;
+            public string? href;
+            public bool checking;
+            public bool check_again;
+
+            public WebxdcInfoOpen (RpcClient rpc, Message info) {
+                this.rpc = rpc;
+                account_id = rpc.account_id;
+                chat_id = info.chat_id;
+                msg_id = info.webxdc_parent_id;
+                href = info.webxdc_href;
+            }
+        }
+
+        private WebxdcInfoOpen? pending_webxdc_info_open;
+
+        public void open_webxdc_info (RpcClient app_rpc, Message info) {
+            if (rpc != app_rpc || current_chat_id != info.chat_id
+                    || info.webxdc_parent_id <= 0) return;
             if (!Webxdc.enabled ()) {
                 show_toast (_("In-chat apps are disabled in Settings"));
                 return;
             }
-            Message? app;
+            var request = pending_webxdc_info_open;
+            if (request != null && request.msg_id == info.webxdc_parent_id
+                    && webxdc_info_open_is_current (request)) {
+                request.href = info.webxdc_href;
+                check_webxdc_info_open.begin (request);
+                return;
+            }
+            request = new WebxdcInfoOpen (app_rpc, info);
+            pending_webxdc_info_open = request;
+            check_webxdc_info_open.begin (request, true);
+        }
+
+        private bool webxdc_info_open_is_current (WebxdcInfoOpen request) {
+            return pending_webxdc_info_open == request && rpc == request.rpc
+                && rpc.account_id == request.account_id && current_chat_id == request.chat_id;
+        }
+
+        private async void check_webxdc_info_open (WebxdcInfoOpen request, bool first_check = false) {
+            if (request.checking) {
+                request.check_again = true;
+                return;
+            }
+            request.checking = true;
+            bool starting_download = false;
             try {
-                app = yield app_rpc.fetch_message_for (account_id, info.webxdc_parent_id);
+                do {
+                    request.check_again = false;
+                    var app = yield request.rpc.fetch_message_for (request.account_id, request.msg_id);
+                    if (!webxdc_info_open_is_current (request)) return;
+                    if (!Webxdc.enabled ()) break;
+                    if (app == null || !app.is_webxdc () || app.chat_id != request.chat_id) {
+                        show_toast (_("The app file is not available for download"));
+                        break;
+                    }
+                    if (app.has_local_file) {
+                        Webxdc.open (this, request.rpc, app, request.href);
+                        break;
+                    }
+                    if (first_check && app.can_download_full_message) {
+                        show_toast (_("Downloading app…"));
+                        starting_download = true;
+                        yield request.rpc.download_full_message (app.id);
+                        if (!webxdc_info_open_is_current (request)) return;
+                        starting_download = false;
+                        first_check = false;
+                        request.check_again = true;
+                        continue;
+                    }
+                    if (!app.is_downloading_full_message) {
+                        show_toast (_("The app file is not available for download"));
+                        break;
+                    }
+                    if (first_check) show_toast (_("The app file is still downloading"));
+                    first_check = false;
+                    // Coalesce message events received while checking the file.
+                    if (!request.check_again) return;
+                } while (true);
             } catch (Error e) {
-                if (rpc == app_rpc && app_rpc.account_id == account_id
-                        && current_chat_id == info.chat_id)
-                    show_toast (_("Failed to load app: ") + e.message);
-                return;
+                if (webxdc_info_open_is_current (request))
+                    show_toast ((starting_download ? _("App download failed: ")
+                                                   : _("Failed to load app: ")) + e.message);
+            } finally {
+                request.checking = false;
             }
-            if (rpc != app_rpc || app_rpc.account_id != account_id
-                    || current_chat_id != info.chat_id) return;
-            if (app == null || !app.is_webxdc () || app.chat_id != info.chat_id) {
-                show_toast (_("The app file is not available for download"));
-                return;
-            }
-            yield run_webxdc_instance (account_id, app, info.webxdc_href);
+            if (pending_webxdc_info_open == request) pending_webxdc_info_open = null;
         }
 
         /** Start (or re-present) a Webxdc instance from the chat or Apps manager.
@@ -2666,6 +2739,11 @@ namespace Dc {
         private void on_chat_messages_changed (int acct_id, int chat_id) {
             message_info_changed (acct_id, chat_id);
             if (acct_id != rpc.account_id) return;
+
+            var request = pending_webxdc_info_open;
+            if (request != null && webxdc_info_open_is_current (request)
+                    && (chat_id == 0 || chat_id == request.chat_id))
+                check_webxdc_info_open.begin (request);
 
             if (chat_id > 0) {
                 var view = views.lookup (chat_id);
@@ -3707,6 +3785,7 @@ namespace Dc {
         }
 
         private void discard_all_views () {
+            pending_webxdc_info_open = null;
             var iter = HashTableIter<int, ConversationView> (views);
             int k;
             ConversationView v;

@@ -7,7 +7,10 @@ public int run_fake_realtime_server () {
     string fail = "";
     string? held = null;
     bool link_peers = false;
-    string page = "<!doctype html><script src='webxdc.js'></script>";
+    var pages = new HashTable<string, string> (str_hash, str_equal);
+    var updates = new Json.Array ();
+    string download_state = "Available";
+    string? attachment_path = null;
     int64 event_request = 0;
     var events = new Queue<Json.Object> ();
     string? line;
@@ -16,10 +19,94 @@ public int run_fake_realtime_server () {
         string method = req.get_string_member ("method");
         var args = req.get_array_member ("params");
         var result = new Json.Node (Json.NodeType.NULL);
-        if (method.has_prefix ("send_webxdc_") || method == "leave_webxdc_realtime")
+        string? failure = null;
+        if (method.has_prefix ("send_webxdc_") || method == "leave_webxdc_realtime"
+                || method == "get_webxdc_status_updates" || method == "get_message"
+                || method == "download_full_message")
             calls.add_object_element (req);
         switch (method) {
         case "get_system_info": result.init_object (new Json.Object ()); break;
+        case "get_all_accounts":
+            var accounts = new Json.Array ();
+            accounts.add_object_element (object_from_json ("{\"id\":1}"));
+            result.init_array (accounts);
+            break;
+        case "is_configured": result.init_boolean (true); break;
+        case "get_connectivity": result.init_int (1000); break;
+        case "get_chatlist_entries":
+            var chats = new Json.Array ();
+            if (args.get_int_element (1) != 1) {
+                chats.add_int_element (10);
+                chats.add_int_element (20);
+            }
+            result.init_array (chats);
+            break;
+        case "get_chatlist_items_by_entries":
+            result.init_object (object_from_json ("""{
+                "10":{"id":10,"name":"Test chat","chatType":"Single"},
+                "20":{"id":20,"name":"Other chat","chatType":"Single"}}
+                """));
+            break;
+        case "get_fresh_msgs": case "list_transports": case "get_pinned_messages":
+            result.init_array (new Json.Array ());
+            break;
+        case "get_message_ids":
+            var ids = new Json.Array ();
+            if (args.get_int_element (1) == 10) {
+                ids.add_int_element (101);
+                ids.add_int_element (102);
+            }
+            result.init_array (ids);
+            break;
+        case "get_messages":
+            var messages = new Json.Object ();
+            foreach (var id in args.get_array_element (1).get_elements ()) {
+                bool linked = id.get_int () == 102;
+                var info = object_from_json ("""{
+                    "chatId":10,"timestamp":1700000000,"isInfo":true,"viewType":"Text",
+                    "systemMessageType":"WebxdcInfoMessage"}
+                    """);
+                info.set_int_member ("id", id.get_int ());
+                info.set_int_member ("parentId", linked ? 100 : 99);
+                info.set_string_member ("text", linked ? "Open default page" : "Deleted app");
+                messages.set_object_member (id.get_int ().to_string (), info);
+            }
+            result.init_object (messages);
+            break;
+        case "get_message":
+            assert (args.get_int_element (0) == 1);
+            if (args.get_int_element (1) == 99) {
+                failure = "Message 99 does not exist for account 1";
+                break;
+            }
+            assert (args.get_int_element (1) == 100);
+            var app = object_from_json ("""{
+                "id":100,"chatId":10,"viewType":"Webxdc","fileName":"realtime.xdc"}
+                """);
+            app.set_string_member ("downloadState", download_state);
+            if (attachment_path != null) app.set_string_member ("file", attachment_path);
+            result.init_object (app);
+            break;
+        case "download_full_message":
+            assert (args.get_int_element (0) == 1 && args.get_int_element (1) == 100);
+            assert (download_state == "Available");
+            download_state = "InProgress";
+            break;
+        case "test_finish_download":
+            download_state = "Done";
+            attachment_path = args.get_string_element (0);
+            events.push_tail (object_from_json ("""{
+                "contextId":1,"event":{"kind":"MsgsChanged","chatId":10,"msgId":100}}
+                """));
+            break;
+        case "test_reset_download":
+            download_state = "Available";
+            attachment_path = null;
+            break;
+        case "get_blob_dir": case "select_account": case "start_io_for_all_accounts":
+        case "batch_set_config": case "get_draft": case "misc_set_draft": case "marknoticed_chat":
+        case "markseen_msgs": case "get_first_unread_message_of_chat":
+            break;
         case "get_webxdc_info":
             result.init_object (object_from_json ("{\"name\":\"Realtime test\",\"selfAddr\":\"fixture\"}"));
             break;
@@ -28,9 +115,25 @@ public int run_fake_realtime_server () {
             break;
         case "get_config": result.init_string ("Fixture"); break;
         case "get_webxdc_blob":
+            var page = pages.lookup (args.get_string_element (2));
+            assert (page != null);
             result.init_string (Base64.encode (page.data));
             break;
-        case "test_page": page = args.get_string_element (0); break;
+        case "test_page": pages.insert (args.get_string_element (0), args.get_string_element (1)); break;
+        case "test_add_update":
+            var update = new Json.Object ();
+            update.set_int_member ("serial", updates.get_length () + 1);
+            update.set_string_member ("payload", args.get_string_element (0));
+            updates.add_object_element (update);
+            break;
+        case "get_webxdc_status_updates":
+            var newer = new Json.Array ();
+            for (uint i = (uint) args.get_int_element (2); i < updates.get_length (); i++)
+                newer.add_object_element (updates.get_object_element (i));
+            var data = new Json.Node (Json.NodeType.ARRAY);
+            data.set_array (newer);
+            result.init_string (Json.to_string (data, false));
+            break;
         case "send_webxdc_status_update": break;
         case "test_link": link_peers = true; break;
         case "get_next_event":
@@ -77,16 +180,23 @@ public int run_fake_realtime_server () {
             response.set_int_member ("id", req.get_int_member ("id"));
             if (method == fail) {
                 fail = "";
-                response.set_object_member ("error", object_from_json (
-                    "{\"code\":-32000,\"message\":\"Offline\"}"));
+                failure = "Offline";
+            }
+            if (failure != null) {
+                var rpc_error = new Json.Object ();
+                rpc_error.set_int_member ("code", -32000);
+                rpc_error.set_string_member ("message", failure);
+                response.set_object_member ("error", rpc_error);
             } else {
                 response.set_member ("result", result);
             }
             var node = new Json.Node (Json.NodeType.OBJECT);
             node.set_object (response);
             string reply = Json.to_string (node, false);
-            if (method == hold) held = reply;
-            else stdout.printf ("%s\n", reply);
+            if (method == hold) {
+                held = reply;
+                hold = "";
+            } else stdout.printf ("%s\n", reply);
         }
         stdout.flush ();
     }

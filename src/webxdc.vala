@@ -281,6 +281,7 @@ namespace Dc.Webxdc {
         public int msg_id;
         private int chat_id;
         private int64 last_serial = 0;
+        private uint listener_revision = 0;
         private string self_addr = "unknown";
         private string self_name = "me";
         private string app_name;
@@ -608,6 +609,7 @@ font:12px ui-monospace,monospace}.hint{color:#555}
                     break;
                 case "pull":
                     last_serial = Wire.number (obj, "serial").clamp (0, int.MAX);
+                    listener_revision++;
                     pull_updates.begin ();
                     break;
                 }
@@ -648,12 +650,14 @@ font:12px ui-monospace,monospace}.hint{color:#555}
 
         private async void fetch_updates () {
             if (closed) return;
+            uint revision = listener_revision;
             string updates;
             try {
                 var res = yield rpc.call ("get_webxdc_status_updates",
                     Params.begin ().add_int (account_id).add_int (msg_id)
                         .add_int ((int) last_serial).build ());
-                if (closed) return;
+                // A new listener may have requested an earlier serial while this pull was in flight.
+                if (closed || revision != listener_revision) return;
                 updates = res.get_string ();
                 var parser = new Json.Parser ();
                 parser.load_from_data (updates);
@@ -675,7 +679,8 @@ font:12px ui-monospace,monospace}.hint{color:#555}
                     }
                 }
             } catch (Error e) {
-                warning ("webxdc updates: %s", e.message);
+                if (!closed && revision == listener_revision)
+                    warning ("webxdc updates: %s", e.message);
                 return;
             }
             eval_js ("window.__webxdc_deliver(%s)".printf (updates));
