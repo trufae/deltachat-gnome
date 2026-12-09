@@ -211,6 +211,11 @@ appdata_vala = custom_target(
     '@OUTPUT@',
   ],
 )
+html_entity_sources = files('src/html_entities.vala') + [custom_target(
+  'html-named-references-vala',
+  output: 'html_named_references.vala',
+  command: [python, files('scripts/gen-html-entities.py'), '@OUTPUT@'],
+)]
 configure_file(
   input: appdata_xml,
   output: 'io.github.trufae.Parla.metainfo.xml',
@@ -299,7 +304,7 @@ sources = files(
   'src/account_creation.vala',
   'src/classic_email_dialog.vala',
   'src/relay_picker.vala',
-) + markdown_table_source + code_syntax_source
+) + markdown_table_source + code_syntax_source + html_entity_sources
 
 # Each platform ships only its own tray backend: the freedesktop
 # StatusNotifierItem (tray_icon.vala) everywhere except macOS, where an

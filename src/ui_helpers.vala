@@ -101,29 +101,57 @@ namespace Dc {
     }
 
     internal static string message_html_to_text (string html) {
-        string text = html;
+        string text = html.replace ("\r\n", "\n").replace ("\r", "\n");
         try {
-            var hidden = new Regex ("<(head|script|style)\\b[^>]*>.*?</\\1>",
+            var tokens = new Regex ("<!--.*?(?:-->|\\z)|<!doctype\\b[^>]*>" +
+                "|<(head|script|style|template|title)(?=[\\s>])[^>]*>.*?(?:</\\1\\s*>|\\z)" +
+                "|<(/?)([a-z][a-z0-9:_-]*)(?=[\\s/>])(?:\"[^\"]*+\"|'[^']*+'|[^>\"']++)*+>" +
+                "|[ \\t\\n\\f]+",
                 RegexCompileFlags.CASELESS | RegexCompileFlags.DOTALL);
-            var breaks = new Regex ("<br\\s*/?>", RegexCompileFlags.CASELESS);
-            var blocks = new Regex ("</(p|div|section|article|li|tr|h[1-6])>",
-                RegexCompileFlags.CASELESS);
-            var tags = new Regex ("<[^>]+>");
+            bool preformatted = false;
+            text = tokens.replace_eval (text, -1, 0, 0, (match, output) => {
+                string token = match.fetch (0);
+                if (token[0] != '<') {
+                    if (preformatted) {
+                        output.append (token);
+                    } else if (output.len > 0) {
+                        char last = output.str[output.len - 1];
+                        if (last != ' ' && last != '\n') output.append_c (' ');
+                    }
+                    return false;
+                }
 
-            text = hidden.replace (text, -1, 0, "");
-            text = breaks.replace (text, -1, 0, "\n");
-            text = blocks.replace (text, -1, 0, "\n");
-            text = tags.replace (text, -1, 0, "");
+                switch ((match.fetch (3) ?? "").down ()) {
+                case "br":
+                    append_html_line_break (output, true, preformatted);
+                    break;
+                case "pre":
+                    append_html_line_break (output, false, preformatted);
+                    preformatted = match.fetch (2) != "/";
+                    break;
+                case "address": case "article": case "blockquote": case "div":
+                case "footer": case "h1": case "h2": case "h3": case "h4":
+                case "h5": case "h6": case "header": case "li": case "p":
+                case "section": case "tr":
+                    append_html_line_break (output, false, preformatted);
+                    break;
+                default: break;
+                }
+                return false;
+            });
         } catch (RegexError e) {
         }
-        return text
-            .replace ("&nbsp;", " ")
-            .replace ("&quot;", "\"")
-            .replace ("&apos;", "'")
-            .replace ("&lt;", "<")
-            .replace ("&gt;", ">")
-            .replace ("&amp;", "&")
-            .strip ();
+        // Keep entity expansion separate from tag handling and preserve
+        // the indentation Core encodes as non-breaking spaces.
+        return HtmlEntities.decode (text.chomp ()).replace ("\u00a0", " ");
+    }
+
+    private static void append_html_line_break (StringBuilder output, bool explicit_break,
+                                                bool preformatted) {
+        if (!preformatted && output.len > 0 && output.str[output.len - 1] == ' ')
+            output.truncate (output.len - 1);
+        if (explicit_break || (output.len > 0 && output.str[output.len - 1] != '\n'))
+            output.append_c ('\n');
     }
 
     public static async bool confirm_action (Gtk.Widget parent, string title,

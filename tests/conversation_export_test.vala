@@ -54,7 +54,10 @@ public int run_fake_export_core (string attachment) {
                 continue;
             }
             assert (id == 11 || id == 13);
-            if (id == 11) result.init_string ("<p>Full message</p><p>Second line</p>");
+            if (id == 11) result.init_string ("<!DOCTYPE html><html><head><title>Hidden</title></head>" +
+                "<body>\n&nbsp; Full message<br/>\n<br/>\nSecond line &eacute; &#x1F642; &#233; &amp;eacute;" +
+                "<br>\r\n<a title=\"x > y\">Third line</a> &sup; &sup2; &NotEqualTilde;" +
+                "<pre>  Fourth\n    Fifth</pre></body></html>");
             break;
         default:
             assert_not_reached ();
@@ -86,7 +89,9 @@ private async void check_export (string executable) throws Error {
     var saved = yield selected.save (single, ExportFormat.TEXT, false, cancel);
     assert (saved.equal (single) && selected.message_count == 3 && selected.missing_full_bodies == 1);
     string text = export_contents (single);
-    assert ("Full message\nSecond line" in text && "Message 111" in text);
+    string full_text = "  Full message\n\nSecond line é 🙂 é &eacute;\n" +
+        "Third line ⊃ ² ≂̸\n  Fourth\n    Fifth";
+    assert (full_text in text && "Message 111" in text && !("Hidden" in text));
     assert ("Message 12\n" in text);
     assert (!("Message 110" in text) && !("ping" in text) && !("attachments/" in text));
 
@@ -100,6 +105,7 @@ private async void check_export (string executable) throws Error {
     assert (messages.get_length () == 101);
     assert (messages.get_object_element (0).get_int_member ("id") == 10);
     assert (messages.get_object_element (100).get_int_member ("id") == 111);
+    assert (messages.get_object_element (1).get_string_member ("text") == full_text);
     assert (messages.get_object_element (2).get_string_member ("text") == "Message 12");
     assert (messages.get_object_element (3).get_string_member ("text") == "Message 13");
     var attachment = messages.get_object_element (1).get_object_member ("attachment");
