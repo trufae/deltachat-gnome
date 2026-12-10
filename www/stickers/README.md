@@ -71,11 +71,17 @@ keeps existing files. Reinstalling the same pack does not create extra copies.
 
 ## Make them yours
 
-Use **Stickers** in the main menu to rename packs, change the emoji associated
-with a sticker, move stickers between packs, or delete a pack. You can also
-right-click a sticker received in a conversation and choose **Add Sticker…**
-to keep it in an existing or new pack. Installed stickers are local to this
-Parla installation; install packs separately on your other devices.
+Open **Stickers** in the main menu and choose **Import Image…** to add a PNG
+or another supported image to the selected pack. If you have no packs yet,
+Parla asks you to name one after you select an image.
+
+To keep an image from a conversation, right-click it and choose **Save as
+Sticker…**, then choose an existing pack or create a new one. For a received
+sticker, choose **Add Sticker…**.
+
+Use **Stickers** to rename packs, change a sticker's emoji, move stickers
+between packs, or delete a pack. Installed stickers are local to this Parla
+installation. Install packs separately on your other devices.
 
 ## Artwork
 

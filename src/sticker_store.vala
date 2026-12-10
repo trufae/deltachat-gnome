@@ -83,10 +83,7 @@ namespace Dc {
                 ? clean : null;
         }
 
-        /** Rename a pack by moving every sticker into the new name. When
-            the destination pack already holds a same-named sticker it is
-            the same content (names are checksums), so the source duplicate
-            is dropped and the packs merge. */
+        /** Rename a pack, merging its stickers if the destination exists. */
         public static void rename_pack (string pack,
                                         string new_pack) throws Error {
             if (pack == new_pack) return;
@@ -104,20 +101,19 @@ namespace Dc {
             }
         }
 
-        /** Copy a file into a pack. The file names are content checksums,
-            so a same-named sticker already in the pack is the same sticker:
-            returns false and copies nothing. */
-        public static bool add_sticker (string pack,
-                                        string source_path) throws Error {
+        /** Copy a file into a pack. Returns false for an existing copy. */
+        public static bool add_sticker (string pack, string source_path,
+                                        string? source_name = null) throws Error {
             var src = File.new_for_path (source_path);
             if (src.query_file_type (FileQueryInfoFlags.NOFOLLOW_SYMLINKS)
                     != FileType.REGULAR)
                 throw new IOError.INVALID_ARGUMENT (_("Select a regular sticker file"));
-            string display = Path.get_basename (source_path);
-            if (has_display_name (pack, display)) return false;
+            string display = Path.get_basename (source_name ?? source_path);
+            string? available = available_name (pack, display, src);
+            if (available == null) return false;
             DirUtils.create_with_parents (get_stickers_dir (), 0755);
             var dst = File.new_for_path (
-                sticker_path (build_file_name (pack, "", display)));
+                sticker_path (build_file_name (pack, "", available)));
             src.copy (dst, FileCopyFlags.NOFOLLOW_SYMLINKS);
             return true;
         }
@@ -126,14 +122,17 @@ namespace Dc {
             false when the destination already holds this sticker. */
         public static bool move_sticker (Sticker sticker,
                                          string dest_pack) throws Error {
-            if (has_display_name (dest_pack, sticker.display_name)) {
-                return false;
-            }
+            if (dest_pack == sticker.pack) return false;
+            var src = File.new_for_path (sticker_path (sticker.file_name));
+            string? available = available_name (dest_pack, sticker.display_name, src);
+            if (available == null) return false;
             string new_name = build_file_name (dest_pack, sticker.emoji,
-                                               sticker.display_name);
-            rename (sticker.file_name, new_name);
+                                               available);
+            src.move (File.new_for_path (sticker_path (new_name)),
+                      FileCopyFlags.NOFOLLOW_SYMLINKS);
             sticker.pack = dest_pack;
             sticker.file_name = new_name;
+            sticker.display_name = available;
             return true;
         }
 
@@ -183,11 +182,39 @@ namespace Dc {
             }
         }
 
-        private static bool has_display_name (string pack, string display) {
-            foreach (Sticker sticker in list_stickers (pack)) {
-                if (sticker.display_name == display) return true;
+        private static string? available_name (string pack, string display,
+                                               File source) throws Error {
+            var stickers = list_stickers (pack);
+            int dot = display.last_index_of_char ('.');
+            string stem = dot > 0 ? display.substring (0, dot) : display;
+            string ext = dot > 0 ? display.substring (dot) : "";
+            string candidate = display;
+            for (int suffix = 2; ; suffix++) {
+                bool taken = false;
+                foreach (Sticker sticker in stickers) {
+                    if (sticker.display_name != candidate) continue;
+                    var existing = File.new_for_path (sticker_path (sticker.file_name));
+                    if (same_contents (source, existing)) return null;
+                    taken = true;
+                }
+                if (!taken) return candidate;
+                candidate = "%s (%d)%s".printf (stem, suffix, ext);
             }
-            return false;
+        }
+
+        private static bool same_contents (File source, File existing) throws Error {
+            var a = source.read ();
+            var b = existing.read ();
+            uint8[] a_buf = new uint8[8192];
+            uint8[] b_buf = new uint8[8192];
+            while (true) {
+                size_t a_size, b_size;
+                a.read_all (a_buf, out a_size);
+                b.read_all (b_buf, out b_size);
+                if (a_size != b_size || Memory.cmp (a_buf, b_buf, a_size) != 0)
+                    return false;
+                if (a_size < a_buf.length) return true;
+            }
         }
 
         private static bool contains (GLib.GenericArray<string> items,

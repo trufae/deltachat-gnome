@@ -110,10 +110,10 @@ namespace Dc {
                 vbox.append (transcribe_btn);
             }
 
-            /* Collect sticker attachments into a local pack */
-            if (msg != null && msg.is_sticker_file () && msg.has_local_file) {
+            if (msg != null && msg.is_image_file () && msg.has_local_file) {
                 string spath = msg.file_path;
-                var sticker_btn = new PopoverButton (popover, _("Add Sticker…"));
+                var sticker_btn = new PopoverButton (popover,
+                    msg.is_sticker_file () ? _("Add Sticker…") : _("Save as Sticker…"));
                 sticker_btn.selected.connect (() =>
                     StickerManagerDialog.prompt_add_sticker (window, spath));
                 vbox.append (sticker_btn);

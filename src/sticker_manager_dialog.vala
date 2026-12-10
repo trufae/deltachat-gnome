@@ -1,11 +1,6 @@
 namespace Dc {
 
-    /**
-     * Dialog to manage local sticker packs: a pack selector with a [+]
-     * button to create packs, the pack's stickers with their associated
-     * emoji, and a destructive button to delete the whole pack. Stickers
-     * are added from the message context menu ("Add Sticker…").
-     */
+    /** Import images and manage local sticker packs and their stickers. */
     public class StickerManagerDialog : Adw.Dialog {
 
         private const int THUMB_SIZE = 96;
@@ -71,6 +66,11 @@ namespace Dc {
             pack_row.append (delete_pack_btn);
             content.append (pack_row);
 
+            var import_btn = new Gtk.Button.with_label (_("Import Image…"));
+            import_btn.halign = Gtk.Align.START;
+            import_btn.clicked.connect (() => import_image.begin ());
+            content.append (import_btn);
+
             /* Sticker list */
             placeholder = new Gtk.Label ("");
             placeholder.add_css_class ("dim-label");
@@ -103,9 +103,32 @@ namespace Dc {
             content.append (scroll);
 
             box.append (content);
-            this.child = box;
+            var toasts = new Adw.ToastOverlay ();
+            toasts.child = box;
+            this.child = toasts;
 
             reload_packs (null);
+        }
+
+        private async void import_image () {
+            string? pack = selected_pack ();
+            var file = yield pick_image_file (app_window, _("Select an Image for the Sticker Pack"));
+            if (file == null || get_root () == null) return;
+            int width, height;
+            if (Gdk.Pixbuf.get_file_info (file.path, out width, out height) == null) {
+                show_error (this, _("Select a supported image file."));
+                return;
+            }
+            if (pack == null) {
+                pack = yield prompt_new_pack (this);
+                if (pack == null || get_root () == null) return;
+            }
+            try {
+                add_sticker (app_window, pack, file.path, file.name);
+                add_session_pack (pack);
+            } catch (Error e) {
+                show_error (this, _("Could not add sticker: ") + e.message);
+            }
         }
 
         /* ---- pack picker prompts (also used from the message menu) ---- */
@@ -123,7 +146,7 @@ namespace Dc {
             string[] packs = StickerStore.list_packs ();
 
             var d = new Adw.AlertDialog (_("Add Sticker"),
-                _("Choose the sticker pack to add this sticker to."));
+                _("Choose a sticker pack."));
             d.add_response ("cancel", _("Cancel"));
             d.add_response ("add", _("Add"));
             d.set_response_appearance ("add",
@@ -163,15 +186,20 @@ namespace Dc {
                     }
                 }
                 try {
-                    window.show_toast (
-                        StickerStore.add_sticker (pack, file_path)
-                            ? _("Sticker added to \"%s\"").printf (pack)
-                            : _("Sticker is already in \"%s\"").printf (pack));
+                    add_sticker (window, pack, file_path);
                 } catch (Error e) {
                     show_error (window, _("Could not add sticker: ") + e.message);
                 }
             });
             d.present (window);
+        }
+
+        private static void add_sticker (Window window, string pack, string path,
+                                         string? name = null) throws Error {
+            window.show_toast (
+                StickerStore.add_sticker (pack, path, name)
+                    ? _("Sticker added to \"%s\"").printf (pack)
+                    : _("Sticker is already in \"%s\"").printf (pack));
         }
 
         /* ---- pack and sticker lists ---- */
@@ -226,14 +254,12 @@ namespace Dc {
             string? pack = selected_pack ();
             if (pack == null) {
                 placeholder.label =
-                    _("No sticker packs yet.\nPress + to create one.");
+                    _("No sticker packs yet. Import an image to create one.");
                 placeholder.visible = true;
                 return;
             }
             var stickers = StickerStore.list_stickers (pack);
-            placeholder.label = _("This pack has no stickers yet.\n" +
-                "Right-click a sticker in a conversation and choose " +
-                "\"Add Sticker…\".");
+            placeholder.label = _("This pack has no stickers yet.");
             placeholder.visible = stickers.length == 0;
             foreach (Sticker sticker in stickers) {
                 sticker_grid.append (build_sticker_card (sticker));

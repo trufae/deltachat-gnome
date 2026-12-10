@@ -57,9 +57,9 @@ namespace Dc {
             var content = new Gtk.Box (Gtk.Orientation.VERTICAL, 0);
 
             placeholder = new Gtk.Label (
-                _("No stickers yet.\nRight-click a sticker in a conversation\n"
-                  + "and choose “Add Sticker…”."));
+                _("No stickers yet. Import an image from the Stickers menu or save an image as a sticker from a chat."));
             placeholder.add_css_class ("dim-label");
+            placeholder.wrap = true;
             placeholder.justify = Gtk.Justification.CENTER;
             placeholder.margin_top = 24;
             placeholder.margin_bottom = 24;

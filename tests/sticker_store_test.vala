@@ -70,6 +70,48 @@ private void test_only_regular_files () {
     }
 }
 
+private void test_same_named_imports () {
+    try {
+        AccountFinder.test_dir = DirUtils.make_tmp ("parla-sticker-store-XXXXXX");
+        string first = Path.build_filename (AccountFinder.test_dir, "first.png");
+        string second = Path.build_filename (AccountFinder.test_dir, "second.png");
+        string third = Path.build_filename (AccountFinder.test_dir, "third.png");
+        string dir = StickerStore.get_stickers_dir ();
+        try {
+            FileUtils.set_contents (first, "first image");
+            FileUtils.set_contents (second, "second image");
+            FileUtils.set_contents (third, "third image");
+            assert (StickerStore.add_sticker ("cats", first, "image.png"));
+            assert (StickerStore.add_sticker ("cats", second, "image.png"));
+            assert (!StickerStore.add_sticker ("cats", second, "image.png"));
+            assert (StickerStore.add_sticker ("dogs", third, "image.png"));
+            var sticker = StickerStore.list_stickers ("dogs")[0];
+            StickerStore.set_emoji (sticker, "🐶");
+            assert (StickerStore.move_sticker (sticker, "cats"));
+            assert (sticker.display_name == "image (3).png");
+            assert (sticker.emoji == "🐶");
+            string data;
+            FileUtils.get_contents (StickerStore.sticker_path (sticker.file_name), out data);
+            assert (data == "third image");
+            assert (StickerStore.add_sticker ("dogs", first, "image.png"));
+            StickerStore.rename_pack ("dogs", "cats");
+            assert (StickerStore.list_stickers ("dogs").length == 0);
+            assert (StickerStore.list_stickers ("cats").length == 3);
+        } finally {
+            foreach (string pack in StickerStore.list_packs ()) {
+                StickerStore.delete_pack (pack);
+            }
+            DirUtils.remove (dir);
+            FileUtils.unlink (first);
+            FileUtils.unlink (second);
+            FileUtils.unlink (third);
+            DirUtils.remove (AccountFinder.test_dir);
+        }
+    } catch (Error e) {
+        error ("%s", e.message);
+    }
+}
+
 public int main (string[] args) {
     Test.init (ref args);
     Test.add_func ("/sticker-store/format-independent-names",
@@ -77,5 +119,6 @@ public int main (string[] args) {
     Test.add_func ("/sticker-store/foreign-names",
         test_foreign_names_are_ignored);
     Test.add_func ("/sticker-store/only-regular-files", test_only_regular_files);
+    Test.add_func ("/sticker-store/same-named-imports", test_same_named_imports);
     return Test.run ();
 }
