@@ -115,9 +115,13 @@ public int run_fake_realtime_server () {
             break;
         case "get_config": result.init_string ("Fixture"); break;
         case "get_webxdc_blob":
-            var page = pages.lookup (args.get_string_element (2));
-            assert (page != null);
-            result.init_string (Base64.encode (page.data));
+            var path = args.get_string_element (2);
+            var page = pages.lookup (path);
+            if (page == null) {
+                failure = "no entry found for " + path;
+            } else {
+                result.init_string (Base64.encode (page.data));
+            }
             break;
         case "test_page": pages.insert (args.get_string_element (0), args.get_string_element (1)); break;
         case "test_add_update":
@@ -223,6 +227,16 @@ private async void check_webxdc_realtime () {
     try {
         yield rpc.start ({ test_executable, "--fake-realtime" });
         rpc.account_id = 1;
+
+        // WebView2 can request a favicon even if the app has none.
+        try {
+            yield rpc.call ("get_webxdc_blob", Params.begin ()
+                .add_int (1).add_int (100).add_string ("favicon.ico").build ());
+            assert_not_reached ();
+        } catch (IOError.FAILED e) {
+            assert (e.message == "RPC get_webxdc_blob: no entry found for favicon.ico");
+        }
+
         var session = new RealtimeSession (rpc, 1, 100);
         var other = new RealtimeSession (rpc, 2, 100);
         assert (session.join ("one"));
