@@ -392,6 +392,13 @@ private void message_format_test () {
     for (int width = 1; width < 24; width++) assert (wrapped.wrap (width).length == wrapped.line_count (width));
     rows = new Text.message ("", "me", "```\n  indented\n```").wrap (24);
     assert (rows.get (1).plain_text ().has_prefix ("   indented"));
+    var action = new Text.message ("12:34", "Alice", "waves **hello**",
+        "", "Alice", false, true, true, false, "", "", true);
+    var action_frame = new Frame (32, 1);
+    var action_row = action.wrap (32).get (0);
+    assert (action_row.plain_text ().strip () == "12:34 * Alice waves hello");
+    action_frame.set_row (0, action_row);
+    assert (new Renderer ().render (action_frame).contains ("\033[0;3"));
     var block = new Text.block ("▄▄\n▀▀", 2, Style.QR);
     assert (block.wrap (1).get (0).plain_text () == "[");
     assert (block.wrap (3).get (0).plain_text ().has_prefix ("▄▄"));

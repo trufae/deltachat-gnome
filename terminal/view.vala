@@ -110,13 +110,14 @@ namespace Parla.Terminal {
         public void append_message (string time, string nick, string markdown,
                                     string state = "", string color_key = "", bool outgoing = false,
                                     bool render_markdown = true, bool nick_colors = true, bool compact = true,
-                                    string message_id = "", string attachment_label = "", string attachment_uri = "") {
+                                    string message_id = "", string attachment_label = "", string attachment_uri = "",
+                                    bool action = false) {
             string body = limited (markdown, MAX_ENTRY_BYTES);
             string name = limited (nick, 80);
             string clock = limited (time, 64);
             string suffix = limited (state, 1024);
             string label = limited (attachment_label, 1024);
-            add_text (new Text.message (clock, name, body, suffix, color_key, outgoing, render_markdown, nick_colors, compact, label, attachment_uri),
+            add_text (new Text.message (clock, name, body, suffix, color_key, outgoing, render_markdown, nick_colors, compact, label, attachment_uri, action),
                 body.length + name.length + clock.length + suffix.length + label.length + attachment_uri.length, message_id);
         }
 

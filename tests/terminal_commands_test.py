@@ -322,6 +322,9 @@ with tempfile.TemporaryDirectory(prefix="parla-commands-") as folder:
         terminal.send("\r")
         assert requests("send_msg")[-1]["params"][2]["text"] == "First line\nsecond line"
 
+        terminal.command("/me waves **hello**")
+        assert requests("send_msg")[-1]["params"][2]["text"] == "/me waves **hello**"
+
         # Pick an editable message, then update it with literal slashes/newlines.
         sent = len(requests("send_msg"))
         terminal.send("/ed\t")

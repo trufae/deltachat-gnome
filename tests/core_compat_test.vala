@@ -678,6 +678,8 @@ public int main (string[] args) {
         return run_forward_drop_ui_test ();
     if (args.length > 1 && args[1] == "--link-cursor-ui")
         return run_link_cursor_ui_test ();
+    if (args.length > 1 && args[1] == "--message-action-ui")
+        return run_message_action_ui_test ();
     if (args.length > 1 && args[1] == "--attachment-drag-ui")
         return run_attachment_drag_ui_test ();
     if (args.length > 1 && args[1] == "--touch-text-menu-ui")

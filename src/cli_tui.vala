@@ -80,7 +80,7 @@ internal class CliTerminal : Object {
         public AccountState (int id) { this.id = id; }
     }
     private const string[] COMMANDS = { "account", "accounts", "bottom", "clear", "close", "color", "contacts", "copy", "delete", "edit", "forward", "help",
-        "info", "invite", "join", "list", "msg", "name", "offline", "online", "part", "paste", "qr", "query", "quit", "react", "refresh", "reply", "select",
+        "info", "invite", "join", "list", "me", "msg", "name", "offline", "online", "part", "paste", "qr", "query", "quit", "react", "refresh", "reply", "select",
         "set", "theme", "unreact", "version", "window" };
     private const string[] ACCOUNT_COMMANDS = { "help", "list", "info", "new", "login", "import", "accept",
         "name", "status", "avatar", "default", "remove", "relay", "invite", "transfer", "cancel", "next", "prev" };
@@ -119,6 +119,7 @@ Use "" to clear the name or status. Paste the text encoded in a QR code as LINK.
 /list [FILTER]              List conversations in this account
 /query [NAME|ADDRESS|ID]    Open/start a chat; no argument closes this tab
 /join CHAT                  Open an existing conversation by ID or name
+/me ACTION                 Send an action to this conversation
 /msg CHAT_ID TEXT           Send to a conversation in this account
 /select                     Move with j/k, extend with J/K, confirm with Enter
 /copy                       Pick messages to copy to the session clipboard
@@ -599,11 +600,12 @@ Image/file links use terminal hyperlinks.
     private void render_history (AccountState state, History history, Message[] messages, bool force = false) {
         string[] signatures = {};
         foreach (var message in messages)
-            signatures += ("%d:%" + int64.FORMAT + ":%d:%s:%s:%s:%s:%s:%s:%s:%d:%s:%s:%s:%s").printf (message.id, message.timestamp, message.state,
+            signatures += ("%d:%" + int64.FORMAT + ":%d:%s:%s:%s:%s:%s:%s:%s:%d:%s:%s:%s:%s:%s:%s").printf (message.id, message.timestamp, message.state,
                 message.is_outgoing.to_string (), sender_nick (state, message), message.sender_address ?? "",
                 message.text ?? "", message.file_name ?? "", message.file_path ?? "", message.reactions ?? "",
                 message.quote_msg_id, message.quote_text ?? "", message.quote_sender_name ?? "",
-                message.file_mime ?? "", message.has_local_file.to_string ());
+                message.file_mime ?? "", message.has_local_file.to_string (),
+                message.is_info.to_string (), message.is_forwarded.to_string ());
         int year = new DateTime.now_local ().get_year ();
         bool prefix = !force && history.date_label_year == year && history.signatures.length <= signatures.length;
         for (int i = 0; prefix && i < history.signatures.length; i++)
@@ -635,14 +637,18 @@ Image/file links use terminal hyperlinks.
                     uri = File.new_for_path (message.file_path).get_uri ();
                 } else label += " (not downloaded)";
             }
-            string body = message.text ?? "";
-            if (message.quote_text != null && message.quote_text != "") body = "> " +
-                (message.quote_sender_name ?? "") + ": " + message.quote_text.replace ("\n", " ") + "\n" + body;
+            string? action = message.get_action_text ();
+            string body = action ?? message.text ?? "";
+            if (message.quote_text != null && message.quote_text != "") {
+                string quote = "> " + (message.quote_sender_name ?? "") + ": "
+                    + message.quote_text.replace ("\n", " ");
+                body = action != null ? body + "\n" + quote : quote + "\n" + body;
+            }
             string suffix = (message.is_failed ? "[failed]" : "") + reaction_badges (message.reaction_details);
             buffer.append_message (time, nick, body, suffix,
                 message.sender_address ?? nick, message.is_outgoing, options.enabled ("markdown"),
                 options.enabled ("nick_colors"), options.value ("message_layout") == "compact",
-                message.is_info ? "" : message.id.to_string (), label, uri);
+                message.is_info ? "" : message.id.to_string (), label, uri, action != null);
         }
         if (!prefix) buffer.restore_message_selection (selection);
         if (!prefix && offset > 0 && state.view.active_buffer == buffer) state.view.scroll (offset);
@@ -2001,11 +2007,13 @@ Image/file links use terminal hyperlinks.
                 yield save_edit (state, history, text);
                 return;
             }
-            if (text.has_prefix ("/") && !text.has_prefix ("//")) {
+            if (text.has_prefix ("/") && !text.has_prefix ("//")
+                && Message.parse_action_text (text) == null) {
                 string[] parts = text.strip ().split (" ", 2);
                 string command = parts[0].down ();
                 string arg = parts.length > 1 ? parts[1].strip () : "";
                 switch (command) {
+                case "/me": throw new IOError.INVALID_ARGUMENT ("Usage: /me ACTION");
                 case "/quit": terminal.close (); return;
                 case "/version": reply (state, "Parla " + Parla.VERSION); return;
                 case "/help": reply (state, arg == "account" || arg == "accounts" ? ACCOUNT_HELP : HELP_TEXT); return;

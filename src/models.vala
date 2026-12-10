@@ -247,6 +247,23 @@ namespace Dc {
         public bool has_text {
             get { return text != null && text.strip ().length > 0; }
         }
+
+        public static string? parse_action_text (string? text) {
+            if (text == null || text.length <= 4 || !text.has_prefix ("/me"))
+                return null;
+            int start = 3;
+            while (text[start] == ' ' || text[start] == '\t') start++;
+            if (start == 3 || start == text.length || text[start] == '\n'
+                || text[start] == '\r') return null;
+            return text.substring (start);
+        }
+
+        public string? get_action_text (string? body = null) {
+            // A forwarded message has no original author to attribute the action to.
+            if (is_info || is_forwarded) return null;
+            return parse_action_text (body ?? text);
+        }
+
         public bool can_download_full_message {
             get { return download_state == "Available" || download_state == "Failure"; }
         }

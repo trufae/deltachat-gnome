@@ -261,6 +261,7 @@ namespace Dc {
      * Incoming messages are left-aligned, outgoing messages right-aligned.
      */
     public class MessageRow : Gtk.Box {
+        private string? action_text;
         private Gtk.CheckButton? selection_check;
 
         public static MessageStyle style = MessageStyle.BUBBLES;
@@ -407,6 +408,8 @@ namespace Dc {
             this.mention_roster = mention_roster;
             this.reaction_roster = reaction_roster;
             this.account_id = account_id;
+            action_text = msg.get_action_text (
+                msg.full_message_expanded ? msg.full_message_text : null);
             hexpand = true;
             halign = Gtk.Align.FILL;
 
@@ -455,7 +458,7 @@ namespace Dc {
                 box.append (build_quote_block (msg, quote_width, quote_lines));
             }
             append_attachment (box, msg, irc, trailing);
-            if (msg.text != null && msg.text.length > 0) {
+            if (action_text != null || (msg.text != null && msg.text.length > 0)) {
                 box.append (build_text_widget (msg, text_width));
             }
         }
@@ -510,6 +513,7 @@ namespace Dc {
             var bubble = new Gtk.Box (Gtk.Orientation.VERTICAL, 2);
             bubble.add_css_class ("message-bubble");
             bubble.add_css_class (outgoing ? "outgoing" : "incoming");
+            if (action_text != null) bubble.add_css_class ("action");
             if (!outgoing && Mentions.has_self_mention (msg.text, mention_roster))
                 bubble.add_css_class ("mentions-me");
             bubble.valign = Gtk.Align.START;
@@ -522,7 +526,7 @@ namespace Dc {
                 bubble.add_css_class ("sticker");
             }
 
-            if (!msg.is_forwarded && !outgoing && show_sender_name) {
+            if (action_text == null && !msg.is_forwarded && !outgoing && show_sender_name) {
                 string? author = effective_author_name (msg);
                 if (author != null) {
                     var sender = make_label (author, "message-sender");
@@ -605,18 +609,17 @@ namespace Dc {
             time_lbl.visible = time_str.length > 0;
             this.append (time_lbl);
 
-            string sender = effective_sender_name (msg);
-            var sender_lbl = new Gtk.Label ("<" + sender + ">");
-            sender_lbl.add_css_class ("message-sender");
-            sender_lbl.add_css_class (msg.is_outgoing
-                ? "message-sender-self" : "message-sender-other");
-            sender_lbl.valign = Gtk.Align.START;
-            sender_lbl.xalign = 0;
-            /* Keep the full IRC nick visible.  An ellipsized label has a
-               tiny minimum width, so a long message can otherwise squeeze
-               the nick down to an ellipsis. */
-            sender_lbl.ellipsize = Pango.EllipsizeMode.NONE;
-            this.append (sender_lbl);
+            if (action_text == null) {
+                var sender_lbl = new Gtk.Label ("<" + effective_sender_name (msg) + ">");
+                sender_lbl.add_css_class ("message-sender");
+                sender_lbl.add_css_class (msg.is_outgoing
+                    ? "message-sender-self" : "message-sender-other");
+                sender_lbl.valign = Gtk.Align.START;
+                sender_lbl.xalign = 0;
+                /* Keep the full IRC nick visible even when the body wraps. */
+                sender_lbl.ellipsize = Pango.EllipsizeMode.NONE;
+                this.append (sender_lbl);
+            }
 
             var body = new Gtk.Box (Gtk.Orientation.VERTICAL, 1);
             body.hexpand = true;
@@ -659,11 +662,13 @@ namespace Dc {
             body.hexpand = true;
             if (!grouped) {
                 var header = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 6);
-                var sender_lbl = new Gtk.Label (sender);
-                sender_lbl.add_css_class ("message-sender");
-                sender_lbl.xalign = 0;
-                sender_lbl.ellipsize = Pango.EllipsizeMode.END;
-                header.append (sender_lbl);
+                if (action_text == null) {
+                    var sender_lbl = new Gtk.Label (sender);
+                    sender_lbl.add_css_class ("message-sender");
+                    sender_lbl.xalign = 0;
+                    sender_lbl.ellipsize = Pango.EllipsizeMode.END;
+                    header.append (sender_lbl);
+                }
                 var time_lbl = new Gtk.Label (format_timestamp (msg.timestamp));
                 time_lbl.add_css_class ("message-time");
                 time_lbl.valign = Gtk.Align.END;
@@ -1460,25 +1465,29 @@ namespace Dc {
         }
 
         private Gtk.Widget build_text_widget (Message msg, int max_width_chars) {
+            string? action_sender = action_text != null
+                ? effective_sender_name (msg).replace ("\n", " ").replace ("\r", " ")
+                : null;
             Gtk.Widget body;
             if (msg.full_message_expanded && msg.full_message_text != null) {
                 /* The full body has different line offsets than the preview,
                    so its rendered task glyphs intentionally are read-only. */
-                body = build_markup_label (msg.full_message_text,
-                    max_width_chars, 0, mention_roster);
+                body = build_markup_label (action_text ?? msg.full_message_text,
+                    max_width_chars, 0, mention_roster, action_sender);
             } else if (!msg.full_message_expanded && msg.has_full_message_action
                     && (msg.text ?? "").char_count () > PREVIEW_MAX_CHARS) {
                 /* Collapsed preview of a long/rich message: cap it so the
                    bubble stays small — the rest is behind Expand / View. */
-                body = build_markup_label (collapsed_preview (msg.text ?? ""),
-                    max_width_chars, 0, mention_roster);
-            } else if (Markdown.mode == MarkdownMode.ENABLED) {
-                var md_body = build_text_with_markdown_blocks (msg, max_width_chars);
-                body = md_body ?? build_markup_label (msg.text, max_width_chars,
-                    emoji_only_count (msg.text), mention_roster);
+                body = build_markup_label (collapsed_preview (action_text ?? msg.text ?? ""),
+                    max_width_chars, 0, mention_roster, action_sender);
             } else {
-                body = build_markup_label (msg.text, max_width_chars,
-                    emoji_only_count (msg.text), mention_roster);
+                string text = action_text ?? msg.text ?? "";
+                var blocks = Markdown.mode == MarkdownMode.ENABLED
+                    ? build_text_with_markdown_blocks (msg, text, max_width_chars,
+                        action_sender) : null;
+                body = blocks ?? build_markup_label (text, max_width_chars,
+                    action_sender == null ? emoji_only_count (text) : 0,
+                    mention_roster, action_sender);
             }
 
             if (!msg.has_full_message_action && !msg.is_downloading_full_message) return body;
@@ -1555,14 +1564,21 @@ namespace Dc {
         private static Gtk.Label build_markup_label (string raw,
                                                      int max_width_chars,
                                                      int emoji_count = 0,
-                                                     MentionRoster? roster = null) {
+                                                     MentionRoster? roster = null,
+                                                     string? action_sender = null) {
             bool enlarged = emoji_count == 1 || emoji_count == 2;
             string spread = spread_adjacent_emoji (raw, enlarged);
-            var text = new Gtk.Label (spread);
+            string separator = spread.length > 0 ? " " : "";
+            var text = new Gtk.Label (action_sender == null ? spread
+                : "* " + action_sender + separator + spread);
             try {
                 string markup = roster != null
                     ? Mentions.render_markup (spread, roster)
                     : Markdown.format (spread);
+                if (action_sender != null) {
+                    markup = "* <b>" + Markup.escape_text (action_sender)
+                        + "</b>" + separator + markup;
+                }
                 var probe = /<\/?a(\s[^>]*)?>/.replace (markup, -1, 0, "");
                 Pango.AttrList attrs;
                 string parsed;
@@ -1576,6 +1592,7 @@ namespace Dc {
             text.wrap_mode = Pango.WrapMode.WORD_CHAR;
             text.halign = Gtk.Align.START; text.xalign = 0;
             make_label_selectable (text);
+            if (action_sender != null) text.add_css_class ("message-action");
             if (emoji_count == 1) text.add_css_class ("message-big-emoji");
             else if (emoji_count == 2) text.add_css_class ("message-medium-emoji");
             if (max_width_chars > 0) text.max_width_chars = max_width_chars;
@@ -1635,8 +1652,9 @@ namespace Dc {
         }
 
         private Gtk.Widget? build_text_with_markdown_blocks (Message msg,
-                                                             int max_width_chars) {
-            string raw = msg.text ?? "";
+                                                             string raw,
+                                                             int max_width_chars,
+                                                             string? action_sender) {
             var lines = raw.split ("\n");
             var body = new Gtk.Box (Gtk.Orientation.VERTICAL, 4);
             body.halign = Gtk.Align.FILL;
@@ -1661,7 +1679,8 @@ namespace Dc {
                 int end;
                 MarkdownTableBlock? table = parse_table_at (lines, i, out end);
                 if (table != null) {
-                    append_text_block (body, lines, text_start, i, max_width_chars);
+                    append_text_block (body, lines, text_start, i, max_width_chars,
+                                       action_sender);
                     body.append (build_table_grid (table, max_width_chars));
                     found_block = true;
                     i = end;
@@ -1674,12 +1693,12 @@ namespace Dc {
                 int content_start;
                 if (Markdown.parse_task_checkbox (lines[i], out checked,
                                                   out marker_start,
-                                                  out content_start)) {
-                    append_text_block (body, lines, text_start, i,
-                                       max_width_chars);
-                    body.append (build_task_line (msg, i, checked,
-                                                  content_start,
-                                                  max_width_chars));
+                                                  out content_start)
+                    && (i > 0 || action_sender == null)) {
+                    append_text_block (body, lines, text_start, i, max_width_chars,
+                                       action_sender);
+                    body.append (build_task_line (msg, lines[i], i, checked,
+                                                  content_start, max_width_chars));
                     found_block = true;
                     i++;
                     text_start = i;
@@ -1691,7 +1710,7 @@ namespace Dc {
 
             if (!found_block) return null;
             append_text_block (body, lines, text_start, lines.length,
-                               max_width_chars);
+                               max_width_chars, action_sender);
             return body;
         }
 
@@ -1704,11 +1723,13 @@ namespace Dc {
 
         private void append_text_block (Gtk.Box body, string[] lines,
                                         int start, int end,
-                                        int max_width_chars) {
+                                        int max_width_chars,
+                                        string? action_sender) {
             string text = join_lines (lines, start, end).strip ();
-            if (text.length == 0) return;
+            string? sender = start == 0 ? action_sender : null;
+            if (text.length == 0 && sender == null) return;
             body.append (build_markup_label (text, max_width_chars, 0,
-                                             mention_roster));
+                                             mention_roster, sender));
         }
 
         private static string join_lines (string[] lines, int start, int end) {
@@ -1720,7 +1741,7 @@ namespace Dc {
             return sb.str;
         }
 
-        private Gtk.Widget build_task_line (Message msg, int line_index,
+        private Gtk.Widget build_task_line (Message msg, string line, int line_index,
                                             bool checked, int content_start,
                                             int max_width_chars) {
             var row = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 6);
@@ -1752,7 +1773,6 @@ namespace Dc {
                 row.append (mark);
             }
 
-            string line = (msg.text ?? "").split ("\n")[line_index];
             string content = content_start < line.length
                 ? line.substring (content_start)
                 : "";
@@ -2302,6 +2322,11 @@ namespace Dc {
         internal static string accessible_summary (Message msg) {
             var sb = new StringBuilder ();
             sb.append (msg.is_info ? _("Info") : effective_sender_name (msg));
+            string? action = msg.get_action_text (
+                msg.full_message_expanded ? msg.full_message_text : null);
+            if (action != null) {
+                sb.append_c (' ').append (action.strip ().replace ("\n", " "));
+            }
             if (msg.timestamp > 0) {
                 sb.append (", ").append (format_date_label (msg.timestamp))
                   .append (" ").append (format_timestamp (msg.timestamp));
@@ -2320,14 +2345,15 @@ namespace Dc {
                 sb.append (_(", replying to "))
                   .append (msg.quote_sender_name ?? _("a message"));
             }
-            sb.append (": ");
             string? attachment = attachment_summary (msg);
-            if (attachment != null) sb.append (attachment);
-            if (msg.has_text) {
-                if (attachment != null) sb.append (", ");
-                sb.append (msg.text.strip ().replace ("\n", " "));
-            } else if (attachment == null) {
-                sb.append (_("empty message"));
+            if (attachment != null) sb.append (": ").append (attachment);
+            if (action == null) {
+                if (msg.has_text) {
+                    sb.append (attachment != null ? ", " : ": ");
+                    sb.append (msg.text.strip ().replace ("\n", " "));
+                } else if (attachment == null) {
+                    sb.append (": ").append (_("empty message"));
+                }
             }
             if (msg.reactions != null && msg.reactions.length > 0) {
                 sb.append (_(", reactions: ")).append (msg.reactions);

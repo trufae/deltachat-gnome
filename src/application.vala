@@ -628,6 +628,12 @@ namespace Dc {
                 background-color: alpha(@accent_bg_color, 0.5);
                 border-bottom-right-radius: 4px;
             }
+            .message-bubble.action {
+                background-color: alpha(@accent_bg_color, 0.12);
+            }
+            .message-action {
+                font-style: italic;
+            }
             /* Incoming message that mentions you: half-accent tint plus an
                accent edge. Declared after .incoming so it wins on equal
                specificity. */

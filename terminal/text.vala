@@ -154,20 +154,23 @@ namespace Parla.Terminal {
         public Text.message (string time, string nick, string markdown,
                              string state = "", string color_key = "", bool outgoing = false,
                              bool render_markdown = true, bool nick_colors = true, bool compact = true,
-                             string attachment_label = "", string attachment_uri = "") {
+                             string attachment_label = "", string attachment_uri = "",
+                             bool action = false) {
             // Green is reserved for the local user; remote hashes cannot use it.
             Style[] colors = { Style.NICK1, Style.NICK2, Style.NICK3, Style.NICK4 };
             Style color = outgoing ? Style.OWN_NICK : nick_colors ?
                 colors[str_hash (color_key == "" ? nick : color_key) % colors.length] : Style.NICK1;
-            append ((time == "" ? "" : time.replace ("\n", " ") + " ") + "<", Style.DIM | Style.TIME);
+            append ((time == "" ? "" : time.replace ("\n", " ") + " ")
+                + (action ? "* " : "<"), Style.DIM | Style.TIME);
             if (compact) foreach (var cell in glyphs) continuation_indent += cell.width;
-            append (nick.replace ("\n", " "), color | Style.BOLD);
-            append (compact ? "> " : ">\n", Style.DIM | Style.TIME);
+            Style action_style = action ? Style.ITALIC : Style.NORMAL;
+            append (nick.replace ("\n", " "), color | Style.BOLD | action_style);
+            append (action ? " " : (compact ? "> " : ">\n"), Style.DIM | Style.TIME);
             body_start = glyphs.length;
             trim_continuations = compact;
             bool ends_with_grid = false;
-            if (render_markdown) ends_with_grid = append_markdown (markdown, Style.MESSAGE);
-            else append (markdown, Style.MESSAGE);
+            if (render_markdown) ends_with_grid = append_markdown (markdown, Style.MESSAGE | action_style);
+            else append (markdown, Style.MESSAGE | action_style);
             if (attachment_label != "") {
                 if (markdown != "") append ("\n");
                 append (attachment_label, Style.MESSAGE | Style.UNDERLINE | Style.ACCENT, safe_link (attachment_uri));

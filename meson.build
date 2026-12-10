@@ -676,7 +676,7 @@ core_compat_test = executable(
         'tests/video_thumbnail_ui_test.vala', 'tests/video_player_ui_test.vala',
         'tests/touch_text_menu_ui_test.vala',
         'tests/attachment_drag_ui_test.vala', 'tests/link_cursor_ui_test.vala',
-        'tests/conversation_export_test.vala'),
+        'tests/conversation_export_test.vala', 'tests/message_action_ui_test.vala'),
   sources, appdata_vala, resources,
   dependencies: deps,
   include_directories: src_inc,
