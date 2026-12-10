@@ -818,6 +818,22 @@ namespace Dc {
                 opacity: 0.9;
             }
             .message-image { border-radius: 12px; margin-top: 4px; }
+            .photo-mosaic { margin-top: 4px; }
+            .photo-mosaic-preview {
+                margin-top: 0;
+                border-radius: 6px;
+                background-color: alpha(@view_fg_color, 0.06);
+            }
+            .photo-mosaic-preview:focus-visible,
+            .photo-mosaic-preview.message-new {
+                outline: 2px solid @accent_bg_color;
+                outline-offset: -2px;
+            }
+            .photo-mosaic-check {
+                margin: 4px;
+                border-radius: 6px;
+                background-color: @view_bg_color;
+            }
             .message-sticker { margin-top: 4px; }
             .message-bubble.sticker.incoming,
             .message-bubble.sticker.outgoing {

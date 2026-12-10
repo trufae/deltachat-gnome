@@ -16,8 +16,7 @@ private Gtk.Widget? search_widget (Gtk.Widget widget, Type type, string? text = 
 }
 
 private bool search_has_message (ConversationView view, int id) {
-    var list = (Gtk.ListView) search_widget (view, typeof (Gtk.ListView), "conversation-messages");
-    return find_message (list.model, id) != null;
+    return find_message (view.messages, id) != null;
 }
 
 private double search_message_top (Gtk.Widget widget, int id, Gtk.Widget scroll,
@@ -58,8 +57,7 @@ private async void check_search_ui (Dc.Application app, Dc.Window window) {
         assert (search_widget (view, typeof (Gtk.Label), "2 of 2") != null);
         assert (search_has_message (view, 50) && search_has_message (view, 49));
         assert (!search_has_message (view, 1000));
-        var list = (Gtk.ListView) search_widget (view, typeof (Gtk.ListView), "conversation-messages");
-        assert (list.model.get_n_items () <= 61);
+        assert (view.messages.get_n_items () <= 61);
         assert (!(yield fixture_seen (app.rpc, 20)));
         // Search keeps the entry focus so the next keystroke edits the query.
         assert (window.get_focus ().is_ancestor (entry));

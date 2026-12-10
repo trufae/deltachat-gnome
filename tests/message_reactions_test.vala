@@ -33,7 +33,7 @@ private async void check_reactions_ui (Dc.Application app, Dc.Window window) {
         var view = window.current_view ();
         assert (view != null);
         var list = (Gtk.ListView) search_widget (view, typeof (Gtk.ListView), "conversation-messages");
-        var store = (GLib.ListStore) ((Gtk.NoSelection) list.model).model;
+        var store = view.messages;
         var settings = new SettingsManager ();
         var pinned = new PinnedMessagesManager (store, settings);
         var compose = new ComposeBar ();

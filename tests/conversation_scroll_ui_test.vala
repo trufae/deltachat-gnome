@@ -47,12 +47,11 @@ private async void check_conversation_scroll (Dc.Application app, Dc.Window wind
         yield nap (800);
         var view = window.current_view ();
         assert (view != null);
-        var list = (Gtk.ListView) search_widget (view, typeof (Gtk.ListView), "conversation-messages");
         var scroll = (Gtk.ScrolledWindow) search_widget (view, typeof (Gtk.ScrolledWindow), "conversation-scroll");
         var adj = scroll.vadjustment;
         // The offline core supplies mixed heights, including rows taller
         // than the viewport, for every batch fetched during the test.
-        var store = (GLib.ListStore) ((Gtk.NoSelection) list.model).model;
+        var store = view.messages;
         view.scroll_to_message (1973);
         yield nap (1200);
         adj.value += 120;

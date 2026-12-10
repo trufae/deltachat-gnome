@@ -3,6 +3,38 @@ namespace Dc {
     private delegate void MessageFunc (Message msg);
     private delegate bool WidgetTest (Gtk.Widget w);
 
+    private class ConversationItem : Object {
+        public Message first;
+        public Message[] trailing_photos = {};
+        public Message? previous;
+        public bool unread_start;
+
+        public ConversationItem (Message first, Message? previous, bool unread_start) {
+            this.first = first;
+            this.previous = previous;
+            this.unread_start = unread_start;
+        }
+
+        public bool contains (int id) {
+            if (first.id == id) return true;
+            foreach (var photo in trailing_photos) {
+                if (photo.id == id) return true;
+            }
+            return false;
+        }
+
+        public bool matches (ConversationItem other) {
+            if (first != other.first || previous != other.previous ||
+                    unread_start != other.unread_start ||
+                    trailing_photos.length != other.trailing_photos.length)
+                return false;
+            for (int i = 0; i < trailing_photos.length; i++) {
+                if (trailing_photos[i] != other.trailing_photos[i]) return false;
+            }
+            return true;
+        }
+    }
+
     private class PendingSend : Object {
         public string text;
         public string? file_path;
@@ -73,6 +105,8 @@ namespace Dc {
         private bool changing_message_focus = false;
         private Gtk.ScrolledWindow message_scroll;
         private GLib.ListStore message_store;
+        internal GLib.ListStore messages { get { return message_store; } }
+        private GLib.ListStore message_items = new GLib.ListStore (typeof (ConversationItem));
         private ComposeBar compose_bar;
         private Gtk.Box selection_bar;
         private Gtk.Button selection_delete_btn;
@@ -359,26 +393,19 @@ namespace Dc {
             }));
             message_scroll.get_vscrollbar ().add_controller (scrollbar_press);
 
-            /* Connected before the selection model exists so it runs before
-               the list view learns of the change (see keep_focus_after_removal). */
-            track_signal (message_store, message_store.items_changed.connect ((pos, removed, added) => {
+            track_signal (message_store, message_store.items_changed.connect (rebuild_message_items));
+            /* Run before the ListView recycles its currently focused widget. */
+            track_signal (message_items, message_items.items_changed.connect ((pos, removed, added) => {
                 if (removed > 0) keep_focus_after_removal ();
             }));
 
             var factory = new Gtk.SignalListItemFactory ();
             track_signal (factory, factory.bind.connect ((obj) => {
                 var li = (Gtk.ListItem) obj;
-                var msg = (Message) li.item;
-                bool unread_start = msg.id == first_unread_message_id;
-                Message? prev = null;
-                uint pos = li.position;
-                if (pos > 0) {
-                    prev = (Message) message_store.get_item (pos - 1);
-                }
-
-                bool is_img_continuation;
-                var trailing = collect_trailing_irc_images (
-                    msg, unread_start ? null : prev, pos, out is_img_continuation);
+                var item = (ConversationItem) li.item;
+                var msg = item.first;
+                bool unread_start = item.unread_start;
+                var prev = item.previous;
 
                 /* Wrap the row in a vertical box so we can prepend a date
                    separator when the day changes. */
@@ -393,7 +420,7 @@ namespace Dc {
 
                 var row = new MessageRow (
                     msg, unread_start ? null : prev,
-                    trailing, is_img_continuation,
+                    item.trailing_photos,
                     settings.bubble_avatar_display,
                     bubble_avatars_apply_to_this_chat (),
                     chat_kind != ChatKind.DIRECT,
@@ -423,7 +450,12 @@ namespace Dc {
                     this, (ConnectFlags) 0);
                 if (msg.highlighted) {
                     msg.highlighted = false;
-                    row.highlight ();
+                    row.highlight (msg.id);
+                }
+                foreach (var photo in item.trailing_photos) {
+                    if (!photo.highlighted) continue;
+                    photo.highlighted = false;
+                    row.highlight (photo.id);
                 }
                 container.append (row);
                 li.child = container;
@@ -438,7 +470,7 @@ namespace Dc {
                 li.focusable = true;
 #if A11Y
                 li.accessible_label = (unread_start ? _("Unread messages. ") : "")
-                    + MessageRow.accessible_summary (msg);
+                    + MessageRow.accessible_summary (msg, item.trailing_photos.length + 1);
 #endif
                 flush_pending_seen ();
             }));
@@ -446,7 +478,7 @@ namespace Dc {
                is recycled so widgets, textures, and messages can finalize. */
             factory.unbind.connect (unbind_message_list_item);
 
-            var selection = new Gtk.NoSelection (message_store);
+            var selection = new Gtk.NoSelection (message_items);
             message_listview = new Gtk.ListView (selection, factory);
             message_listview.name = "conversation-messages";
             message_listview.hexpand = true;
@@ -467,9 +499,10 @@ namespace Dc {
             track_signal (context_menu, context_menu.requested.connect ((x, y, long_press) => {
                 if (long_press ? selection_mode : pointer_has_text_menu (x, y))
                     return false;
-                var row = pick_message_row (x, y);
+                int id;
+                var row = pick_message_row (x, y, out id);
                 if (row == null) return false;
-                msg_actions.show_context_menu (row.message_id,
+                msg_actions.show_context_menu (id,
                     row.is_outgoing, x, y, message_listview);
                 return true;
             }));
@@ -486,8 +519,10 @@ namespace Dc {
                 var row = focused_message_row ();
                 if (row == null) return false;
                 Graphene.Rect bounds;
-                if (!row.compute_bounds (message_listview, out bounds)) return false;
-                msg_actions.show_context_menu (row.message_id, row.is_outgoing,
+                int id = row.message_id_at (window.focus_widget);
+                if (!row.message_preview (id).compute_bounds (message_listview, out bounds))
+                    return false;
+                msg_actions.show_context_menu (id, row.is_outgoing,
                     bounds.origin.x + bounds.size.width / 2,
                     bounds.origin.y + bounds.size.height / 2,
                     message_listview);
@@ -507,7 +542,8 @@ namespace Dc {
                 if (focus == null) return false;
                 bool row_focus = focus.get_parent () == message_listview;
                 bool check_focus = selection_mode && focus.has_css_class ("message-select-check");
-                if (!row_focus && !check_focus) return false;
+                bool photo_focus = focus.has_css_class ("photo-mosaic-preview");
+                if (!row_focus && !check_focus && !photo_focus) return false;
                 var mods = state & Gtk.accelerator_get_default_mod_mask ();
                 if (selection_mode && keyval == Gdk.Key.Tab &&
                         mods == Gdk.ModifierType.CONTROL_MASK) {
@@ -516,11 +552,12 @@ namespace Dc {
                 if (mods != 0) return false;
                 var row = focused_message_row ();
                 if (row == null) return false;
+                int id = row.message_id_at (focus);
                 if (check_focus && (keyval == Gdk.Key.Up || keyval == Gdk.Key.Down)) {
-                    int pos = find_message_index (message_store, row.message_id);
+                    int pos = message_item_position (id);
                     if (pos < 0) return false;
                     pos += keyval == Gdk.Key.Up ? -1 : 1;
-                    if (pos >= 0 && pos < message_store.get_n_items ()) {
+                    if (pos >= 0 && pos < message_items.get_n_items ()) {
                         changing_message_focus = true;
                         message_listview.scroll_to (pos, Gtk.ListScrollFlags.FOCUS, null);
                         changing_message_focus = false;
@@ -528,22 +565,23 @@ namespace Dc {
                     return true;
                 }
                 // Embedded controls keep their native Space and Enter handling.
-                if (!row_focus) return false;
+                if (!row_focus && !photo_focus) return false;
                 if (keyval == Gdk.Key.space) {
                     if (selection_mode) {
-                        var msg = find_message (message_store, row.message_id);
+                        var msg = find_message (message_store, id);
                         if (msg == null) return false;
                         msg.selected = !msg.selected;
-                        row.focus_selection ();
+                        row.focus_selection (id);
                     } else {
-                        begin_selection_mode (row.message_id);
+                        begin_selection_mode (id);
                     }
                 } else {
                     if ((keyval != Gdk.Key.Return && keyval != Gdk.Key.KP_Enter) ||
                             selection_mode || is_contact_request) return false;
                     Graphene.Rect bounds;
-                    if (!row.compute_bounds (message_listview, out bounds)) return false;
-                    msg_actions.activate_message (row.message_id, row.is_outgoing,
+                    if (!row.message_preview (id).compute_bounds (message_listview, out bounds))
+                        return false;
+                    msg_actions.activate_message (id, row.is_outgoing,
                         bounds.origin.x + bounds.size.width / 2,
                         bounds.origin.y + bounds.size.height / 2, message_listview);
                 }
@@ -582,7 +620,8 @@ namespace Dc {
             double attachment_press_y = 0;
             track_signal (dc, dc.pressed.connect ((n, x, y) => {
                 pending_attachment_activation = -1;
-                var row = pick_message_row (x, y);
+                int id;
+                var row = pick_message_row (x, y, out id);
                 if (row == null) return;
                 if (selection_mode) {
                     dc_last_id = -1;
@@ -627,15 +666,15 @@ namespace Dc {
                 int dct = 400;
                 var gs = Gtk.Settings.get_default ();
                 if (gs != null) dct = gs.gtk_double_click_time;
-                if (row.message_id == dc_last_id && now - dc_last_time <= dct) {
+                if (id == dc_last_id && now - dc_last_time <= dct) {
                     dc_last_id = -1;
                     dc_last_time = 0;
-                    msg_actions.activate_message (row.message_id,
+                    msg_actions.activate_message (id,
                         row.is_outgoing, x, y, message_listview);
                 } else {
-                    dc_last_id = row.message_id;
+                    dc_last_id = id;
                     dc_last_time = now;
-                    var msg = find_message (message_store, row.message_id);
+                    var msg = find_message (message_store, id);
                     if (msg != null &&
                         should_activate_message_at_pointer (
                             msg, pointer_on_css (x, y, { "message-image",
@@ -655,8 +694,9 @@ namespace Dc {
                 if (Gtk.drag_check_threshold (message_listview,
                         (int) attachment_press_x, (int) attachment_press_y,
                         (int) x, (int) y)) return;
-                var row = pick_message_row (x, y);
-                if (row == null || row.message_id != id) return;
+                int released_id;
+                var row = pick_message_row (x, y, out released_id);
+                if (row == null || released_id != id) return;
                 var msg = find_message (message_store, id);
                 if (msg != null) on_message_activated (msg);
             }));
@@ -1034,25 +1074,79 @@ namespace Dc {
                 goal = ViewportGoal.FREE;
         }
 
-        private GLib.GenericArray<Message>? collect_trailing_irc_images (
-                Message msg, Message? prev, uint pos, out bool is_continuation) {
-            is_continuation = false;
-            if (settings.message_style != MessageStyle.IRC || !msg.is_image_only) return null;
-            if (prev != null && prev.is_image_only && MessageRow.same_sender (prev, msg)) {
-                is_continuation = true;
-                return null;
+        private static bool is_mosaic_photo (Message msg) {
+            return !msg.is_info && msg.is_image_file () && !msg.is_sticker_file ()
+                && !msg.is_video_file () && !msg.is_audio_file () && !msg.is_webxdc ()
+                && !msg.is_vcard () && msg.has_local_file;
+        }
+
+        private void rebuild_message_items (uint position, uint removed, uint added) {
+            const int MAX_PHOTOS = 6;
+            const int MOSAIC_SECONDS = 10;
+
+            uint old_end = message_items.get_n_items ();
+            uint count = message_store.get_n_items ();
+            uint start = 0;
+            uint first_message = 0;
+            if (old_end > 0 && removed == 0 && position == count - added) {
+                /* An append can only change the last item and new items. */
+                var last = (ConversationItem) message_items.get_item (old_end - 1);
+                start = old_end - 1;
+                first_message = position - 1 - last.trailing_photos.length;
             }
 
-            var trailing = new GLib.GenericArray<Message> ();
-            for (uint i = pos + 1, n = message_store.get_n_items ();
-                    i < n && trailing.length < 5; i++) {
-                var next = (Message) message_store.get_item (i);
-                if (next == null || !next.is_image_only ||
-                    next.id == first_unread_message_id ||
-                    !MessageRow.same_sender (msg, next)) break;
-                trailing.add (next);
+            var items = new GenericArray<ConversationItem> ();
+            ConversationItem? item = null;
+            Message? previous = first_message > 0
+                ? (Message) message_store.get_item (first_message - 1) : null;
+            for (uint i = first_message; i < count; i++) {
+                var msg = (Message) message_store.get_item (i);
+                bool unread_start = msg.id == first_unread_message_id;
+                if (item != null && item.trailing_photos.length < MAX_PHOTOS - 1
+                        && !unread_start && !msg.has_text && msg.quote_msg_id == 0
+                        && (msg.quote_text ?? "").length == 0
+                        && !msg.has_full_message_action && !msg.is_edited
+                        && item.first.timestamp > 0 && msg.timestamp >= previous.timestamp
+                        && msg.timestamp - item.first.timestamp <= MOSAIC_SECONDS
+                        && MessageRow.same_day (item.first.timestamp, msg.timestamp)
+                        && MessageRow.same_sender (item.first, msg)
+                        && item.first.is_forwarded == msg.is_forwarded
+                        && is_mosaic_photo (msg)
+                        && (item.trailing_photos.length > 0 || is_mosaic_photo (item.first))) {
+                    item.trailing_photos += msg;
+                } else {
+                    item = new ConversationItem (msg, previous, unread_start);
+                    items.add (item);
+                }
+                previous = msg;
             }
-            return trailing;
+
+            /* Keep unchanged items bound so history loads and updates only
+               rebuild widgets where the grouping or message content changed. */
+            uint new_end = items.length;
+            uint first_item = 0;
+            while (start < old_end && first_item < new_end
+                    && items[first_item].matches ((ConversationItem) message_items.get_item (start))) {
+                start++;
+                first_item++;
+            }
+            while (old_end > start && new_end > first_item
+                    && items[new_end - 1].matches ((ConversationItem) message_items.get_item (old_end - 1))) {
+                old_end--;
+                new_end--;
+            }
+            if (start == old_end && first_item == new_end) return;
+            var replacements = new Object[new_end - first_item];
+            for (uint i = first_item; i < new_end; i++) replacements[i - first_item] = items[i];
+            message_items.splice (start, old_end - start, replacements);
+        }
+
+        private int message_item_position (int msg_id) {
+            for (uint i = 0, count = message_items.get_n_items (); i < count; i++) {
+                var item = (ConversationItem) message_items.get_item (i);
+                if (item.contains (msg_id)) return (int) i;
+            }
+            return -1;
         }
 
         private Gtk.Box build_selection_bar () {
@@ -1189,7 +1283,7 @@ namespace Dc {
             var row = find_message_row (message_listview, initial_msg_id, out top);
             if (row != null) {
                 changing_message_focus = true;
-                row.focus_selection ();
+                row.focus_selection (initial_msg_id);
                 changing_message_focus = false;
             }
         }
@@ -1455,13 +1549,13 @@ namespace Dc {
         private void collect_visible_seen_ids (Gtk.Widget widget, GLib.Array<int> ids) {
             var row = widget as MessageRow;
             if (row != null) {
-                Graphene.Point point = Graphene.Point ();
-                if (!row.get_mapped () || row.get_height () <= 0
-                        || !row.compute_point (message_scroll,
-                            Graphene.Point () { x = 0, y = 0 }, out point)
-                        || point.y + row.get_height () <= 0
-                        || point.y >= message_scroll.get_height ()) return;
                 foreach (int id in row.presented_message_ids) {
+                    var preview = row.message_preview (id);
+                    Graphene.Point point = Graphene.Point ();
+                    if (!preview.get_mapped () || preview.get_height () <= 0
+                            || !preview.compute_point (message_scroll, Graphene.Point (), out point)
+                            || point.y + preview.get_height () <= 0
+                            || point.y >= message_scroll.get_height ()) continue;
                     var msg = find_message (message_store, id);
                     if (msg != null && should_mark_message_seen (msg)
                             && !seen_in_flight.contains (id)
@@ -1576,7 +1670,7 @@ namespace Dc {
             preserve_full_message_state (old_msg, new_msg);
 
             var focused = focused_message_row ();
-            if (focused != null && focused.message_id == msg_id)
+            if (focused != null && focused.presents_message (msg_id))
                 preserve_scroll_on_focus_change ();
 
             Object[] replacements = { new_msg };
@@ -1780,9 +1874,9 @@ namespace Dc {
         }
 
         private bool scroll_to_loaded_message (int msg_id) {
-            int pos = find_message_index (message_store, msg_id);
+            int pos = message_item_position (msg_id);
             if (pos < 0) return false;
-            var msg = (Message) message_store.get_item (pos);
+            var msg = find_message (message_store, msg_id);
             msg.highlighted = true;
             /* FOCUS lands on the target; keep on_focus_widget_changed from
                treating that as Tab entering the list. */
@@ -1793,14 +1887,15 @@ namespace Dc {
                 ? Gtk.ListScrollFlags.NONE : Gtk.ListScrollFlags.FOCUS, null);
             changing_message_focus = false;
             if (restoring) {
-                anchor_message (msg_id, (uint) pos, restore_message_top);
+                anchor_message (msg_id, restore_message_top);
                 restore_message_id = 0;
-            } else if ((uint) pos + 1 == message_store.get_n_items () && !has_later_messages ()) {
+            } else if (!has_later_messages () && msg ==
+                    (Message) message_store.get_item (message_store.get_n_items () - 1)) {
                 /* Jumping to the last row is just going to the bottom. */
-                anchor_message (msg_id, (uint) pos, 0, true);
+                anchor_message (msg_id, 0, true);
                 scroll_down_btn.visible = false;
             } else {
-                anchor_message (msg_id, (uint) pos);
+                anchor_message (msg_id);
                 scroll_down_btn.visible = true;
             }
             return true;
@@ -1809,8 +1904,7 @@ namespace Dc {
         /* Explicit jumps and full model replacements need an initial row
            position after realization. Once it settles, GTK's native anchor
            owns subsequent resizing. Ordinary splices need no correction. */
-        private void anchor_message (int msg_id, uint position,
-                                     double wanted_top = double.MAX,
+        private void anchor_message (int msg_id, double wanted_top = double.MAX,
                                      bool align_bottom = false) {
             if (anchor_tick != 0) message_listview.remove_tick_callback (anchor_tick);
             goal = ViewportGoal.ANCHOR;
@@ -1826,18 +1920,31 @@ namespace Dc {
                 double current_top;
                 var row = find_message_row (
                     message_listview, msg_id, out current_top);
-                bool in_viewport = row != null
+                bool row_in_viewport = row != null
                     && current_top + row.get_height () > 0
                     && current_top < message_scroll.get_height ();
-                if (in_viewport) {
+                var preview = row != null ? row.message_preview (msg_id) : null;
+                double preview_top = current_top;
+                bool preview_in_viewport = row_in_viewport;
+                if (preview != null && preview != row) {
+                    Graphene.Point origin;
+                    if (preview.compute_point (message_scroll, Graphene.Point (), out origin)) {
+                        preview_top = origin.y;
+                        preview_in_viewport = preview_top + preview.get_height () > 0
+                            && preview_top < message_scroll.get_height ();
+                    }
+                }
+                if (preview_in_viewport) {
                     var msg = find_message (message_store, msg_id);
                     if (msg != null && msg.highlighted) {
                         msg.highlighted = false;
-                        row.highlight ();
+                        row.highlight (msg_id);
                     }
                 }
                 if (row == null) {
                     /* Not realized yet (or recycled away): re-request. */
+                    int position = message_item_position (msg_id);
+                    if (position < 0) return end_anchor ();
                     message_listview.scroll_to (
                         position, Gtk.ListScrollFlags.NONE, null);
                     stable_frames = 0;
@@ -1855,9 +1962,11 @@ namespace Dc {
                        would anchor the jump to the pre-jump position and
                        snap the viewport straight back. Wait until the row
                        is actually inside the viewport. */
-                    if (in_viewport) {
-                        want = current_top;
+                    if (row_in_viewport) {
+                        want = preview_in_viewport ? current_top : current_top - preview_top;
                     } else {
+                        int position = message_item_position (msg_id);
+                        if (position < 0) return end_anchor ();
                         message_listview.scroll_to (
                             position, Gtk.ListScrollFlags.NONE, null);
                         stable_frames = 0;
@@ -1973,8 +2082,7 @@ namespace Dc {
                 messages_stale = false;
                 loading_chat = false;
                 if (messages.length > 0) {
-                    int unread_pos = find_message_index (
-                        message_store, first_unread_message_id);
+                    int unread_pos = message_item_position (first_unread_message_id);
                     if (pending_scroll_message_id != 0) {
                         goal = ViewportGoal.FREE;
                     } else if (snapshot_unread && !unread_scroll_cancelled && unread_pos >= 0) {
@@ -1984,12 +2092,12 @@ namespace Dc {
                         last_focus_message_id = first_unread_message_id;
                         message_listview.scroll_to ((uint) unread_pos, Gtk.ListScrollFlags.NONE, null);
                         /* Leave room above the message for its separator. */
-                        anchor_message (first_unread_message_id, (uint) unread_pos, 48);
+                        anchor_message (first_unread_message_id, 48);
                     } else if (!preserve_scroll || was_near_bottom) {
                         scroll_to_bottom ();
                     } else {
-                        int pos = find_message_index (message_store, previous_id);
-                        if (pos >= 0) anchor_message (previous_id, (uint) pos, previous_top);
+                        if (message_item_position (previous_id) >= 0)
+                            anchor_message (previous_id, previous_top);
                     }
                 }
 
@@ -2265,7 +2373,7 @@ namespace Dc {
                    target, nor serve as a viewport-restoration anchor. */
                 if (!row.get_mapped () || row.get_height () <= 0) return null;
                 Graphene.Point point = Graphene.Point ();
-                if ((message_id != 0 && row.message_id != message_id)
+                if ((message_id != 0 && !row.presents_message (message_id))
                         || !row.compute_point (message_scroll,
                             Graphene.Point () { x = 0, y = 0 }, out point))
                     return null;
@@ -2422,7 +2530,7 @@ namespace Dc {
             }
             goal_generation++;
             goal = ViewportGoal.BOTTOM;
-            uint n = message_store.get_n_items ();
+            uint n = message_items.get_n_items ();
             if (n > 0) {
                 message_listview.scroll_to (n - 1, Gtk.ListScrollFlags.NONE, null);
             }
@@ -2764,7 +2872,7 @@ namespace Dc {
                 }
             }
             var focused_row = find_message_row_in (item);
-            if (focused_row != null) last_focus_message_id = focused_row.message_id;
+            if (focused_row != null) last_focus_message_id = focused_row.message_id_at (focus);
             if (selection_mode && focus == item) {
                 var row = find_message_row_in (item);
                 if (row != null) row.focus_selection ();
@@ -2806,7 +2914,7 @@ namespace Dc {
                  c = c.get_next_sibling ()) {
                 if (!item_on_screen (c, out y)) continue;
                 var row = find_message_row_in (c);
-                if (row != null && row.message_id == last_focus_message_id) return c;
+                if (row != null && row.presents_message (last_focus_message_id)) return c;
                 if (y > best_y) {
                     best = c;
                     best_y = y;
@@ -2824,7 +2932,7 @@ namespace Dc {
         private void keep_focus_after_removal () {
             var row = focused_message_row ();
             if (row == null) return;
-            int id = row.message_id;
+            int id = row.message_id_at (window.focus_widget);
             /* The models are mid-update, so the neighbour comes from the
                widget tree, whose children keep the item order. */
             var above = message_list_item_of (row)?.get_prev_sibling ();
@@ -2833,11 +2941,11 @@ namespace Dc {
             uint generation = goal_generation;
             Idle.add (() => {
                 if (closed || generation != goal_generation) return Source.REMOVE;
-                int pos = find_message_index (message_store, id);
-                if (pos < 0) pos = find_message_index (message_store, neighbour_id);
+                int pos = message_item_position (id);
+                if (pos < 0) pos = message_item_position (neighbour_id);
                 var current = focused_message_row ();
-                if (pos < 0 || (current != null && current.message_id
-                        == ((Message) message_store.get_item (pos)).id)) {
+                var target = pos >= 0 ? (ConversationItem) message_items.get_item (pos) : null;
+                if (target == null || (current != null && target.contains (current.message_id))) {
                     return Source.REMOVE;
                 }
                 changing_message_focus = true;
@@ -2868,12 +2976,15 @@ namespace Dc {
             return null;
         }
 
-        private MessageRow? pick_message_row (double x, double y) {
-            var w = message_listview.pick (x, y, Gtk.PickFlags.DEFAULT);
+        private MessageRow? pick_message_row (double x, double y, out int id) {
+            var picked = message_listview.pick (x, y, Gtk.PickFlags.DEFAULT);
+            var w = picked;
             while (w != null && !(w is MessageRow)) {
                 w = w.get_parent ();
             }
-            return w as MessageRow;
+            var row = w as MessageRow;
+            id = row != null ? row.message_id_at (picked) : 0;
+            return row;
         }
 
         /* True when any widget between the picked one and its MessageRow
@@ -3116,6 +3227,7 @@ namespace Dc {
                if an already-running async RPC briefly keeps this view alive. */
             message_listview.set_model (null);
             message_listview.set_factory (null);
+            message_items.remove_all ();
             message_store.remove_all ();
             all_msg_ids = null;
             mention_roster = null;

@@ -262,7 +262,8 @@ namespace Dc {
      */
     public class MessageRow : Gtk.Box {
         private string? action_text;
-        private Gtk.CheckButton? selection_check;
+        private Gtk.CheckButton[] selection_checks = {};
+        private Gtk.Widget[] photo_previews = {};
 
         public static MessageStyle style = MessageStyle.BUBBLES;
         public static bool animate_stickers = true;
@@ -273,6 +274,7 @@ namespace Dc {
         private const int ALIGN_CENTER = 2;
         private const string ACTION_DATA = "parla-message-row-action";
         private const string MESSAGE_DATA = "parla-message-row-message";
+        private const string PHOTO_ID = "parla-mosaic-photo-id";
         private const string TASK_RAW_DATA = "parla-message-row-task-raw";
         private const string TASK_INDEX_DATA = "parla-message-row-task-index";
         private const string PROFILE_CONTACT_ID = "parla-profile-contact-id";
@@ -321,17 +323,22 @@ namespace Dc {
         public signal void checkbox_toggle_requested (int msg_id, string new_text);
         public signal void contact_profile_requested (int contact_id, string? address);
 
-        public void highlight () {
+        public void highlight (int id = 0) {
             this.add_css_class ("message-new");
             clear_highlight_later (this);
+            var preview = message_preview (id);
+            if (preview != this) {
+                preview.add_css_class ("message-new");
+                clear_highlight_later (preview);
+            }
         }
 
-        private static void clear_highlight_later (MessageRow row) {
-            WeakRef row_ref = WeakRef (row);
+        private static void clear_highlight_later (Gtk.Widget widget) {
+            WeakRef widget_ref = WeakRef (widget);
             Timeout.add (2000, () => {
-                var live_row = row_ref.get () as MessageRow;
-                if (live_row != null) {
-                    live_row.remove_css_class ("message-new");
+                var live_widget = widget_ref.get () as Gtk.Widget;
+                if (live_widget != null) {
+                    live_widget.remove_css_class ("message-new");
                 }
                 return Source.REMOVE;
             });
@@ -387,8 +394,7 @@ namespace Dc {
         }
 
         public MessageRow (Message msg, Message? prev = null,
-                           GLib.GenericArray<Message>? trailing_images = null,
-                           bool is_image_continuation = false,
+                           Message[]? trailing_photos = null,
                            BubbleAvatarDisplay avatar_display =
                                BubbleAvatarDisplay.NONE,
                            bool avatar_scope_enabled = false,
@@ -400,9 +406,8 @@ namespace Dc {
             this.message_id = msg.id;
             this.is_outgoing = msg.is_outgoing;
             int[] presented_ids = { msg.id };
-            if (trailing_images != null) {
-                for (uint i = 0; i < trailing_images.length; i++)
-                    presented_ids += trailing_images[i].id;
+            if (trailing_photos != null) {
+                foreach (var photo in trailing_photos) presented_ids += photo.id;
             }
             presented_message_ids = presented_ids;
             this.mention_roster = mention_roster;
@@ -413,12 +418,12 @@ namespace Dc {
             hexpand = true;
             halign = Gtk.Align.FILL;
 
-            if (style == MessageStyle.IRC && is_image_continuation) {
-                build_irc_row (msg, trailing_images, true);
-                return;
+            if (presented_message_ids.length == 1) {
+                var check = build_selection_checkbox (msg);
+                check.valign = Gtk.Align.CENTER;
+                check.margin_end = 6;
+                this.append (check);
             }
-
-            append_selection_checkbox (msg);
 
             /* Info messages (system notifications) get centered styling */
             if (msg.is_info) {
@@ -428,14 +433,14 @@ namespace Dc {
 
             switch (style) {
             case MessageStyle.IRC:
-                build_irc_row (msg, trailing_images, false);
+                build_irc_row (msg, trailing_photos);
                 break;
             case MessageStyle.WORKSPACE:
-                build_workspace_row (msg, prev);
+                build_workspace_row (msg, prev, trailing_photos);
                 break;
             default:
                 build_bubble_row (msg, avatar_display, avatar_scope_enabled,
-                                  show_sender_name);
+                                  show_sender_name, trailing_photos);
                 break;
             }
         }
@@ -449,7 +454,7 @@ namespace Dc {
         private void append_content (Gtk.Box box, Message msg,
                                      int quote_width, int quote_lines,
                                      bool irc,
-                                     GLib.GenericArray<Message>? trailing,
+                                     Message[]? trailing,
                                      int text_width) {
             if (msg.is_forwarded) {
                 box.append (build_forwarded_indicator (msg));
@@ -457,7 +462,10 @@ namespace Dc {
             if (msg.quote_text != null && msg.quote_text.length > 0) {
                 box.append (build_quote_block (msg, quote_width, quote_lines));
             }
-            append_attachment (box, msg, irc, trailing);
+            if (trailing != null && trailing.length > 0)
+                box.append (build_photo_mosaic (msg, trailing));
+            else
+                append_attachment (box, msg, irc);
             if (action_text != null || (msg.text != null && msg.text.length > 0)) {
                 box.append (build_text_widget (msg, text_width));
             }
@@ -498,7 +506,7 @@ namespace Dc {
         private void build_bubble_row (Message msg,
                                        BubbleAvatarDisplay avatar_display,
                                        bool avatar_scope_enabled,
-                                       bool show_sender_name) {
+                                       bool show_sender_name, Message[]? trailing_photos) {
             bool outgoing = msg.is_outgoing;
             bool show_avatar = should_show_bubble_avatar (
                 msg, avatar_display, avatar_scope_enabled);
@@ -536,29 +544,29 @@ namespace Dc {
                 }
             }
 
-            append_content (bubble, msg, 40, 2, false, null, 50);
+            append_content (bubble, msg, 40, 2, false, trailing_photos, 50);
 
             /* Timestamp + delivery/read tick + pin indicator */
             var footer = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 4);
             footer.halign = Gtk.Align.END;
-            if (msg.is_edited) {
+            if (msg.is_edited && photo_previews.length == 0) {
                 footer.append (build_edited_indicator (_("Edited")));
             }
             var time_lbl = new Gtk.Label (format_timestamp (msg.timestamp));
             time_lbl.add_css_class ("message-time");
             footer.append (time_lbl);
 
-            if (outgoing) {
+            if (outgoing && photo_previews.length == 0) {
                 var tick = build_tick_indicator (msg);
                 if (tick != null) footer.append (tick);
             }
-            footer.append (build_pin_indicator (msg));
+            if (photo_previews.length == 0) footer.append (build_pin_indicator (msg));
             bubble.append (footer);
 
             /* Reactions */
-            var reactions_box = build_reactions_box (msg);
-            if (reactions_box != null) {
-                bubble.append (reactions_box);
+            if (photo_previews.length == 0) {
+                var reactions_box = build_reactions_box (msg);
+                if (reactions_box != null) bubble.append (reactions_box);
             }
 
             /* Alignment: outgoing right, incoming left */
@@ -581,19 +589,7 @@ namespace Dc {
             }
         }
 
-        private void build_irc_row (Message msg,
-                                    GLib.GenericArray<Message>? trailing_images,
-                                    bool is_image_continuation) {
-            /* Continuation rows in an image strip render as zero-height
-               so the leading row of the strip owns all the vertical space. */
-            if (is_image_continuation) {
-                this.add_css_class ("message-irc");
-                this.add_css_class ("message-irc-continuation");
-                this.height_request = 0;
-                this.visible = false;
-                return;
-            }
-
+        private void build_irc_row (Message msg, Message[]? trailing_photos) {
             this.margin_start = 8;
             this.margin_end = 8;
             this.spacing = 6;
@@ -623,20 +619,19 @@ namespace Dc {
 
             var body = new Gtk.Box (Gtk.Orientation.VERTICAL, 1);
             body.hexpand = true;
-            append_content (body, msg, 60, 1, true, trailing_images, -1);
-            var reactions_box = build_reactions_box (msg);
-            if (reactions_box != null) {
-                body.append (reactions_box);
-            }
+            append_content (body, msg, 60, 1, true, trailing_photos, -1);
             this.append (body);
-
-            append_meta_indicators (this, msg);
+            if (photo_previews.length == 0) {
+                var reactions_box = build_reactions_box (msg);
+                if (reactions_box != null) body.append (reactions_box);
+                append_meta_indicators (this, msg);
+            }
         }
 
         /* Workspace style: avatar on the left, bold sender name with a small
            timestamp on top, the message below. Consecutive messages from the
            same sender within five minutes drop the avatar and header. */
-        private void build_workspace_row (Message msg, Message? prev) {
+        private void build_workspace_row (Message msg, Message? prev, Message[]? trailing_photos) {
             this.add_css_class ("message-workspace");
             flag_self_mention (msg);
             this.margin_start = 4;
@@ -675,13 +670,13 @@ namespace Dc {
                 header.append (time_lbl);
                 body.append (header);
             }
-            append_content (body, msg, 60, 1, false, null, -1);
-            var reactions_box = build_reactions_box (msg);
-            if (reactions_box != null) {
-                body.append (reactions_box);
-            }
+            append_content (body, msg, 60, 1, false, trailing_photos, -1);
             content.append (body);
-            append_meta_indicators (content, msg, Gtk.Align.END);
+            if (photo_previews.length == 0) {
+                var reactions_box = build_reactions_box (msg);
+                if (reactions_box != null) body.append (reactions_box);
+                append_meta_indicators (content, msg, Gtk.Align.END);
+            }
 
             /* The hover action bar floats over the top-right corner: it only
                occupies space in the overlay, never in the row layout. Real
@@ -756,12 +751,10 @@ namespace Dc {
             if (action != null) row.action_requested (action, button);
         }
 
-        private void append_selection_checkbox (Message msg) {
+        private Gtk.CheckButton build_selection_checkbox (Message msg) {
             var check = new Gtk.CheckButton ();
-            selection_check = check;
+            selection_checks += check;
             check.add_css_class ("message-select-check");
-            check.valign = Gtk.Align.CENTER;
-            check.margin_end = 6;
             msg.bind_property ("selection-visible", check, "visible",
                                BindingFlags.SYNC_CREATE);
             msg.bind_property ("selected", check, "active",
@@ -775,11 +768,37 @@ namespace Dc {
 #endif
             Signal.connect_object (check, "toggled",
                 (Callback) on_selection_toggled, this, (ConnectFlags) 0);
-            this.append (check);
+            return check;
         }
 
-        public void focus_selection () {
-            if (selection_check != null) selection_check.grab_focus ();
+        public void focus_selection (int id = 0) {
+            int index = id == 0 ? 0 : presented_message_index (id);
+            if (index >= 0 && index < selection_checks.length)
+                selection_checks[index].grab_focus ();
+        }
+
+        private int presented_message_index (int id) {
+            for (int i = 0; i < presented_message_ids.length; i++) {
+                if (presented_message_ids[i] == id) return i;
+            }
+            return -1;
+        }
+
+        internal bool presents_message (int id) {
+            return presented_message_index (id) >= 0;
+        }
+
+        internal Gtk.Widget message_preview (int id) {
+            int index = presented_message_index (id);
+            return index >= 0 && index < photo_previews.length ? photo_previews[index] : this;
+        }
+
+        internal int message_id_at (Gtk.Widget? widget) {
+            for (var w = widget; w != null && w != this; w = w.get_parent ()) {
+                int id = w.get_data<int> (PHOTO_ID);
+                if (id > 0) return id;
+            }
+            return message_id;
         }
 
         private static void on_selection_toggled (Gtk.CheckButton check,
@@ -790,8 +809,7 @@ namespace Dc {
             row.selection_toggled (msg.id, check.active);
         }
 
-        private void append_attachment (Gtk.Box box, Message msg, bool irc,
-                                        GLib.GenericArray<Message>? trailing_images = null) {
+        private void append_attachment (Gtk.Box box, Message msg, bool irc) {
             if (!msg.has_file) return;
             if (msg.is_vcard ()) {
                 var preview = new VcardPreview (msg.vcard_contact, msg.display_file_name ());
@@ -809,8 +827,7 @@ namespace Dc {
             }
             if (msg.has_local_file
                 && (msg.is_sticker_file () || msg.is_image_file ())) {
-                if (irc) append_irc_images (box, msg, trailing_images);
-                else append_bubble_image (box, msg);
+                append_image (box, msg, irc);
                 return;
             }
             if (msg.is_video_file ()) {
@@ -973,45 +990,80 @@ namespace Dc {
             row.contact_profile_requested (contact_id, address);
         }
 
-        private void append_bubble_image (Gtk.Box bubble, Message msg) {
+        private void append_image (Gtk.Box box, Message msg, bool irc) {
             var image = msg.is_sticker_file ()
                 ? load_sticker (msg.file_path, msg.is_video_sticker_file ())
-                : load_picture (msg.file_path, 400, 400, 260, 0);
+                : irc ? load_picture (msg.file_path, 260, 200, 0, 180)
+                      : load_picture (msg.file_path, 400, 400, 260, 0);
             if (image == null) image = build_file_indicator (msg);
             FileDragSource.attach (image, msg, account_id);
-            bubble.append (image);
+            if (irc) image.add_css_class ("message-image-irc");
+            box.append (image);
         }
 
-        private void append_irc_images (Gtk.Box body, Message msg,
-                                        GLib.GenericArray<Message>? trailing_images) {
-            var strip = new Gtk.Box (Gtk.Orientation.HORIZONTAL,
-                trailing_images != null && trailing_images.length > 0 ? 4 : 0);
-            strip.halign = Gtk.Align.START;
-            append_irc_image (strip, msg);
-            if (trailing_images != null) {
-                for (uint i = 0; i < trailing_images.length; i++) {
-                    append_irc_image (strip, trailing_images[i]);
+        private Gtk.Widget build_photo_mosaic (Message first, Message[] trailing) {
+            const int WIDTH = 420;
+            const int GAP = 4;
+            int count = 1 + trailing.length;
+            int columns = count == 4 ? 2 : int.min (count, 3);
+            var mosaic = new Gtk.Box (Gtk.Orientation.VERTICAL, GAP);
+            mosaic.add_css_class ("photo-mosaic");
+            mosaic.halign = Gtk.Align.START;
+            for (int i = 0; i < count;) {
+                int row_columns = int.min (columns, count - i);
+                int width = (WIDTH - GAP * (row_columns - 1)) / row_columns;
+                var line = new Gtk.Box (Gtk.Orientation.HORIZONTAL, GAP);
+                line.homogeneous = true;
+                mosaic.append (line);
+                for (int j = 0; j < row_columns; j++, i++) {
+                    var msg = i == 0 ? first : trailing[i - 1];
+                    line.append (build_mosaic_tile (msg, width, count == 2 ? 156 : 132));
                 }
             }
-            body.append (strip);
+            return mosaic;
         }
 
-        private void append_irc_image (Gtk.Box strip, Message m) {
-            var picture = m.is_sticker_file ()
-                ? load_sticker (m.file_path, m.is_video_sticker_file ())
-                : load_picture (m.file_path, 260, 200, 0, 180);
-            if (picture != null) {
-                FileDragSource.attach (picture, m, account_id);
-                picture.add_css_class ("message-image-irc");
-                picture.halign = Gtk.Align.START;
-                picture.valign = Gtk.Align.START;
-                strip.append (picture);
-            } else {
-                var fi = new Gtk.Label (m.display_file_name ("image"));
-                FileDragSource.attach (fi, m, account_id);
-                fi.add_css_class ("dim-label");
-                strip.append (fi);
+        private Gtk.Widget build_mosaic_tile (Message msg, int width, int height) {
+            var tile = new Gtk.Box (Gtk.Orientation.VERTICAL, 0);
+            tile.set_data<int> (PHOTO_ID, msg.id);
+            var preview = load_picture (msg.file_path, width, height, 0, 0,
+                                        "message-image", Gtk.ContentFit.COVER);
+            if (preview == null) {
+                var fallback = new ScaledPreviewFrame (width, height, "message-image");
+                var label = new Gtk.Label (msg.display_file_name (_("Photo")));
+                label.ellipsize = Pango.EllipsizeMode.MIDDLE;
+                label.add_css_class ("dim-label");
+                fallback.child = label;
+                preview = fallback;
             }
+            preview.halign = Gtk.Align.FILL;
+            preview.valign = Gtk.Align.FILL;
+            preview.focusable = true;
+            preview.add_css_class ("photo-mosaic-preview");
+#if A11Y
+            preview.update_property (Gtk.AccessibleProperty.LABEL, accessible_summary (msg), -1);
+#endif
+            photo_previews += preview;
+            FileDragSource.attach (preview, msg, account_id);
+
+            var check = build_selection_checkbox (msg);
+            check.add_css_class ("photo-mosaic-check");
+            check.valign = Gtk.Align.START;
+            check.halign = Gtk.Align.START;
+            var overlay = new Gtk.Overlay ();
+            overlay.child = preview;
+            overlay.add_overlay (check);
+            tile.append (overlay);
+
+            var meta = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 4);
+            var reactions = build_reactions_box (msg);
+            if (reactions != null) {
+                reactions.hexpand = true;
+                meta.append (reactions);
+            }
+            append_meta_indicators (meta, msg);
+            tile.append (meta);
+            return tile;
         }
 
         private const int STICKER_MAX = 200;
@@ -1087,8 +1139,9 @@ namespace Dc {
         /** Configure a preview picture to fill its frame and wrap it in a
             top-left-aligned ScaledPreviewFrame of the given natural size. */
         private static ScaledPreviewFrame framed_preview (Gtk.Picture picture,
-                                                          int w, int h, string css) {
-            picture.content_fit = Gtk.ContentFit.CONTAIN;
+                                                          int w, int h, string css,
+                                                          Gtk.ContentFit fit = Gtk.ContentFit.CONTAIN) {
+            picture.content_fit = fit;
             picture.can_shrink = true;
             picture.halign = Gtk.Align.FILL;
             picture.valign = Gtk.Align.FILL;
@@ -1113,8 +1166,8 @@ namespace Dc {
         private static Gtk.Widget? load_picture (string path,
                                                   int max_w, int max_h,
                                                   int min_w, int min_h,
-                                                  string css_class
-                                                      = "message-image") {
+                                                  string css_class = "message-image",
+                                                  Gtk.ContentFit fit = Gtk.ContentFit.CONTAIN) {
             try {
                 var anim = PixbufAnimationCompat.load (path);
                 int dw = PixbufAnimationCompat.get_width (anim);
@@ -1122,18 +1175,25 @@ namespace Dc {
                 if (dw <= 0 || dh <= 0) {
                     return null;
                 }
-                fit_size (ref dw, ref dh, max_w, max_h, min_w, min_h);
+                if (fit == Gtk.ContentFit.COVER) {
+                    dw = max_w;
+                    dh = max_h;
+                } else {
+                    fit_size (ref dw, ref dh, max_w, max_h, min_w, min_h);
+                }
 
                 var picture = new Gtk.Picture ();
                 if (PixbufAnimationCompat.is_static_image (anim)) {
+                    int max_px = int.max (dw, dh);
+                    if (fit == Gtk.ContentFit.COVER) max_px *= 2;
                     picture.paintable = texture_from_pixbuf (
-                        scaled_frame_from_animation (anim, int.max (dw, dh)));
+                        scaled_frame_from_animation (anim, max_px));
                 } else {
                     var animation = new ImageAnimation (picture, anim, true);
                     picture.set_data<ImageAnimation> (
                         "parla-image-animation", animation);
                 }
-                return framed_preview (picture, dw, dh, css_class);
+                return framed_preview (picture, dw, dh, css_class, fit);
             } catch (Error e) {
                 stderr.printf ("  -> Image load failed: %s\n", e.message);
                 return null;
@@ -2319,7 +2379,7 @@ namespace Dc {
          * list row: sender, date and time, delivery state, flags and the
          * content. Screen readers announce it when the row takes focus.
          */
-        internal static string accessible_summary (Message msg) {
+        internal static string accessible_summary (Message msg, int photo_count = 1) {
             var sb = new StringBuilder ();
             sb.append (msg.is_info ? _("Info") : effective_sender_name (msg));
             string? action = msg.get_action_text (
@@ -2345,7 +2405,9 @@ namespace Dc {
                 sb.append (_(", replying to "))
                   .append (msg.quote_sender_name ?? _("a message"));
             }
-            string? attachment = attachment_summary (msg);
+            string? attachment = photo_count > 1
+                ? ngettext ("%d photo", "%d photos", photo_count).printf (photo_count)
+                : attachment_summary (msg);
             if (attachment != null) sb.append (": ").append (attachment);
             if (action == null) {
                 if (msg.has_text) {

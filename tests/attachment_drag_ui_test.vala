@@ -50,7 +50,7 @@ private async void check_attachment_drags (string folder) throws Error {
             msg.id = 42;
             msg.file_path = file_path;
             msg.file_name = Path.get_basename (file_path);
-            var row = new MessageRow (msg, null, null, false, BubbleAvatarDisplay.NONE,
+            var row = new MessageRow (msg, null, null, BubbleAvatarDisplay.NONE,
                 false, true, null, null, 7);
             var sources = new GenericArray<Gtk.DragSource> ();
             collect_file_drags (row, sources);
@@ -60,8 +60,6 @@ private async void check_attachment_drags (string folder) throws Error {
             assert (sources[0].prepare (0, 0) == null);
         }
     }
-    // Grouped IRC images must each export their own attachment.
-    MessageRow.style = MessageStyle.IRC;
     var first = new Message ();
     first.id = 51;
     first.file_path = image_path;
@@ -69,23 +67,31 @@ private async void check_attachment_drags (string folder) throws Error {
     second.id = 52;
     second.view_type = "Image";
     second.file_path = path;
-    var trailing = new GenericArray<Message> ();
-    trailing.add (second);
-    var row = new MessageRow (first, null, trailing, false, BubbleAvatarDisplay.NONE,
-        false, true, null, null, 7);
-    var sources = new GenericArray<Gtk.DragSource> ();
-    collect_file_drags (row, sources);
-    assert (sources.length == 2);
-    yield check_exported_file (sources[0], image_path, 51);
-    yield check_exported_file (sources[1], path, 52);
-    FileUtils.unlink (path);
-    assert (sources[1].prepare (0, 0) == null);
+    // Mosaic tiles must each export their own attachment in every style.
+    foreach (var style in new MessageStyle[] {
+            MessageStyle.BUBBLES, MessageStyle.IRC, MessageStyle.WORKSPACE }) {
+        MessageRow.style = style;
+        var row = new MessageRow (first, null, { second }, BubbleAvatarDisplay.NONE,
+            false, true, null, null, 7);
+        var sources = new GenericArray<Gtk.DragSource> ();
+        collect_file_drags (row, sources);
+        assert (sources.length == 2);
+        yield check_exported_file (sources[0], image_path, 51);
+        yield check_exported_file (sources[1], path, 52);
+        second.selection_visible = true;
+        assert (sources[1].prepare (0, 0) == null);
+        second.selection_visible = false;
+        FileUtils.unlink (path);
+        assert (sources[1].prepare (0, 0) == null);
+        FileUtils.set_contents (path, "attachment contents");
+    }
     var missing = new Message ();
     missing.file_name = "not-downloaded.txt";
     var missing_row = new MessageRow (missing);
-    sources = new GenericArray<Gtk.DragSource> ();
+    var sources = new GenericArray<Gtk.DragSource> ();
     collect_file_drags (missing_row, sources);
     assert (sources.length == 0);
+    FileUtils.unlink (path);
     FileUtils.unlink (image_path);
 }
 
@@ -115,6 +121,81 @@ private ChatRow? forward_chat_row (Gtk.Widget widget, int chat_id) {
         if (row != null) return row;
     }
     return null;
+}
+
+private async void check_photo_mosaics (ConversationView view, string path) {
+    var list = (Gtk.ListView) search_widget (view, typeof (Gtk.ListView), "conversation-messages");
+    var store = view.messages;
+    store.remove_all ();
+
+    var first = new Message () {
+        id = 100, timestamp = 1700000000, is_outgoing = true,
+        file_path = path, view_type = "Image", text = "Batch caption"
+    };
+    for (int i = 0; i < 7; i++) {
+        var photo = first.dup ();
+        photo.id += i;
+        photo.timestamp += i;
+        if (i > 0) photo.text = null;
+        store.append (photo);
+        assert (list.model.get_n_items () == (i < 6 ? 1 : 2));
+    }
+
+    // The total time from the first photo bounds the mosaic.
+    var photo = first.dup ();
+    photo.text = null;
+    photo.id = 107;
+    photo.timestamp += 15;
+    store.append (photo);
+    assert (list.model.get_n_items () == 2);
+    photo = photo.dup ();
+    photo.id++;
+    photo.timestamp += 2;
+    store.append (photo);
+    assert (list.model.get_n_items () == 3);
+
+    var sticker = new Message () {
+        id = 109, timestamp = photo.timestamp, is_outgoing = true,
+        file_path = path, view_type = "Sticker"
+    };
+    store.append (sticker);
+    photo = photo.dup ();
+    photo.id = 110;
+    store.append (photo);
+    assert (list.model.get_n_items () == 5);
+    store.append (new Message () { id = 111, timestamp = photo.timestamp,
+        is_outgoing = true, text = "Between photos" });
+    photo = photo.dup ();
+    photo.id = 112;
+    store.append (photo);
+    assert (list.model.get_n_items () == 7);
+    store.append (new Message () { id = 113, timestamp = photo.timestamp,
+        is_outgoing = true, file_name = "document.pdf", view_type = "File" });
+    photo = photo.dup ();
+    photo.id = 114;
+    store.append (photo);
+    assert (list.model.get_n_items () == 9);
+
+    // A reply or search can jump directly to a photo in a second grid row.
+    view.scroll_to_message (105);
+    yield nap (300);
+    var row = search_widget (list, typeof (MessageRow)) as MessageRow;
+    assert (row != null && row.message_id == 100 && row.presented_message_ids.length == 6);
+    var first_preview = row.message_preview (100);
+    var right_preview = row.message_preview (101);
+    var lower_preview = row.message_preview (105);
+    Graphene.Rect first_tile, right_tile, lower_tile;
+    assert (first_preview.compute_bounds (row, out first_tile));
+    assert (right_preview.compute_bounds (row, out right_tile));
+    assert (lower_preview.compute_bounds (row, out lower_tile));
+    assert (first_tile.size.width > 0 && right_tile.origin.x > first_tile.origin.x);
+    assert (lower_tile.origin.y > first_tile.origin.y);
+    assert (row.message_id_at (lower_preview) == 105);
+    assert (lower_preview.has_css_class ("message-new"));
+
+    // Deleting an intervening text lets the photos on both sides regroup.
+    store.remove (find_message_index (store, 111));
+    assert (list.model.get_n_items () == 7);
 }
 
 private async void check_forward_drop (Dc.Application app, Dc.Window window) {
@@ -201,6 +282,8 @@ private async void check_forward_drop (Dc.Application app, Dc.Window window) {
         assert (local.temporary);
         local = null;
         assert (!FileUtils.test (path, FileTest.EXISTS));
+        view.set_contact_request (false);
+        yield check_photo_mosaics (view, Environment.get_variable ("PARLA_TEST_IMAGE"));
     } catch (Error e) {
         error ("Forward drop: %s", e.message);
     }
@@ -219,6 +302,6 @@ public int run_forward_drop_ui_test () {
     var loop = new MainLoop ();
     check_forward_drop.begin (app, window, () => { loop.quit (); });
     loop.run ();
-    stdout.printf ("Forward drops: destination, account, caption, rejection, failure and drafts passed.\n");
+    stdout.printf ("Forward drops and photo mosaic layout passed.\n");
     return 0;
 }
