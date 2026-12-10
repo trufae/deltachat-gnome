@@ -145,7 +145,7 @@ private int fake_core (string mode) throws Error {
                 pinned[(int) args.get_int_element (0)] ? "true" : "false"); break;
         case "set_chat_visibility": pinned[(int) args.get_int_element (0)] = args.get_string_element (2) == "Pinned"; break;
         case "get_message_ids":
-            result = "[42]";
+            result = "[42,45]";
             if (mode == "terminal") {
                 var ids = new Json.Array ();
                 if (args.get_int_element (1) == 10) foreach (int id in new int[] {41, 42, 44}) {
@@ -163,7 +163,10 @@ private int fake_core (string mode) throws Error {
                 history_reads[account] = history_reads[account] + 1;
                 result = "{\"42\":{\"kind\":\"message\",\"id\":42,\"chatId\":10,\"timestamp\":1699917200,\"state\":%d,\"text\":\"Account %d history\\n  second line\",\"sender\":{\"id\":2,\"displayName\":\"Alice\"}},\"44\":{\"kind\":\"message\",\"id\":44,\"chatId\":10,\"timestamp\":1700000000,\"state\":%d,\"text\":\"My own text\",\"sender\":{\"id\":1,\"displayName\":\"Me\"}}}".printf (seen[account] ? 16 : 10, account, history_reads[account] == 1 ? 20 : 26);
             }
-            else result = "{\"42\":{\"kind\":\"message\",\"id\":42,\"chatId\":10,\"text\":\"Shared history\",\"sender\":{\"displayName\":\"Alice\"}}}";
+            else result = """{
+                "42":{"kind":"message","id":42,"chatId":10,"text":"Shared history","sender":{"displayName":"Alice"}},
+                "45":{"kind":"message","id":45,"chatId":10,"text":"/me waves hello","sender":{"displayName":"Alice"}}
+            }""";
             var parsed_messages = new Json.Parser ();
             parsed_messages.load_from_data (result);
             var map = parsed_messages.get_root ().get_object ();

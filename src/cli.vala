@@ -111,9 +111,14 @@ private async void command (CoreSession core, string line) throws Error {
         int[] ids = {};
         for (int i = int.max (0, count - 50); i < count; i++)
             ids += (int) entries.get_int_element (i);
-        foreach (var msg in yield rpc.get_parsed_messages (ids))
-            stdout.printf ("%d\t%s\t%s: %s\n", msg.id, format_date_time (msg.timestamp),
-                msg.sender_name ?? msg.sender_address ?? "", msg.text ?? msg.file_name ?? "");
+        foreach (var msg in yield rpc.get_parsed_messages (ids)) {
+            string sender = msg.sender_name ?? msg.sender_address ?? "";
+            string? action = msg.get_action_text ();
+            string display_text = action != null
+                ? "* " + (sender == "" ? "?" : sender) + " " + action
+                : sender + ": " + (msg.text ?? msg.file_name ?? "");
+            stdout.printf ("%d\t%s\t%s\n", msg.id, format_date_time (msg.timestamp), display_text);
+        }
         return;
     case "send":
         string[] parts = arg.split (" ", 2);

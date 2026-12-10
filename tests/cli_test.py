@@ -40,11 +40,12 @@ with tempfile.TemporaryDirectory(prefix="parla-cli-") as folder:
                           timeout=5).returncode == 0
     text = "hello \"world\" \\ café " + "x" * 12000
     output = run("settings\naccounts\nchats\nmessages 10\nsend 10 " + text +
-                 '\nrpc test_echo ["quoted text", 42]\naccount 1\nquit\n')
+                 '\nsend 10 /me waves back\nrpc test_echo ["quoted text", 42]\naccount 1\nquit\n')
     assert "account 2" in output and "Account 1" in output, output
     assert str(store) in output and "Startup updates: false" in output, output
     assert "10\tShared chat\t2 unread" in output, output
     assert "Alice: Shared history" in output and "Sent 43" in output, output
+    assert "\t* Alice waves hello\n" in output, output
     assert '["quoted text",42]' in output, output
     lines = log.read_text(encoding="utf-8").splitlines()
     assert lines[0] == str(store) and lines[-1] == "EOF", lines
@@ -52,8 +53,9 @@ with tempfile.TemporaryDirectory(prefix="parla-cli-") as folder:
     assert [c["params"] for c in calls if c["method"] == "select_account"] == [[2], [1]]
     downloads = [c["params"] for c in calls if c["method"] == "batch_set_config"]
     assert downloads == [[1, {"download_limit": "262144"}], [2, {"download_limit": "262144"}]] * 2
-    sent = next(c["params"] for c in calls if c["method"] == "send_msg")
-    assert sent[0:2] == [2, 10] and sent[2]["text"] == text, sent
+    sent = [c["params"] for c in calls if c["method"] == "send_msg"]
+    assert [params[:2] for params in sent] == [[2, 10], [2, 10]], sent
+    assert [params[2]["text"] for params in sent] == [text, "/me waves back"], sent
     assert settings.read_text(encoding="utf-8") == original  # Reading never rewrites GUI preferences.
 
     output = run("/offline\naccount 1\nchats\n/online\nquit\n")
@@ -125,10 +127,11 @@ with tempfile.TemporaryDirectory(prefix="parla-cli-") as folder:
             os.write(master, b"\x07")
             wait_text(b"Shared chat")
             os.write(master, b"\x1b[<0;2;3M\x1b[<0;2;3m")  # Click the first contact.
-            history = wait_text(b"Shared history")
+            history = wait_text(b"waves hello")
             import re
             plain = re.sub(rb"\x1b\[[0-9;?]*[A-Za-z]", b"", history)
             assert b"--:-- <Alice> Shared history" in plain, plain
+            assert b"--:-- * Alice waves hello" in plain, plain
             assert b"Shared chat" in plain, history
             os.write(master, b"\x1b[200~hello\nworld\x1b[201~")
             wait_text(b"world")
