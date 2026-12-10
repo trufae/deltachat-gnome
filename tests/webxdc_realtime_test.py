@@ -12,7 +12,9 @@ import tempfile
 
 def run_test(binary, mode, timeout):
     with tempfile.TemporaryDirectory(prefix="parla-realtime-test-") as folder:
-        env = dict(os.environ, GTK_A11Y="none")
+        env = dict(os.environ, GTK_A11Y="none", PARLA_CHECK_UPDATES="0", DC_ACCOUNTS_PATH="")
+        if sys.platform == "darwin" and mode == "--webxdc-info-ui":
+            env["GSK_RENDERER"] = "cairo"
         for name in ("CONFIG", "DATA", "CACHE", "STATE"):
             env[f"XDG_{name}_HOME"] = str(Path(folder) / name.lower())
         env["PARLA_TEST_CONFIG"] = env["XDG_CONFIG_HOME"]

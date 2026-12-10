@@ -165,8 +165,9 @@ public int run_realtime_ui_test () {
 private async Gtk.Button? wait_info_button (ConversationView view, string text) {
     for (int i = 0; i < 100; i++) {
         var label = search_widget (view, typeof (Gtk.Label), text);
-        var button = label?.get_parent () as Gtk.Button;
-        if (button != null && button.has_css_class ("webxdc-info")) return button;
+        var button = label != null ? label.get_parent () as Gtk.Button : null;
+        if (button != null && button.get_mapped () && button.has_css_class ("webxdc-info"))
+            return button;
         yield nap (20);
     }
     return null;
@@ -220,25 +221,24 @@ webxdc.sendUpdate({payload: 'info-row:' + location.pathname + location.search + 
         yield wait_status (rpc, 1, "\"info-row:/index.html\"");
         assert (Webxdc.is_running (100));
         Webxdc.close_all ();
-        rpc.stop ();
-        window.destroy ();
     } catch (Error e) { error ("Webxdc info row UI: %s", e.message); }
 }
 
 public int run_webxdc_info_ui_test () {
     Environment.set_variable ("PARLA_TEST_WEBXDC_CORE", "1", true);
     Environment.set_variable ("PARLA_RPC_SERVER", test_executable, true);
-    Adw.init ();
+    Platform.setup_macos_bundle_environment ();
     var app = new Dc.Application ();
-    app.flags |= ApplicationFlags.NON_UNIQUE;
-    try { app.register (null); }
-    catch (Error e) { error ("Register Webxdc info UI test: %s", e.message); }
-    var window = new Dc.Window (app);
-    window.present ();
-    var loop = new MainLoop ();
-    check_webxdc_info_rows.begin (app, window, () => { loop.quit (); });
-    loop.run ();
-    stdout.printf ("Webxdc info rows handle a deleted parent and open the default page after download: PASS\n");
-    return 0;
+    app.flags = ApplicationFlags.NON_UNIQUE;
+    app.activate.connect_after (() => {
+        var window = (Dc.Window) app.get_windows ().data;
+        check_webxdc_info_rows.begin (app, window, () => {
+            stdout.printf ("Webxdc info rows handle a deleted parent and open the default page after download: PASS\n");
+            app.quit ();
+        });
+    });
+    int status = app.run ({ test_executable });
+    app.rpc.stop ();
+    return status;
 }
 #endif
