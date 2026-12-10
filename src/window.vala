@@ -157,6 +157,8 @@ namespace Dc {
 
         /* State */
         private unowned RpcClient rpc;
+        private string active_accounts_path = "";
+        private bool switching_account = false;
         private int _current_chat_id = 0;
         /* Row of the open chat. The list has no GTK selection (see the
            chat_listbox setup), so the highlight is tracked by hand. */
@@ -266,8 +268,7 @@ namespace Dc {
         }
 
         private void reset_chat_ui () {
-            header_timer_revision++;
-            show_header_timer (0);
+            current_chat_id = 0;
             chats_load_generation++;
             sidebar_title.subtitle = "";
             sidebar_header.tooltip_text = null;
@@ -280,6 +281,7 @@ namespace Dc {
             search_entry.text = "";
             showing_archived = false;
             archived_count = 0;
+            if (split_view.collapsed) split_view.show_sidebar = true;
             update_archived_toggle ();
             content_title_label.label = _("Select a chat");
             content_mute_icon.visible = false;
@@ -1264,6 +1266,8 @@ namespace Dc {
 
             /* Try to connect */
             try {
+                active_accounts_path = Filename.canonicalize (settings.effective_accounts_path (),
+                    AccountFinder.get_data_dir ());
                 yield core.start ();
             } catch (Error e) {
                 if (e is IOError.NOT_FOUND && core.server_path == null) {
@@ -1367,7 +1371,7 @@ namespace Dc {
             chat_menu = new ChatContextMenu (this, rpc, chat_store);
             if (rpc.account_id > 0) {
                 yield load_self_identity ();
-                yield load_chats ();
+                yield load_account_chats ();
                 yield load_profile_avatar ();
                 events.reconcile_desktop_notifications.begin ();
 
@@ -1736,7 +1740,6 @@ namespace Dc {
             message_results.set_rpc (rpc);
             events = null;
             chat_menu = null;
-            current_chat_id = 0;
 
             reset_chat_ui ();
             profile_unread_badge.visible = false;
@@ -1864,7 +1867,7 @@ namespace Dc {
             }
         }
 
-        public async void load_chats () {
+        public async void load_chats (int restore_chat_id = 0) {
             if (rpc.account_id <= 0) return;
             uint generation = ++chats_load_generation;
             int acct_id = rpc.account_id;
@@ -1896,6 +1899,15 @@ namespace Dc {
                     if (!chats_load_is_current (generation, acct_id, archived_view)) return;
                     archived_count = archived != null
                         ? (int) archived.get_length () : 0;
+                    if (restore_chat_id > 0 && current_chat_id == 0
+                            && search_entry.text == "" && archived != null) {
+                        for (uint i = 0; i < archived.get_length (); i++) {
+                            if (archived.get_int_element (i) != restore_chat_id) continue;
+                            entries = archived;
+                            showing_archived = archived_view = true;
+                            break;
+                        }
+                    }
                 }
                 update_archived_toggle ();
 
@@ -1914,6 +1926,7 @@ namespace Dc {
 
                     if (items != null && items.has_member (id_str)) {
                         var item = items.get_object_member (id_str);
+                        if (json_str (item, "kind") == "Error") continue;
                         var entry = RpcParsers.parse_chat_item (chat_id, item);
                         entry.has_mention = mentioned_chats.contains (chat_id);
                         /* The open chat keeps the preview it already shows
@@ -2262,6 +2275,7 @@ namespace Dc {
             var view = get_or_create_view (
                 chat_id, entry != null ? entry.kind : ChatKind.UNKNOWN);
             current_chat_id = chat_id;
+            settings.save_last_chat (active_accounts_path, rpc.account_id, chat_id);
 
             show_header_timer (0);
             load_header_timer.begin ();
@@ -3137,23 +3151,31 @@ namespace Dc {
             }
         }
 
-        public async bool switch_account (int acct_id) {
-            if (backup_busy) return false;
+        public async bool switch_account (int acct_id, bool restore_last_chat = true) {
+            if (backup_busy || switching_account) return false;
             if (acct_id <= 0 || acct_id == rpc.account_id) return false;
 
+            var client = rpc;
+            switching_account = true;
             try {
-                yield rpc.select_account (acct_id);
-                rpc.account_id = acct_id;
+                yield client.select_account (acct_id);
+                if (rpc != client) return false;
+                yield reload_active_account (acct_id, restore_last_chat);
+                if (rpc != client) return false;
                 /* IO stays running for every account, so switching only changes
                    which account is shown — the others keep fetching mail in the
                    background. Re-asserting all-accounts IO here is idempotent and
                    also covers accounts created during this session. */
-                yield ((Dc.Application) application).core.start_io ();
-                yield reload_active_account ();
-                return true;
+                try { yield core.start_io (); }
+                catch (Error e) {
+                    if (rpc == client) show_toast (_("Connection setup error: ") + e.message);
+                }
+                return rpc == client;
             } catch (Error e) {
-                show_error (this, e.message);
+                if (rpc == client) show_error (this, e.message);
                 return false;
+            } finally {
+                switching_account = false;
             }
         }
 
@@ -3174,6 +3196,7 @@ namespace Dc {
 
         private async void after_profile_deleted (int deleted_id,
                                                   bool was_current_account) {
+            settings.save_last_chat (active_accounts_path, deleted_id, 0);
             bool switched_account = false;
             notification_work.foreach ((item) => {
                 if (item.acct_id == deleted_id) item.withdrawn = true;
@@ -3184,8 +3207,7 @@ namespace Dc {
                 switched_account = yield switch_to_first_configured_account (
                     deleted_id);
                 if (!switched_account) {
-                    rpc.account_id = 0;
-                    yield reload_active_account ();
+                    yield reload_active_account (0);
                 }
             }
 
@@ -3403,44 +3425,43 @@ namespace Dc {
            (it may be a background one) and open the chat. */
         public async void open_chat_from_notification (int acct_id, int chat_id) {
             if (acct_id > 0 && acct_id != rpc.account_id) {
-                if (!yield switch_account (acct_id)) return;
+                if (!yield switch_account (acct_id, chat_id <= 0)) return;
             }
             if (chat_id <= 0) return;
-            if (!select_chat_by_id (chat_id)) {
-                /* The chat may not be in the sidebar yet (fresh contact
-                   request, stale list) — reload and try once more. */
-                yield load_chats ();
-                select_chat_by_id (chat_id);
-            }
+            if (acct_id > 0 && acct_id != rpc.account_id) return;
+            search_open_generation++;
+            yield open_chat_from_details (rpc.account_id, chat_id);
         }
 
         public async void open_chat_from_details (int acct_id, int chat_id) {
-            if (acct_id != rpc.account_id || chat_id <= 0 || select_chat_by_id (chat_id)) return;
+            if (acct_id <= 0 || acct_id != rpc.account_id || chat_id <= 0
+                    || select_chat_by_id (chat_id)) return;
 
+            var client = rpc;
             try {
                 var ids = new Json.Array ();
                 ids.add_int_element (chat_id);
-                var items = yield rpc.get_chatlist_items_by_entries_for (acct_id, ids);
-                if (acct_id != rpc.account_id) return;
+                var items = yield client.get_chatlist_items_by_entries_for (acct_id, ids);
+                if (rpc != client || acct_id != rpc.account_id) return;
 
-                string key = chat_id.to_string ();
-                if (items == null || !items.has_member (key)) {
+                var item = items != null ? json_obj (items, chat_id.to_string ()) : null;
+                if (item == null || json_str (item, "kind") == "Error") {
                     show_toast (_("Chat is no longer available"));
                     return;
                 }
-                var entry = RpcParsers.parse_chat_item (chat_id, items.get_object_member (key));
+                var entry = RpcParsers.parse_chat_item (chat_id, item);
                 if (showing_archived != entry.is_archived) {
                     showing_archived = entry.is_archived;
                     search_entry.text = "";
                     update_archived_toggle ();
                 }
                 yield load_chats ();
-                if (acct_id != rpc.account_id || select_chat_by_id (chat_id)) return;
+                if (rpc != client || acct_id != rpc.account_id || select_chat_by_id (chat_id)) return;
 
                 mark_current_chat_row (null);
                 open_chat (chat_id, entry);
             } catch (Error e) {
-                if (acct_id == rpc.account_id)
+                if (rpc == client && acct_id == rpc.account_id)
                     show_toast (_("Could not open chat: ") + e.message);
             }
         }
@@ -3837,26 +3858,42 @@ namespace Dc {
             present_modal (dialog);
         }
 
-        public async void reload_active_account () {
+        private async void load_account_chats (bool restore_last_chat = true) {
+            var client = rpc;
+            int account_id = client.account_id;
+            int chat_id = restore_last_chat && current_chat_id == 0 && search_entry.text == ""
+                ? settings.get_last_chat (active_accounts_path, account_id) : 0;
+            uint open_generation = search_open_generation;
+            yield load_chats (chat_id);
+            if (chat_id > 0 && rpc == client && rpc.account_id == account_id
+                    && current_chat_id == 0 && search_open_generation == open_generation)
+                select_chat_by_id (chat_id);
+        }
+
+        private async void reload_active_account (int acct_id, bool restore_last_chat = true) {
+            var client = rpc;
+            /* Closing a conversation can flush a draft to the outgoing account. */
             reset_chat_ui ();
+            client.account_id = acct_id;
+            sync_webxdc_chat_visibility ();
             refresh_disk_space_warning.begin ();
             if (events != null) events.refresh_connectivity ();
 
-            if (rpc.account_id <= 0) {
+            if (acct_id <= 0) {
                 clear_self_identity ();
                 profile_avatar.text = "";
                 profile_avatar.custom_image = null;
                 profile_unread_badge.visible = false;
                 show_profile_setup ();
-                current_chat_id = 0;
                 return;
             }
 
             show_empty_status ("parla-welcome", Parla.AppData.NAME,
                 _("Select a chat to start messaging."));
             yield load_self_identity ();
-            current_chat_id = 0;
-            yield load_chats ();
+            if (rpc != client || rpc.account_id != acct_id) return;
+            yield load_account_chats (restore_last_chat);
+            if (rpc != client || rpc.account_id != acct_id) return;
             yield load_profile_avatar ();
             if (events != null && !events.is_listening) {
                 events.start.begin ();

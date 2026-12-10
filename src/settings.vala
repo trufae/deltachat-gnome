@@ -205,6 +205,30 @@ namespace Dc {
                 Environment.get_variable ("DC_ACCOUNTS_PATH"), accounts_path, default_accounts_path ());
         }
 
+        private static string last_chat_group (string store_path) {
+            return "Last Chat " + Checksum.compute_for_string (ChecksumType.SHA256, store_path);
+        }
+
+        public int get_last_chat (string store_path, int account_id) {
+            var kf = new KeyFile ();
+            try {
+                kf.load_from_file (get_config_path (), KeyFileFlags.NONE);
+                return kf.get_integer (last_chat_group (store_path), account_id.to_string ());
+            } catch (Error e) { return 0; }
+        }
+
+        public void save_last_chat (string store_path, int account_id, int chat_id) {
+            save_to_file ((kf) => {
+                string group = last_chat_group (store_path);
+                string key = account_id.to_string ();
+                if (chat_id > 0) kf.set_integer (group, key, chat_id);
+                else {
+                    try { kf.remove_key (group, key); }
+                    catch (KeyFileError e) { }
+                }
+            });
+        }
+
         public void load () {
             var kf = new KeyFile ();
             try { kf.load_from_file (get_config_path (), KeyFileFlags.NONE); }

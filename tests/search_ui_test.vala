@@ -165,7 +165,68 @@ private async void check_search_ui (Dc.Application app, Dc.Window window) {
     } catch (Error e) { error ("Search UI: %s", e.message); }
 }
 
-public int run_search_ui_test () {
+private async void check_account_chat_restore (Dc.Application app, Dc.Window window) {
+    try {
+        for (int i = 0; i < 100 && window.chat_store.get_n_items () == 0; i++) yield nap (50);
+        assert (app.rpc.account_id == 1 && window.select_chat_by_id (10));
+        var compose = search_widget (window.current_view (), typeof (ComposeBar));
+        var editor = (Gtk.TextView) search_widget (compose, typeof (Gtk.TextView));
+        editor.buffer.text = "Unsent draft";
+
+        // The profiles share chat IDs but remember their own selections.
+        assert (yield window.switch_account (2));
+        assert (window.current_chat_id == 0);
+        var drafts = (yield app.rpc.call ("test_drafts", Params.begin ().build ())).get_array ();
+        assert (drafts.get_length () == 1);
+        var draft = drafts.get_array_element (0);
+        assert (draft.get_int_element (0) == 1 && draft.get_int_element (1) == 10);
+        assert (draft.get_string_element (2) == "Unsent draft");
+        yield window.open_chat_from_details (2, 20);
+        assert (window.current_chat_id == 20);
+        assert (yield window.switch_account (1));
+        assert (window.current_chat_id == 10);
+        assert (yield window.switch_account (2));
+        assert (window.current_chat_id == 20);
+        assert (find_chat_entry (window.chat_store, 20).is_archived);
+
+        // Notifications can open a normal chat from the archive and can
+        // also take precedence over the saved chat when switching profiles.
+        yield window.open_chat_from_notification (2, 10);
+        assert (window.current_chat_id == 10);
+        yield window.open_chat_from_details (2, 20);
+        assert (yield window.switch_account (1));
+        yield window.open_chat_from_notification (2, 10);
+        assert (app.rpc.account_id == 2 && window.current_chat_id == 10);
+
+        // A profile whose last chat disappeared opens at the chat list.
+        assert (yield window.switch_account (1));
+        var split = (ChatSplitView) search_widget (window, typeof (ChatSplitView));
+        split.collapsed = true;
+        yield app.rpc.call ("test_remove_chat", Params.begin ().add_int (2).add_int (10).build ());
+        assert (yield window.switch_account (2));
+        assert (window.current_chat_id == 0 && split.show_sidebar);
+
+        // The saved chat survives a reconnect and belongs to its store.
+        yield window.reconnect_rpc_server ();
+        assert (app.rpc.account_id == 1 && window.current_chat_id == 10);
+        assert (!split.show_sidebar);
+        yield nap (50);
+        string original_path = window.settings.accounts_path;
+        window.settings.save_accounts_path (Path.build_filename (Environment.get_user_data_dir (), "other-accounts"));
+        yield window.reconnect_rpc_server ();
+        assert (app.rpc.account_id == 1 && window.current_chat_id == 0);
+        yield nap (50);
+        window.settings.save_accounts_path (original_path);
+        yield window.reconnect_rpc_server ();
+        assert (app.rpc.account_id == 1 && window.current_chat_id == 10);
+        yield nap (50);
+        app.rpc.stop ();
+        window.destroy ();
+        stdout.printf ("Restore chats across profile switches, notifications, deletions and reconnects: PASS\n");
+    } catch (Error e) { error ("Restore profile chats: %s", e.message); }
+}
+
+public int run_search_ui_test (bool restore_accounts = false) {
     Adw.init ();
     var app = new Dc.Application ();
     app.flags |= ApplicationFlags.NON_UNIQUE;
@@ -174,7 +235,10 @@ public int run_search_ui_test () {
     var window = new Dc.Window (app);
     window.present ();
     var loop = new MainLoop ();
-    check_search_ui.begin (app, window, () => { loop.quit (); });
+    if (restore_accounts)
+        check_account_chat_restore.begin (app, window, () => { loop.quit (); });
+    else
+        check_search_ui.begin (app, window, () => { loop.quit (); });
     loop.run ();
     return 0;
 }

@@ -7,7 +7,7 @@ namespace Dc {
 
     public class EventHandler : Object {
 
-        private unowned RpcClient rpc;
+        private RpcClient rpc;
         private unowned GLib.Application? app = null;
         private bool _listening = false;
         private uint chats_reload_timer = 0;

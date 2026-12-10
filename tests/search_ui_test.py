@@ -2,6 +2,7 @@
 """Display integration: GDK_BACKEND=broadway python3 tests/search_ui_test.py builddir/core-compat-test.
 
 Uses isolated settings and an offline core with 2,000 messages per chat.
+Pass --restore-account-chats to test chat restoration across profiles.
 """
 import json
 import os
@@ -15,6 +16,8 @@ import tempfile
 def fake_core(variable_heights=False):
     seen = set()
     deleted = set()
+    removed_chats = set()
+    drafts = []
     batches = []
     hold = False
     held = None
@@ -43,9 +46,11 @@ def fake_core(variable_heights=False):
         elif method == "is_configured":
             result = True
         elif method == "get_chatlist_entries":
-            result = [20] if params[1] == 1 else [10]
+            chat_id = 20 if params[1] == 1 else 10
+            result = [] if (params[0], chat_id) in removed_chats else [chat_id]
         elif method == "get_chatlist_items_by_entries":
-            result = {str(i): dict(id=i, name=f"Chat {i}", chatType="Single") for i in params[1]}
+            result = {str(i): dict(id=i, name=f"Chat {i}", chatType="Single", isArchived=i == 20)
+                      for i in params[1] if (params[0], i) not in removed_chats}
         elif method == "get_full_chat_by_id":
             result = dict(id=params[1], name=f"Chat {params[1]}", chatType="Single", contactIds=[])
         elif method in ("get_fresh_msgs", "list_transports", "get_pinned_messages"):
@@ -97,6 +102,12 @@ def fake_core(variable_heights=False):
             result = params[0] in seen
         elif method == "test_batches":
             result = batches
+        elif method == "test_remove_chat":
+            removed_chats.add(tuple(params))
+        elif method == "misc_set_draft":
+            drafts.append(params[:3])
+        elif method == "test_drafts":
+            result = drafts
         elif method not in ("get_blob_dir", "get_draft", "select_account", "get_first_unread_message_of_chat",
                              "start_io_for_all_accounts", "batch_set_config", "marknoticed_chat"):
             raise AssertionError(f"Unexpected RPC: {method}")
@@ -111,17 +122,17 @@ def fake_core(variable_heights=False):
             print(json.dumps(response), flush=True)
 
 
-def check_ui(binary):
+def check_ui(binary, mode):
     with tempfile.TemporaryDirectory(prefix="parla-search-ui-") as folder:
         root = Path(folder)
         wrapper = root / "fake-core"
         wrapper.write_text("#!/bin/sh\nexec " + shlex.join(
             [sys.executable, str(Path(__file__).resolve()), "--fake-core"]) + "\n")
         wrapper.chmod(0o700)
-        env = dict(os.environ, PARLA_RPC_SERVER=str(wrapper), GTK_A11Y="none")
+        env = dict(os.environ, PARLA_RPC_SERVER=str(wrapper), GTK_A11Y="none", DC_ACCOUNTS_PATH="")
         for name in ("CONFIG", "DATA", "CACHE", "STATE"):
             env[f"XDG_{name}_HOME"] = str(root / name.lower())
-        subprocess.run([str(Path(binary).resolve()), "--search-ui"], env=env,
+        subprocess.run([str(Path(binary).resolve()), mode], env=env,
                        check=True, timeout=60)
 
 
@@ -129,4 +140,5 @@ if __name__ == "__main__":
     if sys.argv[1] in ("--fake-core", "--fake-scroll-core"):
         fake_core(sys.argv[1] == "--fake-scroll-core")
     else:
-        check_ui(sys.argv[1])
+        mode = "--restore-account-chats-ui" if "--restore-account-chats" in sys.argv[2:] else "--search-ui"
+        check_ui(sys.argv[1], mode)

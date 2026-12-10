@@ -732,6 +732,8 @@ public int main (string[] args) {
         return run_fake_retry_server ();
     if (args.length > 1 && args[1] == "--search-ui")
         return run_search_ui_test ();
+    if (args.length > 1 && args[1] == "--restore-account-chats-ui")
+        return run_search_ui_test (true);
     if (args.length > 1 && args[1] == "--retry-ui")
         return run_retry_ui_test ();
     if (args.length > 1 && args[1] == "--reactions-ui")
