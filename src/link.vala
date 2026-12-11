@@ -21,22 +21,40 @@ namespace Dc {
         }
         private const SiteRule[] SITE_RULES = {
             { "youtube.com youtu.be",
-              "si feature pp ab_channel embeds_referring_euri source_ve_path", "" },
-            { "x.com twitter.com", "s t ref_src ref_url", "" },
-            { "instagram.com threads.net threads.com", "igsh ig_rid ig_mid xmt", "" },
+              "si is feature pp ab_channel embeds_referring_euri embeds_referring_origin "
+              + "source_ve_path", "" },
+            { "x.com twitter.com", "s t ref_src refsrc ref_url cxt", "" },
+            /* Instagram rotates the name of its share token. Keep the known
+               names scoped to Instagram so short keys stay intact elsewhere. */
+            { "instagram.com",
+              "igsh igsi ig_rid ig_mid xmt stkn ndid click_source "
+              + "avpt bqrl cnvx cplk dlrf dmpr evlk exln fqnt gwpx hvrq jplx knvt "
+              + "lqvp mdxt obrf psln rpxt srtk vrfl xtok", "" },
+            { "threads.net threads.com", "igsh ig_rid ig_mid xmt stkn", "" },
             /* __tn__, __cft__[0], __xts__[0] ... */
             { "facebook.com fb.com fb.watch fb.me messenger.com",
               "mibextid rdid share_url refid ref fref hc_ref sfnsn wtsid paipv "
-              + "eav comment_tracking notif_id notif_t", "__" },
+              + "eav comment_tracking notif_id notif_t extid xmt fb_ref fb_source "
+              + "fb_action_ids fb_action_types", "__" },
             { "linkedin.com lnkd.in",
               "trk trackingid lipi midtoken midsig trkemail ebp refid otptoken "
               + "original_referer rcm", "" },
             { "tiktok.com",
               "_t _r is_from_webapp sender_device sender_web_id web_id u_code "
               + "tt_from is_copy_url share_app_id share_link_id share_iid ug_btm "
-              + "checksum", "" },
-            { "reddit.com redd.it", "share_id ref ref_source rdt correlation_id", "" },
-            { "spotify.com", "si nd _branch_match_id _branch_referrer", "" },
+              + "checksum _d share_region share_author_id social_share_type trackparams", "" },
+            { "reddit.com redd.it",
+              "share_id ref ref_source ref_campaign entry_point rdt correlation_id "
+              + "_branch_match_id _branch_referrer", "" },
+            { "spotify.com", "si nd _branch_match_id _branch_referrer dlsi sp_cid", "" },
+            { "music.apple.com", "itsct itscg", "" },
+            { "netflix.com", "trackid tctx", "" },
+            { "imdb.com", "ref_", "" },
+            { "nytimes.com", "smid referringsource sgrp impression_id", "" },
+            { "github.com", "reference_location email_source", "" },
+            { "bilibili.com b23.tv",
+              "share_session_id share_source share_medium share_plat share_tag "
+              + "spm_id_from vd_source buvid unique_k", "" },
             { "twitch.tv", "tt_content tt_medium", "" },
             { "substack.com", "r", "" },
             /* YouTube thumbnail CDN: rendering hints and signatures that
