@@ -4,6 +4,7 @@
 #define GST_USE_UNSTABLE_API
 #include <gst/gst.h>
 #include <gst/webrtc/webrtc.h>
+#include <json-glib/json-glib.h>
 
 typedef enum {
 	WAIT_CAPS, REMOTE_OFFER, CREATE_OFFER, CREATE_ANSWER,
@@ -96,9 +97,58 @@ read_sdp (const gchar *text, GstWebRTCSDPType type, guint *index, guint *payload
 	return NULL;
 }
 
+static gboolean
+configure_ice (GstElement *rtc, const gchar *ice_json)
+{
+	g_autoptr(JsonParser) parser = json_parser_new ();
+	if (!json_parser_load_from_data (parser, ice_json, -1, NULL))
+		return FALSE;
+	JsonNode *root = json_parser_get_root (parser);
+	if (root == NULL || !JSON_NODE_HOLDS_ARRAY (root))
+		return FALSE;
+
+	JsonArray *servers = json_node_get_array (root);
+	for (guint i = 0; i < json_array_get_length (servers); i++) {
+		JsonNode *server_node = json_array_get_element (servers, i);
+		if (!JSON_NODE_HOLDS_OBJECT (server_node))
+			continue;
+		JsonObject *server = json_node_get_object (server_node);
+		JsonNode *urls_node = json_object_get_member (server, "urls");
+		if (urls_node == NULL || !JSON_NODE_HOLDS_ARRAY (urls_node))
+			continue;
+		JsonArray *urls = json_node_get_array (urls_node);
+		g_autofree gchar *user = g_uri_escape_string (
+			json_object_get_string_member_with_default (server, "username", ""), NULL, FALSE);
+		g_autofree gchar *password = g_uri_escape_string (
+			json_object_get_string_member_with_default (server, "credential", ""), NULL, FALSE);
+		for (guint j = 0; j < json_array_get_length (urls); j++) {
+			const gchar *url = json_node_get_string (json_array_get_element (urls, j));
+			const gchar *address = url == NULL ? NULL : strchr (url, ':');
+			if (address == NULL)
+				continue;
+			if (g_str_has_prefix (url, "stun:")) {
+				g_autofree gchar *uri = g_strdup_printf ("stun://%s", address + 1);
+				g_object_set (rtc, "stun-server", uri, NULL);
+			} else if (g_str_has_prefix (url, "turn:") || g_str_has_prefix (url, "turns:")) {
+				g_autofree gchar *uri = g_strdup_printf ("%.*s://%s:%s@%s",
+					(int) (address - url), url, user, password, address + 1);
+				gboolean added;
+				g_signal_emit_by_name (rtc, "add-turn-server", uri, &added);
+			}
+		}
+	}
+	return TRUE;
+}
+
 ParlaCallMedia *
-parla_call_media_open (const gchar *capture, const gchar *offer,
-                      const gchar * const *ice_servers)
+parla_call_media_open (gpointer window, const gchar *offer, const gchar *ice_json)
+{
+	(void) window;
+	return parla_gst_call_media_open (PARLA_GST_AUDIO_CAPTURE, offer, ice_json);
+}
+
+ParlaCallMedia *
+parla_gst_call_media_open (const gchar *capture, const gchar *offer, const gchar *ice_json)
 {
 	if (!parla_call_media_supported ())
 		return NULL;
@@ -131,16 +181,8 @@ parla_call_media_open (const gchar *capture, const gchar *offer,
 	call->bus = gst_element_get_bus (call->pipeline);
 	g_autoptr(GstElement) pay = gst_bin_get_by_name (GST_BIN (call->pipeline), "pay");
 	call->send_pad = gst_element_get_static_pad (pay, "src");
-	for (guint i = 0; ice_servers[i] != NULL; i++) {
-		const gchar *uri = ice_servers[i];
-		if (g_str_has_prefix (uri, "stun://")) {
-			g_object_set (call->rtc, "stun-server", uri, NULL);
-		} else {
-			gboolean added;
-			g_signal_emit_by_name (call->rtc, "add-turn-server", uri, &added);
-		}
-	}
-	if (gst_element_set_state (call->pipeline, GST_STATE_PLAYING) == GST_STATE_CHANGE_FAILURE) {
+	if (!configure_ice (call->rtc, ice_json) ||
+	    gst_element_set_state (call->pipeline, GST_STATE_PLAYING) == GST_STATE_CHANGE_FAILURE) {
 		parla_call_media_free (call);
 		return NULL;
 	}
@@ -289,8 +331,7 @@ parla_call_media_free (ParlaCallMedia *call)
 
 #else
 gboolean parla_call_media_supported (void) { return FALSE; }
-ParlaCallMedia *parla_call_media_open (const gchar *capture, const gchar *offer,
-                                     const gchar * const *ice_servers) { return NULL; }
+ParlaCallMedia *parla_call_media_open (gpointer window, const gchar *offer, const gchar *ice_json) { return NULL; }
 gboolean parla_call_media_set_answer (ParlaCallMedia *call, const gchar *sdp) { return FALSE; }
 void parla_call_media_set_muted (ParlaCallMedia *call, gboolean muted) {}
 ParlaCallMediaEvent parla_call_media_poll (ParlaCallMedia *call, gchar **sdp)

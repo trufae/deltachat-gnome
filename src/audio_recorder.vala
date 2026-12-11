@@ -1,7 +1,5 @@
 namespace Dc {
 
-    internal const string GSTREAMER_AUDIO_CAPTURE = "autoaudiosrc ! audioconvert ! audioresample";
-
     /* Mono AAC recorder. macOS records natively through AVAudioRecorder
        (Platform.audio_recorder_*); elsewhere a GStreamer or FFmpeg child
        process writes the file. */

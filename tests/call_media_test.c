@@ -5,9 +5,9 @@
 static void
 test_loopback (void)
 {
-	const gchar *servers[] = { NULL };
+	const gchar *servers = "[]";
 	const gchar *capture = "audiotestsrc is-live=true ! audioconvert ! audioresample";
-	ParlaCallMedia *peers[] = { parla_call_media_open (capture, NULL, servers), NULL };
+	ParlaCallMedia *peers[] = { parla_gst_call_media_open (capture, NULL, servers), NULL };
 	g_assert_nonnull (peers[0]);
 
 	guint connected = 0;
@@ -21,7 +21,7 @@ test_loopback (void)
 			if (event == PARLA_CALL_MEDIA_LOCAL_SDP) {
 				g_assert_nonnull (strstr (sdp, "a=candidate:"));
 				if (i == 0) {
-					peers[1] = parla_call_media_open (capture, sdp, servers);
+					peers[1] = parla_gst_call_media_open (capture, sdp, servers);
 					g_assert_nonnull (peers[1]);
 				} else {
 					g_assert_true (parla_call_media_set_answer (peers[0], sdp));
@@ -45,7 +45,7 @@ test_loopback (void)
 	parla_call_media_free (peers[1]);
 	parla_call_media_free (peers[0]);
 
-	g_assert_null (parla_call_media_open (capture, "not SDP", servers));
+	g_assert_null (parla_gst_call_media_open (capture, "not SDP", servers));
 }
 
 int

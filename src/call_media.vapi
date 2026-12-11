@@ -1,4 +1,7 @@
 namespace Dc {
+    [CCode (cheader_filename = "call_media.h", cname = "PARLA_GST_AUDIO_CAPTURE")]
+    internal const string GSTREAMER_AUDIO_CAPTURE;
+
     [CCode (cheader_filename = "call_media.h", cname = "ParlaCallMediaEvent",
             cprefix = "PARLA_CALL_MEDIA_", has_type_id = false)]
     internal enum CallMediaEvent { WAITING, LOCAL_SDP, CONNECTED, DISCONNECTED, FAILED }
@@ -9,8 +12,8 @@ namespace Dc {
     internal class CallMedia {
         public static bool supported ();
         [CCode (cname = "parla_call_media_open")]
-        public static CallMedia? open (string capture, string? offer,
-            [CCode (array_length = false, array_null_terminated = true)] string[] ice_servers);
+        public static CallMedia? open ([CCode (type = "gpointer")] Gtk.Window window,
+                                       string? offer, string ice_json);
         public bool set_answer (string sdp);
         public void set_muted (bool muted);
         public CallMediaEvent poll (out string? sdp);

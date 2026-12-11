@@ -278,9 +278,9 @@ macOS/Windows execution are not exercised by these local tests.
 
 ## CORE-011: Voice and video calls
 
-**Voice calls:** The Linux GTK app exchanges SDP through Chatmail Core and
-uses GStreamer's `webrtcbin` for two-way Opus audio. The media backend
-gathers ICE candidates before each offer or answer and uses the relay's ICE
+**Voice calls:** The GTK app exchanges SDP through Chatmail Core and uses
+GStreamer on Linux or system WebKit on macOS for two-way audio. The media
+backend gathers ICE candidates before each offer or answer and uses the relay's ICE
 configuration. Calling is available in encrypted one-to-one chats. Incoming
 events apply to the originating profile, including when another profile is open.
 
@@ -290,7 +290,8 @@ voice-note recorder. Live media and file recording each manage their own
 stream lifecycle.
 
 **Entry points:** [voice_call.vala](src/voice_call.vala),
-[call_media.c](src/call_media.c), [event_handler.vala](src/event_handler.vala).
+[call_media.c](src/call_media.c), [call_media_macos.m](src/call_media_macos.m),
+[event_handler.vala](src/event_handler.vala).
 
 ## CORE-012: Location messages and live sharing
 

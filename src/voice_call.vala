@@ -141,36 +141,12 @@ namespace Dc {
                 var ice = yield rpc.get_ice_servers (account_id, setup);
                 string? offer = incoming ? (yield ringing_offer ()) : null;
                 if (!active || (incoming && offer == null)) return;
-                media = CallMedia.open (GSTREAMER_AUDIO_CAPTURE, offer, ice_uris (ice));
+                media = CallMedia.open (this, offer, ice);
                 if (media == null)
                     finish (_("Could not start call audio. Check the microphone and speakers."), true);
             } catch (Error e) {
                 if (active) finish (_("Could not prepare the voice call"), true);
             }
-        }
-
-        private static string[] ice_uris (string json) throws Error {
-            var root = Json.from_string (json);
-            if (root.get_node_type () != Json.NodeType.ARRAY)
-                throw new IOError.INVALID_DATA ("Expected an ICE server list");
-            string[] result = {};
-            foreach (var node in root.get_array ().get_elements ()) {
-                var server = node.get_object ();
-                var urls = server.get_array_member ("urls");
-                foreach (var url_node in urls.get_elements ()) {
-                    string url = url_node.get_string ();
-                    int colon = url.index_of_char (':');
-                    if (colon < 0) continue;
-                    string scheme = url.substring (0, colon);
-                    string address = url.substring (colon + 1);
-                    if (scheme == "stun") result += "stun://" + address;
-                    if (scheme != "turn" && scheme != "turns") continue;
-                    string user = Uri.escape_string (json_str (server, "username") ?? "");
-                    string password = Uri.escape_string (json_str (server, "credential") ?? "");
-                    result += "%s://%s:%s@%s".printf (scheme, user, password, address);
-                }
-            }
-            return result;
         }
 
         private bool tick () {
@@ -196,7 +172,9 @@ namespace Dc {
                 break;
             case CallMediaEvent.FAILED:
                 timer = 0;
-                finish (_("The voice call lost its audio connection"), true);
+                finish (state == State.PREPARING
+                    ? _("Could not start call audio. Check the microphone and speakers.")
+                    : _("The voice call lost its audio connection"), true);
                 return Source.REMOVE;
             }
             return active ? Source.CONTINUE : Source.REMOVE;

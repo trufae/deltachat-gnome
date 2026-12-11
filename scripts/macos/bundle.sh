@@ -96,7 +96,7 @@ cat > "$CONTENTS/Info.plist" <<EOF
   <key>NSHumanReadableCopyright</key>
   <string>GPLv3</string>
   <key>NSMicrophoneUsageDescription</key>
-  <string>Parla uses the microphone when you record a voice message.</string>
+  <string>Parla uses the microphone for voice calls and voice messages.</string>
 </dict>
 </plist>
 EOF

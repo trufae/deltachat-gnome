@@ -76,6 +76,7 @@ if get_option('gui') and get_option('webxdc')
 endif
 
 gst_webrtc = disabler()
+macos_calls = false
 if get_option('gui')
   voice_calls = get_option('voice_calls')
   if host_machine.system() == 'linux' and not get_option('sailfish')
@@ -83,8 +84,10 @@ if get_option('gui')
     if gst_webrtc.found()
       add_project_arguments('-DVOICE_CALLS', language: 'c')
     endif
+  elif host_machine.system() == 'darwin'
+    macos_calls = not voice_calls.disabled()
   elif voice_calls.enabled()
-    error('Voice calls are supported on desktop Linux')
+    error('Voice calls are supported on desktop Linux and macOS')
   endif
 endif
 
@@ -279,7 +282,6 @@ sources = files(
   'src/whisper.vala',
   'src/audio_recorder.vala',
   'src/voice_call.vala',
-  'src/call_media.c',
   'src/call_media.vapi',
   'src/conversation_media_bar.vala',
   'src/compose_bar.vala',
@@ -321,6 +323,15 @@ sources = files(
   'src/classic_email_dialog.vala',
   'src/relay_picker.vala',
 ) + markdown_table_source + code_syntax_source + html_entity_sources
+
+if macos_calls
+  sources += files('src/call_media_macos.m')
+  deps += dependency('appleframeworks', modules: ['WebKit'])
+  resources += gnome.compile_resources('call-macos-resources',
+    'data/call-macos.gresource.xml', source_dir: 'data')
+else
+  sources += files('src/call_media.c')
+endif
 
 if gst_webrtc.found()
   deps += [gst_webrtc, dependency('gstreamer-sdp-1.0')]
@@ -676,7 +687,7 @@ test('rpc-blob', rpc_blob_test)
 if gst_webrtc.found()
   call_media_test = executable('call-media-test',
     files('tests/call_media_test.c', 'src/call_media.c'),
-    dependencies: [gst_webrtc, dependency('gstreamer-sdp-1.0')],
+    dependencies: [gst_webrtc, dependency('gstreamer-sdp-1.0'), dependency('json-glib-1.0')],
     include_directories: src_inc,
   )
   test('call-media', call_media_test, env: ['GST_PLUGIN_FEATURE_RANK=fakeaudiosink:MAX'])
