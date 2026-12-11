@@ -136,7 +136,24 @@ private async void check_contact_profile (Dc.Window window) {
     assert (window.current_chat_id == 22);
     assert (window.visible_dialog == null);
 
+    var call = search_widget (window, typeof (Gtk.Button), _("Start voice call"));
+    assert (call != null && call.visible == VoiceCall.supported ());
+    if (call.visible) {
+        var gallery = search_widget (window, typeof (Gtk.Button),
+            _("Apps and media (%s)").printf (Platform.primary_shortcut_text ("M")));
+        var search = search_widget (window, typeof (Gtk.Button),
+            _("Search in conversation (%s)").printf (Platform.primary_shortcut_text ("F")));
+        yield nap (50);
+        Graphene.Rect search_bounds, call_bounds, gallery_bounds;
+        assert (search.compute_bounds (window, out search_bounds));
+        assert (call.compute_bounds (window, out call_bounds));
+        assert (gallery.compute_bounds (window, out gallery_bounds));
+        assert (search_bounds.origin.x < call_bounds.origin.x);
+        assert (call_bounds.origin.x < gallery_bounds.origin.x);
+    }
+
     assert (window.select_chat_by_id (10));
+    assert (!call.visible);
     yield nap (100);
     var open = yield find_profile_action (window, group, _("Open Chat"));
     assert (open != null);

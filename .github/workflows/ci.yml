@@ -88,7 +88,7 @@ jobs:
         run: python3 tests/sailfish_packages_test.py
 
       - name: Setup
-        run: meson setup builddir -Da11y=${{ matrix.a11y }} -Dvoice_calls=enabled
+        run: meson setup builddir -Da11y=${{ matrix.a11y }}
 
       - name: Build
         run: meson compile -C builddir
@@ -163,7 +163,7 @@ jobs:
             dpkg-dev
 
       - name: Build
-        run: make deb MESON_OPTIONS=-Dvoice_calls=enabled
+        run: make deb
 
       - name: Upload .deb artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -223,12 +223,18 @@ jobs:
             libgtk-4-dev \
             libadwaita-1-dev \
             libjson-glib-dev libzip-dev \
+            libgstreamer-plugins-bad1.0-dev gstreamer1.0-plugins-base \
+            gstreamer1.0-plugins-good gstreamer1.0-plugins-bad \
+            gstreamer1.0-nice gstreamer1.0-pulseaudio \
             make \
             curl \
             python3
 
       - name: Package AppImage
         run: make appimage ARCH=${{ matrix.arch }}
+
+      - name: Smoke test AppImage
+        run: APPIMAGE_EXTRACT_AND_RUN=1 dist/appimage/out/parla-${{ matrix.arch }}-*.AppImage --help
 
       - name: Upload AppImage artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

@@ -97,9 +97,8 @@ if get_option('gui')
       error('Windows voice calls need -Dwebview2_sdk=/path/to/Microsoft.Web.WebView2')
     endif
     windows_calls = not voice_calls.disabled() and webview2_sdk != ''
-  elif voice_calls.enabled()
-    error('Voice calls are supported on desktop Linux, macOS and Windows')
   endif
+  summary('Voice calls', gst_webrtc.found() or macos_calls or windows_calls, bool_yn: true)
 endif
 
 config = configuration_data()

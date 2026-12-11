@@ -150,9 +150,12 @@ To select multiple messages using the keyboard:
 ## Build
 
 ```sh
-# Install dependencies (Ubuntu; Webxdc is enabled by default)
+# Install dependencies on Ubuntu
 sudo apt install valac meson libgtk-4-dev libadwaita-1-dev libjson-glib-dev \
-  libwebkitgtk-6.0-dev libseccomp-dev bubblewrap
+  libwebkitgtk-6.0-dev libseccomp-dev bubblewrap \
+  libgstreamer-plugins-bad1.0-dev gstreamer1.0-plugins-base \
+  gstreamer1.0-plugins-good gstreamer1.0-plugins-bad gstreamer1.0-nice \
+  gstreamer1.0-pulseaudio
 
 # Install the RPC backend for source builds
 pip install deltachat-rpc-server
@@ -162,19 +165,13 @@ pip install deltachat-rpc-server
 make run
 ```
 
-For voice calls in a Linux source build, install the GStreamer WebRTC
-development library and runtime plugins. On Ubuntu:
-
-```sh
-sudo apt install libgstreamer-plugins-bad1.0-dev gstreamer1.0-plugins-base \
-  gstreamer1.0-plugins-good gstreamer1.0-plugins-bad gstreamer1.0-nice \
-  gstreamer1.0-pulseaudio
-```
-
-Meson detects calling support automatically. Use `-Dvoice_calls=enabled`
-to require it or `-Dvoice_calls=disabled` to omit it. The macOS app
-bundle uses system WebKit. Windows uses the installed Microsoft Edge
-WebView2 Runtime. Android currently has no calling backend.
+Desktop builds enable voice calls by default. Linux needs the GStreamer WebRTC
+development files at build time and the GStreamer plugins at runtime. The phone
+button appears between Search and Apps and media in accepted, encrypted
+one-to-one chats. Pass `-Dvoice_calls=disabled` to Meson to build without calls,
+or `-Dvoice_calls=auto` to enable calls when the build dependencies are present.
+The macOS app bundle uses system WebKit. Windows uses the installed Microsoft
+Edge WebView2 Runtime.
 
 On GNOME, install the desktop entry with `sudo make install` so the app
 switcher can resolve Parla's name and icon, especially on Wayland.

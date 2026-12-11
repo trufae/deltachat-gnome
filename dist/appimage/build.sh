@@ -58,7 +58,23 @@ install_rpc_server() {
     install -Dm755 "$src" "$dst"
 }
 
+install_gstreamer_plugins() {
+    local plugins_dir scanner_dir plugin
+    plugins_dir="$(pkg-config --variable=pluginsdir gstreamer-1.0)"
+    scanner_dir="$(pkg-config --variable=pluginscannerdir gstreamer-1.0)"
+
+    for plugin in coreelements autodetect audioconvert audioresample volume \
+        opus rtp rtpmanager webrtc nice dtls srtp sctp pulseaudio; do
+        install -Dm755 "$plugins_dir/libgst$plugin.so" \
+            "$APPDIR/usr/lib/gstreamer-1.0/libgst$plugin.so"
+    done
+    install -Dm755 "$scanner_dir/gst-plugin-scanner" \
+        "$APPDIR/usr/libexec/gstreamer-1.0/gst-plugin-scanner"
+}
+
 write_apprun() {
+    # linuxdeploy can leave AppRun as a symlink to the executable.
+    rm -f -- "$APPDIR/AppRun"
     cat > "$APPDIR/AppRun" <<'EOF'
 #!/bin/sh
 set -e
@@ -77,6 +93,9 @@ done
 export PATH="$HERE/usr/bin:$PATH"
 export LD_LIBRARY_PATH="$LIB_PATH${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 export XDG_DATA_DIRS="$HERE/usr/share${XDG_DATA_DIRS:+:$XDG_DATA_DIRS}"
+GST_EXTRA_PLUGINS="${GST_PLUGIN_PATH_1_0:-${GST_PLUGIN_PATH:-}}"
+export GST_PLUGIN_PATH_1_0="$HERE/usr/lib/gstreamer-1.0${GST_EXTRA_PLUGINS:+:$GST_EXTRA_PLUGINS}"
+export GST_PLUGIN_SCANNER_1_0="$HERE/usr/libexec/gstreamer-1.0/gst-plugin-scanner"
 [ -n "$GIO_MODULES" ] && export GIO_EXTRA_MODULES="$GIO_MODULES"
 [ -d "$HERE/usr/share/glib-2.0/schemas" ] && export GSETTINGS_SCHEMA_DIR="$HERE/usr/share/glib-2.0/schemas"
 
@@ -94,6 +113,7 @@ main() {
     make -C "$ROOT" all BUILD_DIR="$BUILD_DIR" BUILDTYPE="$BUILDTYPE" PREFIX=/usr BUNDLE_ICONS=1 WITH_WEBXDC=0
     DESTDIR="$APPDIR" meson install -C "$BUILD_DIR"
     install_rpc_server
+    install_gstreamer_plugins
 
     # Launch through AppRun so desktop integrations can forward file arguments.
     sed '/^DBusActivatable=/d' "$ROOT/data/io.github.trufae.Parla.desktop" \
@@ -113,6 +133,8 @@ main() {
         --executable "$APPDIR/usr/bin/parla" \
         --desktop-file "$APPDIR/io.github.trufae.Parla.desktop" \
         --icon-file "$APPDIR/io.github.trufae.Parla.svg" \
+        --deploy-deps-only "$APPDIR/usr/lib/gstreamer-1.0" \
+        --deploy-deps-only "$APPDIR/usr/libexec/gstreamer-1.0/gst-plugin-scanner" \
         "${plugin_args[@]}"
 
     write_apprun

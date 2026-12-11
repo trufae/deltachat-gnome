@@ -1083,22 +1083,12 @@ namespace Dc {
             sidebar_toggle_btn.clicked.connect (() => { toggle_sidebar_button (); });
             content_header.pack_start (sidebar_toggle_btn);
 
-            /* Per-conversation actions on the right side. Only meaningful
-               with a conversation open, so they stay hidden on the empty
-               page — see update_conversation_header_actions(). pack_end
-               places the first-packed child rightmost, so the gallery
-               button ends up to the right of the search button. */
+            /* pack_end places the actions right to left in LTR layouts. */
             gallery_btn = new Gtk.Button.from_icon_name ("view-grid-symbolic");
             gallery_btn.tooltip_text = _("Apps and media (%s)").printf (
                 Platform.primary_shortcut_text ("M"));
             gallery_btn.clicked.connect (() => { show_gallery_dialog (); });
             content_header.pack_end (gallery_btn);
-
-            message_search_btn = new Gtk.Button.from_icon_name ("edit-find-symbolic");
-            message_search_btn.tooltip_text = _("Search in conversation (%s)").printf (
-                Platform.primary_shortcut_text ("F"));
-            message_search_btn.clicked.connect (() => { toggle_message_search (); });
-            content_header.pack_end (message_search_btn);
 
             voice_call_btn = new Gtk.Button.from_icon_name ("call-start-symbolic");
             voice_call_btn.tooltip_text = _("Start voice call");
@@ -1107,6 +1097,12 @@ namespace Dc {
                     show_voice_call (rpc.account_id, current_chat_id, content_title_label.label);
             });
             content_header.pack_end (voice_call_btn);
+
+            message_search_btn = new Gtk.Button.from_icon_name ("edit-find-symbolic");
+            message_search_btn.tooltip_text = _("Search in conversation (%s)").printf (
+                Platform.primary_shortcut_text ("F"));
+            message_search_btn.clicked.connect (() => { toggle_message_search (); });
+            content_header.pack_end (message_search_btn);
 
             update_conversation_header_actions ();
 

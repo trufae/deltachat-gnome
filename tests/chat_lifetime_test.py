@@ -41,6 +41,7 @@ def fake_core():
             revision += 1
             result = {str(i): dict(id=i, name="Sender" if i == direct_chat else f"Chat {i}",
                                   chatType="Group" if i == 10 else "Single",
+                                  isEncrypted=i == direct_chat,
                                   summaryText2=f"Message {revision}",
                                   avatarPath=os.environ["PARLA_TEST_AVATAR"])
                       for i in params[1]}
@@ -49,7 +50,7 @@ def fake_core():
         elif method == "get_full_chat_by_id":
             result = dict(id=params[1], name=f"Chat {params[1]}", chatType="Group", contactIds=[])
             if params[1] == direct_chat:
-                result.update(name="Sender", chatType="Single", contactIds=[42])
+                result.update(name="Sender", chatType="Single", contactIds=[42], isEncrypted=True)
         elif method == "get_contact":
             assert params == [1, 42], params
             result = dict(displayName="Sender", address="sender@example.org",

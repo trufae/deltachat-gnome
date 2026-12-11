@@ -1,6 +1,8 @@
 # AppImage
 
-Build a Linux AppImage from the repository root:
+Install the GStreamer development files and plugins listed in the [build
+instructions](../../README.md#build) to bundle voice calling. Build a Linux
+AppImage from the repository root:
 
 ```sh
 make appimage
