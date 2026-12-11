@@ -7,6 +7,10 @@ safestore_c_args = safestore_cc.get_supported_arguments([
   '-Wno-unused-value', '-Wno-unused-variable', '-Wno-unused-label',
   '-Wno-incompatible-pointer-types', '-Wno-discarded-qualifiers',
 ])
+if safestore_cc.get_id() == 'gcc'
+  # Keep Vala's GCC pragma from overriding the warning flags above.
+  safestore_c_args += '-DVALA_STRICT_C'
+endif
 safestore_core_deps = [dependency('glib-2.0', version: '>= 2.66'), dependency('gio-2.0')]
 safestore_system = host_machine.system()
 if safestore_system == 'windows'

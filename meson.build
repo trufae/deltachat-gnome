@@ -48,6 +48,10 @@ endif
 # const mismatches).
 # These are not fixable from the Vala source.
 cc = meson.get_compiler('c')
+if cc.get_id() == 'gcc'
+  # Vala's GCC pragma otherwise re-enables incompatible-pointer warnings.
+  add_project_arguments('-DVALA_STRICT_C', language: 'c')
+endif
 add_project_arguments(
   cc.get_supported_arguments([
     '-Wno-unused-but-set-variable',

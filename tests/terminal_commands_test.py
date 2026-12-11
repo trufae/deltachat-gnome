@@ -89,6 +89,12 @@ class Terminal:
             self.pump()
         assert text in self.screen, (text, self.screen)
 
+    def until_raw(self, sequence):
+        deadline = time.monotonic() + 5
+        while sequence not in self.raw and time.monotonic() < deadline:
+            self.pump()
+        assert sequence in self.raw, (sequence, self.screen)
+
     def send(self, data):
         os.write(self.master, data.encode() if isinstance(data, str) else data)
         while self.pump(0.18):
@@ -404,7 +410,7 @@ with tempfile.TemporaryDirectory(prefix="parla-commands-") as folder:
         assert "Members (2)" in terminal.screen and "Alice" in terminal.screen
         terminal.command("/theme ocean")
         terminal.command("/color status=#123456:#abcdef")
-        assert b"38;2;18;52;86;48;2;171;205;239" in terminal.raw
+        terminal.until_raw(b"38;2;18;52;86;48;2;171;205;239")
 
         first_row = next(i for i, line in enumerate(terminal.lines, 1) if "Account 1 history" in line)
         last_row = next(i for i, line in enumerate(terminal.lines, 1) if "Retried edit" in line)
@@ -511,7 +517,7 @@ with tempfile.TemporaryDirectory(prefix="parla-commands-") as folder:
         terminal.until("https://i.delta.chat/#example")
         assert "QR code (37 columns × 19 rows" in terminal.screen
         assert "▄" in terminal.screen and "▀" in terminal.screen
-        assert b"38;2;0;0;0;48;2;255;255;255" in terminal.raw
+        terminal.until_raw(b"38;2;0;0;0;48;2;255;255;255")
         # Round-trip the displayed half blocks back to Core's module grid,
         # including its quiet zone; catches clipping, wrapping and polarity.
         qr_lines = terminal.lines[-21:-2]
@@ -570,7 +576,7 @@ with tempfile.TemporaryDirectory(prefix="parla-commands-") as folder:
         terminal.until("2:Contacts")
         terminal.until("Account 1 user1@example.org")
         assert "Contacts" not in terminal.lines[1]  # Contacts only appears in its own tab.
-        assert b"38;2;18;52;86;48;2;171;205;239" in terminal.raw
+        terminal.until_raw(b"38;2;18;52;86;48;2;171;205;239")
         terminal.command("/query 10")
         terminal.until("Disappearing messages")
         terminal.send("\x1b2")

@@ -399,9 +399,13 @@ jobs:
             ~/.gradle/caches
             ~/.gradle/wrapper
           key: android-arm64-${{ runner.os }}-${{ hashFiles('scripts/android/**', 'dist/android/**') }}
+          restore-keys: |
+            android-arm64-${{ runner.os }}-
       - name: Build APK
         env:
           RELEASE_BUILD: ${{ startsWith(github.ref, 'refs/tags/') && vars.ANDROID_RELEASE_SIGNING == 'true' }}
+          # Shared runner addresses can hit Maven Central's download limit.
+          ANDROID_MAVEN_CENTRAL_MIRROR: https://maven-central.storage-download.googleapis.com/maven2/
         run: |
           variant=debug
           if [[ "$RELEASE_BUILD" == true ]]; then variant=release; fi

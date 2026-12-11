@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Derive Android metadata from the existing release metadata."""
+import os
 import re
 import sys
 import xml.etree.ElementTree as ET
@@ -33,6 +34,12 @@ pkg_config_libdir = ['/nonexistent']
 """)
 else:
     android = root / '.pixiewood/android/app'
+    if os.environ.get('ANDROID_MAVEN_CENTRAL_MIRROR'):
+        settings = android.parent / 'settings.gradle'
+        settings.write_text(settings.read_text().replace(
+            'mavenCentral()',
+            "maven { url = uri(System.getenv('ANDROID_MAVEN_CENTRAL_MIRROR')) }",
+        ))
     ns = 'http://schemas.android.com/apk/res/android'
     ET.register_namespace('android', ns)
     manifest = ET.parse(android / 'src/main/AndroidManifest.xml')
