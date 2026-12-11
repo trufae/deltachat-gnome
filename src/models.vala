@@ -246,6 +246,9 @@ namespace Dc {
         public bool can_retry {
             get { return id > 0 && is_outgoing && is_failed && !is_info; }
         }
+        public bool is_info_row {
+            get { return is_info || view_type_is ("call"); }
+        }
         public bool has_text {
             get { return text != null && text.strip ().length > 0; }
         }

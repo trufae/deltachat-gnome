@@ -8,6 +8,10 @@ public int run_message_action_ui_test () {
     msg.id = 42;
     msg.sender_name = "A&B <C>";
     string body = "waves **hello** https://example.com";
+    var call = RpcParsers.parse_message (object_from_json ("""
+        {"id":43,"fromId":1,"isInfo":false,"viewType":"Call","state":28,
+         "text":"Canceled call"}
+        """));
     foreach (var style in new MessageStyle[] {
             MessageStyle.BUBBLES, MessageStyle.IRC, MessageStyle.WORKSPACE }) {
         MessageRow.style = style;
@@ -56,6 +60,14 @@ public int run_message_action_ui_test () {
             "* <b>A&amp;B &lt;C&gt;</b> reads the full text") != null);
         msg.full_message_expanded = false;
         msg.full_message_text = null;
+
+        row = new MessageRow (call);
+        label = search_widget (row, typeof (Gtk.Label), call.text) as Gtk.Label;
+        assert (label != null && label.halign == Gtk.Align.CENTER);
+        assert (label.has_css_class ("dim-label") && label.has_css_class ("caption"));
+#if A11Y
+        assert (MessageRow.accessible_summary (call) == _("Info") + ": " + call.text);
+#endif
     }
     return 0;
 }

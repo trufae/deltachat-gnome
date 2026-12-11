@@ -425,8 +425,7 @@ namespace Dc {
                 this.append (check);
             }
 
-            /* Info messages (system notifications) get centered styling */
-            if (msg.is_info) {
+            if (msg.is_info_row) {
                 build_info_row (msg);
                 return;
             }
@@ -1219,7 +1218,7 @@ namespace Dc {
         }
 
         public static bool same_sender (Message a, Message b) {
-            if (a.is_info || b.is_info) return false;
+            if (a.is_info_row || b.is_info_row) return false;
             if (a.is_outgoing != b.is_outgoing) return false;
             if (a.is_outgoing) return true;
             if (a.sender_contact_id != b.sender_contact_id) return false;
@@ -2381,7 +2380,7 @@ namespace Dc {
          */
         internal static string accessible_summary (Message msg, int photo_count = 1) {
             var sb = new StringBuilder ();
-            sb.append (msg.is_info ? _("Info") : effective_sender_name (msg));
+            sb.append (msg.is_info_row ? _("Info") : effective_sender_name (msg));
             string? action = msg.get_action_text (
                 msg.full_message_expanded ? msg.full_message_text : null);
             if (action != null) {
@@ -2391,7 +2390,7 @@ namespace Dc {
                 sb.append (", ").append (format_date_label (msg.timestamp))
                   .append (" ").append (format_timestamp (msg.timestamp));
             }
-            if (msg.is_outgoing && !msg.is_info) {
+            if (msg.is_outgoing && !msg.is_info_row) {
                 if (msg.is_failed) sb.append (_(", sending failed"));
                 else if (msg.is_read) sb.append (_(", read"));
                 else if (msg.is_delivered) sb.append (_(", delivered"));
