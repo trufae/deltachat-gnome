@@ -1,4 +1,4 @@
 PACKAGE=parla
-DEPENDS=libgtk-4-1, libadwaita-1-0, libjson-glib-1.0-0, libwebkitgtk-6.0-4, bubblewrap, libseccomp2
+DEPENDS=libgtk-4-1, libadwaita-1-0, libjson-glib-1.0-0, libwebkitgtk-6.0-4, bubblewrap, libseccomp2, gstreamer1.0-plugins-base, gstreamer1.0-plugins-bad, gstreamer1.0-plugins-good, gstreamer1.0-nice, gstreamer1.0-pulseaudio
 
 include ../CONFIG

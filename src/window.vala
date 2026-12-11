@@ -89,6 +89,8 @@ namespace Dc {
         private Gtk.Button sidebar_toggle_btn;
         private Gtk.Button message_search_btn;
         private Gtk.Button gallery_btn;
+        private Gtk.Button voice_call_btn;
+        private VoiceCall? voice_call;
         private Gtk.MenuButton sidebar_menu_button;
         private Adw.WindowTitle sidebar_title;
 
@@ -247,13 +249,50 @@ namespace Dc {
             return false;
         }
 
-        /* Header-bar actions that only make sense with a conversation open
-           (search, gallery). Kept in one place so new per-conversation
-           actions stay in sync with chat selection. */
-        private void update_conversation_header_actions () {
-            bool has_chat = _current_chat_id > 0;
+        private void update_conversation_header_actions (ChatEntry? opened_chat = null) {
+            bool has_chat = current_chat_id > 0;
             if (message_search_btn != null) message_search_btn.visible = has_chat;
             if (gallery_btn != null) gallery_btn.visible = has_chat;
+            if (voice_call_btn == null) return;
+            var entry = opened_chat ?? (has_chat ? find_chat_entry (chat_store, current_chat_id) : null);
+            voice_call_btn.visible = entry != null && entry.kind == ChatKind.DIRECT
+                && entry.is_encrypted && !entry.is_contact_request && VoiceCall.supported ();
+            voice_call_btn.sensitive = events != null && rpc.is_connected
+                && !core.is_offline && !backup_busy;
+        }
+
+        private void show_voice_call (int account, int chat_id, string? name, int msg_id = 0) {
+            if (quit_requested || reconnecting_rpc || backup_busy || core.is_offline ||
+                !rpc.is_connected || !VoiceCall.supported ()) return;
+            if (voice_call == null || !voice_call.active) {
+                voice_call?.destroy ();
+                var call = new VoiceCall (application, rpc, account, chat_id, name, msg_id,
+                    settings.notifications_enabled && !is_active);
+                voice_call = call;
+                call.close_request.connect (() => {
+                    voice_call = null;
+                    return false;
+                });
+            } else if (msg_id != 0) {
+                // Leave a second incoming call available to linked devices.
+                return;
+            }
+            voice_call.present ();
+        }
+
+        public void present_voice_call () {
+            if (voice_call != null && voice_call.active) voice_call.present ();
+        }
+
+        private void on_call_event (int account, Json.Object event) {
+            if (json_str (event, "kind") == "IncomingCall") {
+                int chat_id = (int) json_int (event, "chat_id");
+                int msg_id = (int) json_int (event, "msg_id");
+                if (chat_id > 0 && msg_id > 0 && !json_bool (event, "has_video"))
+                    show_voice_call (account, chat_id, null, msg_id);
+            } else {
+                voice_call?.handle_event (account, event);
+            }
         }
 
         private void present_modal (Adw.Dialog dialog) {
@@ -501,7 +540,7 @@ namespace Dc {
         private bool on_close_request () {
             if (backup_busy) return true;
             pending_webxdc_info_open = null;
-            if (quit_requested) return false;
+            if (quit_requested) return true;
 
 #if MACOS
             /* Closing the window keeps Parla running with its Dock icon
@@ -519,6 +558,10 @@ namespace Dc {
                exits for real via handle_primary_q. */
             if (runs_in_background ()) {
                 minimize_to_tray ();
+                return true;
+            }
+            if (voice_call != null) {
+                handle_primary_q ();
                 return true;
             }
             release_background_hold ();
@@ -540,13 +583,20 @@ namespace Dc {
 
         public void handle_primary_q () {
             if (backup_busy) { show_toast (_("Wait for the backup operation to finish, or cancel it first")); return; }
+            if (quit_requested) return;
             quit_requested = true;
+            finish_quit.begin ();
+        }
+
+        private async void finish_quit () {
+            if (voice_call != null) yield voice_call.shutdown ();
+            voice_call = null;
             release_background_hold ();
             close_active_modal ();
             discard_all_views ();
             if (tray != null) tray.hide ();
             var app = this.application;
-            this.close ();
+            this.destroy ();
             if (app != null) app.quit ();
         }
 
@@ -652,6 +702,8 @@ namespace Dc {
             airplane_mode_row.sensitive = enabled;
             airplane_mode_row.active = core.is_offline;
             if (tray != null) tray.set_offline_mode (core.is_offline, enabled);
+            if (core.is_offline || backup_busy) voice_call?.finish (_("Call ended"), true);
+            update_conversation_header_actions ();
         }
 
         private async void set_offline (bool offline) {
@@ -1048,6 +1100,14 @@ namespace Dc {
             message_search_btn.clicked.connect (() => { toggle_message_search (); });
             content_header.pack_end (message_search_btn);
 
+            voice_call_btn = new Gtk.Button.from_icon_name ("call-start-symbolic");
+            voice_call_btn.tooltip_text = _("Start voice call");
+            voice_call_btn.clicked.connect (() => {
+                if (current_chat_id > 0)
+                    show_voice_call (rpc.account_id, current_chat_id, content_title_label.label);
+            });
+            content_header.pack_end (voice_call_btn);
+
             update_conversation_header_actions ();
 
             content_box.append (content_header);
@@ -1294,6 +1354,7 @@ namespace Dc {
                a handler in case the server goes away later. */
             set_connection_status (true);
             rpc.disconnected.connect ((reason) => {
+                voice_call?.finish (_("The Delta Chat engine disconnected"), false);
                 sidebar_title.subtitle = "";
                 sidebar_header.tooltip_text = null;
                 set_connection_status (false, _("Disconnected — ") + reason);
@@ -1315,6 +1376,8 @@ namespace Dc {
 
             /* Create event handler and message actions now that rpc is ready */
             events = new EventHandler (rpc);
+            events.call_event.connect (on_call_event);
+            update_conversation_header_actions ();
             Webxdc.setup (rpc, settings);
             events.set_app (this.application);
             events.chats_reload_fired.connect (() => {
@@ -1737,6 +1800,8 @@ namespace Dc {
             disk_space_revision++;
             disk_space_button.visible = false;
 
+            if (voice_call != null) yield voice_call.shutdown ();
+            voice_call = null;
             var app = (Dc.Application) this.application;
             /* Close views while their old RPC object is still valid. */
             discard_all_views ();
@@ -2041,6 +2106,7 @@ namespace Dc {
                     /* The open chat left the list (deleted, archived). */
                     clear_chat_view ();
                 }
+                update_conversation_header_actions ();
                 release_focus_scroll (focus_scroll);
             } catch (Error e) {
                 if (chats_load_is_current (generation, acct_id, archived_view))
@@ -2281,6 +2347,7 @@ namespace Dc {
             var view = get_or_create_view (
                 chat_id, entry != null ? entry.kind : ChatKind.UNKNOWN);
             current_chat_id = chat_id;
+            update_conversation_header_actions (entry);
             settings.save_last_chat (active_accounts_path, rpc.account_id, chat_id);
 
             show_header_timer (0);
@@ -3921,6 +3988,9 @@ namespace Dc {
         }
 
         public override void dispose () {
+            voice_call?.finish (_("Call ended"), true);
+            voice_call?.destroy ();
+            voice_call = null;
             release_focus_scroll (dialog_focus_scroll);
             dialog_focus_scroll = null;
             if (unread_update_timer != 0) {

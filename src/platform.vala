@@ -34,57 +34,58 @@ namespace Dc.Platform {
         RawMacosFileDropCallback callback,
         void* user_data);
 
+    /* Native playback and voice-note recording backends. */
     [CCode (cheader_filename = "platform.h", cname = "parla_audio_backend_supported")]
-    private extern bool platform_audio_backend_supported ();
+    public extern bool audio_backend_supported ();
 
     [CCode (cheader_filename = "platform.h", cname = "parla_audio_backend_new")]
-    private extern void* platform_audio_backend_new (
+    public extern void* audio_backend_new (
         string path, RawAudioFinishedCallback callback, void* user_data);
 
     [CCode (cheader_filename = "platform.h", cname = "parla_audio_backend_play")]
-    private extern bool platform_audio_backend_play (void* handle);
+    public extern bool audio_backend_play (void* handle);
 
     [CCode (cheader_filename = "platform.h", cname = "parla_audio_backend_pause")]
-    private extern void platform_audio_backend_pause (void* handle);
+    public extern void audio_backend_pause (void* handle);
 
     [CCode (cheader_filename = "platform.h", cname = "parla_audio_backend_stop")]
-    private extern void platform_audio_backend_stop (void* handle);
+    public extern void audio_backend_stop (void* handle);
 
     [CCode (cheader_filename = "platform.h", cname = "parla_audio_backend_seek")]
-    private extern void platform_audio_backend_seek (void* handle,
+    public extern void audio_backend_seek (void* handle,
                                                      int64 position_us);
 
     [CCode (cheader_filename = "platform.h", cname = "parla_audio_backend_set_rate")]
-    private extern void platform_audio_backend_set_rate (void* handle,
+    public extern void audio_backend_set_rate (void* handle,
                                                          double rate);
 
     [CCode (cheader_filename = "platform.h", cname = "parla_audio_backend_get_position")]
-    private extern int64 platform_audio_backend_get_position (void* handle);
+    public extern int64 audio_backend_get_position (void* handle);
 
     [CCode (cheader_filename = "platform.h", cname = "parla_audio_backend_get_duration")]
-    private extern int64 platform_audio_backend_get_duration (void* handle);
+    public extern int64 audio_backend_get_duration (void* handle);
 
     [CCode (cheader_filename = "platform.h", cname = "parla_audio_backend_is_playing")]
-    private extern bool platform_audio_backend_is_playing (void* handle);
+    public extern bool audio_backend_is_playing (void* handle);
 
     [CCode (cheader_filename = "platform.h", cname = "parla_audio_backend_can_seek")]
-    private extern bool platform_audio_backend_can_seek (void* handle);
+    public extern bool audio_backend_can_seek (void* handle);
 
     [CCode (cheader_filename = "platform.h", cname = "parla_audio_backend_free")]
-    private extern void platform_audio_backend_free (void* handle);
+    public extern void audio_backend_free (void* handle);
 
     [CCode (cheader_filename = "platform.h", cname = "parla_audio_recorder_supported")]
-    private extern bool platform_audio_recorder_supported ();
+    public extern bool audio_recorder_supported ();
 
     [CCode (cheader_filename = "platform.h", cname = "parla_audio_recorder_new")]
-    private extern void* platform_audio_recorder_new (
+    public extern void* audio_recorder_new (
         string path, RawAudioRecorderCallback callback, void* user_data);
 
     [CCode (cheader_filename = "platform.h", cname = "parla_audio_recorder_stop")]
-    private extern void platform_audio_recorder_stop (void* handle);
+    public extern void audio_recorder_stop (void* handle);
 
     [CCode (cheader_filename = "platform.h", cname = "parla_audio_recorder_free")]
-    private extern void platform_audio_recorder_free (void* handle);
+    public extern void audio_recorder_free (void* handle);
 
     /* Background/service mode is a freedesktop pattern: it depends on
        D-Bus-based single-instance ownership and activation. On macOS and
@@ -107,76 +108,6 @@ namespace Dc.Platform {
                                                  void* user_data) {
         if (!is_macos ()) return;
         platform_macos_install_file_drop_handler (widget, callback, user_data);
-    }
-
-    public bool audio_backend_supported () {
-        return platform_audio_backend_supported ();
-    }
-
-    public void* audio_backend_new (string path,
-                                    RawAudioFinishedCallback callback,
-                                    void* user_data) {
-        return platform_audio_backend_new (path, callback, user_data);
-    }
-
-    public bool audio_backend_play (void* handle) {
-        return platform_audio_backend_play (handle);
-    }
-
-    public void audio_backend_pause (void* handle) {
-        platform_audio_backend_pause (handle);
-    }
-
-    public void audio_backend_stop (void* handle) {
-        platform_audio_backend_stop (handle);
-    }
-
-    public void audio_backend_seek (void* handle, int64 position_us) {
-        platform_audio_backend_seek (handle, position_us);
-    }
-
-    public void audio_backend_set_rate (void* handle, double rate) {
-        platform_audio_backend_set_rate (handle, rate);
-    }
-
-    public int64 audio_backend_get_position (void* handle) {
-        return platform_audio_backend_get_position (handle);
-    }
-
-    public int64 audio_backend_get_duration (void* handle) {
-        return platform_audio_backend_get_duration (handle);
-    }
-
-    public bool audio_backend_is_playing (void* handle) {
-        return platform_audio_backend_is_playing (handle);
-    }
-
-    public bool audio_backend_can_seek (void* handle) {
-        return platform_audio_backend_can_seek (handle);
-    }
-
-    public void audio_backend_free (void* handle) {
-        platform_audio_backend_free (handle);
-    }
-
-    /* Native voice recorder (AVAudioRecorder on macOS). The callback runs on
-       the main loop, after audio_recorder_new returned, and exactly once. */
-    public bool audio_recorder_supported () {
-        return platform_audio_recorder_supported ();
-    }
-
-    public void* audio_recorder_new (string path,
-                                     RawAudioRecorderCallback callback,
-                                     void* user_data) {
-        return platform_audio_recorder_new (path, callback, user_data);
-    }
-
-    public void audio_recorder_stop (void* handle) {
-        platform_audio_recorder_stop (handle);
-    }
-
-    public void audio_recorder_free (void* handle) {
-        platform_audio_recorder_free (handle);
     }
 
     public bool has_primary_modifier (Gdk.ModifierType state) {

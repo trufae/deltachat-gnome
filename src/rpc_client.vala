@@ -123,6 +123,32 @@ namespace Dc {
 
         /* ---- High-level RPC methods ---- */
 
+        public async string get_ice_servers (int acct_id, Cancellable cancel) throws Error {
+            var servers = yield call ("ice_servers", Params.begin ().add_int (acct_id).build (), cancel);
+            return servers.get_string ();
+        }
+
+        public async Json.Object? get_call_info (int acct_id, int msg_id,
+                                                 Cancellable cancel) throws Error {
+            return yield call_object ("call_info",
+                Params.begin ().add_int (acct_id).add_int (msg_id).build (), cancel);
+        }
+
+        public async int place_outgoing_call (int acct_id, int chat_id, string offer) throws Error {
+            return yield call_int ("place_outgoing_call", Params.begin ().add_int (acct_id)
+                .add_int (chat_id).add_string (offer).add_bool (false).build ());
+        }
+
+        public async void accept_incoming_call (int acct_id, int msg_id, string answer) throws Error {
+            yield call ("accept_incoming_call", Params.begin ().add_int (acct_id)
+                .add_int (msg_id).add_string (answer).build ());
+        }
+
+        public async void end_call (int acct_id, int msg_id, Cancellable cancel) throws Error {
+            yield call ("end_call",
+                Params.begin ().add_int (acct_id).add_int (msg_id).build (), cancel);
+        }
+
         public async Json.Node? get_all_accounts () throws Error {
             return yield call ("get_all_accounts", Params.begin ().build ());
         }

@@ -37,6 +37,7 @@ namespace Dc {
             get { return connectivity_account == rpc.account_id && connectivity == 3000; }
         }
 
+        public signal void call_event (int acct_id, Json.Object event);
         public signal void connectivity_changed (int state);
         public signal void chats_reload_fired ();
         public signal void messages_reload_fired ();
@@ -89,6 +90,18 @@ namespace Dc {
                     if (kind == "ConnectivityChanged") {
                         if (ctx == rpc.account_id) refresh_connectivity ();
                         continue;
+                    }
+
+                    switch (kind) {
+                    case "IncomingCall":
+                    case "IncomingCallAccepted":
+                    case "OutgoingCallAccepted":
+                    case "CallEnded":
+                        call_event (ctx, event);
+                        continue;
+                    case "MsgFailed":
+                        call_event (ctx, event);
+                        break;
                     }
 
                     // App windows can outlive a profile switch.

@@ -81,6 +81,7 @@ namespace Dc {
         public bool is_muted { get; set; default = false; }
         public bool is_contact_request { get; set; default = false; }
         public string chat_type { get; set; default = ""; }
+        public bool is_encrypted { get; set; default = false; }
         public bool can_leave_chat { get; set; default = false; }
         public bool is_pinned { get; set; default = false; }
         public bool is_archived { get; set; default = false; }
@@ -105,6 +106,7 @@ namespace Dc {
                 && is_muted == o.is_muted
                 && is_contact_request == o.is_contact_request
                 && chat_type == o.chat_type
+                && is_encrypted == o.is_encrypted
                 && can_leave_chat == o.can_leave_chat
                 && is_pinned == o.is_pinned
                 && is_archived == o.is_archived

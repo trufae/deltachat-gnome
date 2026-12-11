@@ -278,24 +278,19 @@ macOS/Windows execution are not exercised by these local tests.
 
 ## CORE-011: Voice and video calls
 
-**Gap:** Core exposes call signaling, but Parla has no calling UI, call event
-handling, or call media engine.
+**Voice calls:** The Linux GTK app exchanges SDP through Chatmail Core and
+uses GStreamer's `webrtcbin` for two-way Opus audio. The media backend
+gathers ICE candidates before each offer or answer and uses the relay's ICE
+configuration. Calling is available in encrypted one-to-one chats. Incoming
+events apply to the originating profile, including when another profile is open.
 
-**Implement:** Add outgoing, ringing, accepted, ended, and failed call states
-using `place_outgoing_call`, `accept_incoming_call`, `end_call`, `call_info`, and
-`ice_servers`. Route incoming/accepted/ended events even for background
-profiles. Choose and integrate a WebRTC media implementation, with microphone,
-camera, audio-device, mute, and hang-up controls.
+**Remaining:** Video, audio-device selection, and calling on additional
+platforms. The default capture pipeline is shared with the GStreamer
+voice-note recorder. Live media and file recording each manage their own
+stream lifecycle.
 
-**Done when:** Audio and video calls interoperate with another core-based
-client; answering on another linked device stops local ringing. Decline,
-timeout, connection loss, permissions, and shutdown release media resources.
-Unsupported platforms expose an accurate capability state.
-
-**Dependencies:** A media backend and platform device-permission integration;
-JSON-RPC supplies signaling and ICE configuration, not the media implementation.
-**Entry points:** [event_handler.vala](src/event_handler.vala),
-[window.vala](src/window.vala), [rpc_client.vala](src/rpc_client.vala).
+**Entry points:** [voice_call.vala](src/voice_call.vala),
+[call_media.c](src/call_media.c), [event_handler.vala](src/event_handler.vala).
 
 ## CORE-012: Location messages and live sharing
 

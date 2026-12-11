@@ -95,8 +95,9 @@ namespace Dc {
             entry.is_muted = json_bool (obj, "isMuted");
             entry.is_contact_request = json_bool (obj, "isContactRequest");
             entry.chat_type = json_str (obj, "chatType") ?? "";
+            entry.is_encrypted = json_bool (obj, "isEncrypted");
             entry.can_leave_chat = ChatActions.can_leave (entry.chat_type,
-                json_bool (obj, "isEncrypted"), json_bool (obj, "isSelfInGroup"),
+                entry.is_encrypted, json_bool (obj, "isSelfInGroup"),
                 entry.is_contact_request);
             entry.is_pinned = json_bool (obj, "isPinned");
             entry.is_archived = json_bool (obj, "isArchived");

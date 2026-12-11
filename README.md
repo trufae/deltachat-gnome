@@ -65,6 +65,7 @@ instructions are in [docs/website.md](docs/website.md).
 - **Reply previews** — quoted sender and text preview (capped at 3 lines) above the compose entry and inside bubbles.
 - **Inline image previews** with a full-screen viewer (click to open, right-click to save, Escape to close).
 - **Sticker packs** — send stickers, collect received ones, and manage your own local packs. Packs accept regular image files.
+- **Voice calls on Linux** — open an encrypted one-to-one chat and click the phone button. The call opens in its own window with answer, decline, mute and hang-up controls. Parla uses your default microphone and speakers.
 - **Voice-message transcription** — transcribe downloaded voice messages locally with the Whisper command-line tool when it is installed; results stay in memory and are not sent or saved with the message.
 - **Optional Markdown rendering** — **bold**, *italic*, ~~strikethrough~~, `inline code`, fenced code blocks, headings, tables, and auto-linkified URLs.
 - **Link previews** are fetched for eligible HTTPS URLs only. HTTP links still open normally.
@@ -160,6 +161,18 @@ pip install deltachat-rpc-server
 # Build & run
 make run
 ```
+
+For voice calls in a Linux source build, install the GStreamer WebRTC
+development library and runtime plugins. On Ubuntu:
+
+```sh
+sudo apt install libgstreamer-plugins-bad1.0-dev gstreamer1.0-plugins-base \
+  gstreamer1.0-plugins-good gstreamer1.0-plugins-bad gstreamer1.0-nice \
+  gstreamer1.0-pulseaudio
+```
+
+Meson detects calling support automatically. Use `-Dvoice_calls=enabled`
+to require it or `-Dvoice_calls=disabled` to omit it.
 
 On GNOME, install the desktop entry with `sudo make install` so the app
 switcher can resolve Parla's name and icon, especially on Wayland.

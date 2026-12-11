@@ -75,6 +75,19 @@ if get_option('gui') and get_option('webxdc')
   add_project_arguments(['--define=WEBXDC'], language: 'vala')
 endif
 
+gst_webrtc = disabler()
+if get_option('gui')
+  voice_calls = get_option('voice_calls')
+  if host_machine.system() == 'linux' and not get_option('sailfish')
+    gst_webrtc = dependency('gstreamer-webrtc-1.0', version: '>=1.20', required: voice_calls)
+    if gst_webrtc.found()
+      add_project_arguments('-DVOICE_CALLS', language: 'c')
+    endif
+  elif voice_calls.enabled()
+    error('Voice calls are supported on desktop Linux')
+  endif
+endif
+
 config = configuration_data()
 config.set('VERSION', meson.project_version())
 config.set('RPC_SERVER_PATH', get_option('rpc_server_path'))
@@ -265,6 +278,9 @@ sources = files(
   'src/audio_player.vala',
   'src/whisper.vala',
   'src/audio_recorder.vala',
+  'src/voice_call.vala',
+  'src/call_media.c',
+  'src/call_media.vapi',
   'src/conversation_media_bar.vala',
   'src/compose_bar.vala',
   'src/link.vala',
@@ -305,6 +321,10 @@ sources = files(
   'src/classic_email_dialog.vala',
   'src/relay_picker.vala',
 ) + markdown_table_source + code_syntax_source + html_entity_sources
+
+if gst_webrtc.found()
+  deps += [gst_webrtc, dependency('gstreamer-sdp-1.0')]
+endif
 
 # Each platform ships only its own tray backend: the freedesktop
 # StatusNotifierItem (tray_icon.vala) everywhere except macOS, where an
@@ -652,6 +672,15 @@ rpc_blob_test = executable(
 )
 
 test('rpc-blob', rpc_blob_test)
+
+if gst_webrtc.found()
+  call_media_test = executable('call-media-test',
+    files('tests/call_media_test.c', 'src/call_media.c'),
+    dependencies: [gst_webrtc, dependency('gstreamer-sdp-1.0')],
+    include_directories: src_inc,
+  )
+  test('call-media', call_media_test, env: ['GST_PLUGIN_FEATURE_RANK=fakeaudiosink:MAX'])
+endif
 
 # Every symbolic icon used by the UI must be bundled in the GResource or
 # built into GTK4/libadwaita, so it renders without a system icon theme.

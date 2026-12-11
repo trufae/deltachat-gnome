@@ -1,5 +1,7 @@
 namespace Dc {
 
+    internal const string GSTREAMER_AUDIO_CAPTURE = "autoaudiosrc ! audioconvert ! audioresample";
+
     /* Mono AAC recorder. macOS records natively through AVAudioRecorder
        (Platform.audio_recorder_*); elsewhere a GStreamer or FFmpeg child
        process writes the file. */
@@ -234,14 +236,15 @@ namespace Dc {
 #else
             if (Environment.find_program_in_path ("gst-launch-1.0") == null)
                 return null;
-            return {
-                "gst-launch-1.0", "-q", "-e",
-                "autoaudiosrc", "!", "audioconvert", "!", "audioresample",
+            string[] argv = { "gst-launch-1.0", "-q", "-e" };
+            foreach (string token in GSTREAMER_AUDIO_CAPTURE.split (" "))
+                argv += token;
+            foreach (string token in new string[] {
                 "!", "audio/x-raw,rate=48000,channels=1", "!",
-                "avenc_aac", "bitrate=64000", "!",
-                "mp4mux", "faststart=true", "!",
+                "avenc_aac", "bitrate=64000", "!", "mp4mux", "faststart=true", "!",
                 "filesink", "location=" + output
-            };
+            }) argv += token;
+            return argv;
 #endif
         }
 

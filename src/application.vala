@@ -528,6 +528,9 @@ namespace Dc {
                 window.open_chat_from_notification.begin (acct_id, chat_id);
             });
             add_action (open_chat);
+            var show_call = new SimpleAction ("show-voice-call", null);
+            show_call.activate.connect (() => { get_or_create_window ().present_voice_call (); });
+            add_action (show_call);
 
             var primary = Platform.primary_accelerator_prefix ();
             set_action_accels (this, "win.new-chat", { primary + "n" });

@@ -8,6 +8,7 @@ src/vcard.vala
 src/vcard_dialog.vala
 src/audio_player.vala
 src/audio_recorder.vala
+src/voice_call.vala
 src/backup_dialog.vala
 src/chat_actions.vala
 src/chat_info_dialog.vala

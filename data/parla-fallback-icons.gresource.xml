@@ -7,6 +7,7 @@
 <gresources>
   <gresource prefix="/io/github/trufae/Parla/icons">
     <file>scalable/actions/action-unavailable-symbolic.svg</file>
+    <file>scalable/actions/call-start-symbolic.svg</file>
     <file>scalable/actions/contact-new-symbolic.svg</file>
     <file>scalable/actions/document-edit-symbolic.svg</file>
     <file>scalable/actions/edit-undo-symbolic.svg</file>
