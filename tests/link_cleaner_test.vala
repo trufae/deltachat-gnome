@@ -27,9 +27,9 @@ int main () {
         "x.com share params dropped");
 
     check_eq (
-        Link.clean_url ("https://twitter.com/user/status/123?ref_src=twsrc%5Etfw"),
+        Link.clean_url ("https://twitter.com/user/status/123?ref_src=twsrc%5Etfw&cxt=abc"),
         "https://twitter.com/user/status/123",
-        "twitter ref_src dropped");
+        "twitter referral and context tags dropped");
 
     check_eq (
         Link.clean_url ("https://www.instagram.com/p/Cxyz/?igsh=MTQ4&img_index=2"),
@@ -37,9 +37,29 @@ int main () {
         "instagram keeps carousel index, drops igsh");
 
     check_eq (
-        Link.clean_url ("https://www.facebook.com/story.php?story_fbid=1&id=2&mibextid=Nif5oz"),
+        Link.clean_text ("See https://www.instagram.com/reel/ExampleReel/?gwpx=c2hhcmU= "),
+        "See https://www.instagram.com/reel/ExampleReel/ ",
+        "instagram reel share token removed on paste");
+
+    check_eq (
+        Link.clean_url ("https://m.instagram.com/p/Cxyz/?img_index=2&IGSI=x&stkn=y&avpt=z&mode=grid#comments"),
+        "https://m.instagram.com/p/Cxyz/?img_index=2&mode=grid#comments",
+        "instagram drops known share tokens and preserves other keys and the fragment");
+
+    check_eq (
+        Link.clean_url ("https://instagram.com.example.org/?gwpx=1&stkn=2"),
+        "https://instagram.com.example.org/?gwpx=1&stkn=2",
+        "instagram share tokens remain on unrelated hosts");
+
+    check_eq (
+        Link.clean_url ("https://www.threads.com/@user/post/abc?stkn=x&xmt=y&hl=en"),
+        "https://www.threads.com/@user/post/abc?hl=en",
+        "threads drops share tokens and keeps language");
+
+    check_eq (
+        Link.clean_url ("https://www.facebook.com/story.php?story_fbid=1&id=2&mibextid=Nif5oz&xmt=abc"),
         "https://www.facebook.com/story.php?story_fbid=1&id=2",
-        "facebook keeps content ids, drops mibextid");
+        "facebook keeps content ids, drops share tokens");
 
     check_eq (
         Link.clean_url ("https://www.facebook.com/photo?fbid=1&__cft__[0]=AZW&__tn__=%2CO"),
@@ -52,19 +72,59 @@ int main () {
         "linkedin trk/trackingId dropped");
 
     check_eq (
-        Link.clean_url ("https://www.tiktok.com/@user/video/123?_t=8abc&_r=1&is_from_webapp=1"),
+        Link.clean_url ("https://www.tiktok.com/@user/video/123?_t=8abc&_r=1&is_from_webapp=1&share_region=US"),
         "https://www.tiktok.com/@user/video/123",
         "tiktok share params dropped");
 
     check_eq (
-        Link.clean_url ("https://www.reddit.com/r/gnome/comments/abc/foo/?share_id=xyz&context=3"),
+        Link.clean_url ("https://www.reddit.com/r/gnome/comments/abc/foo/?share_id=xyz&context=3&ref_campaign=abc"),
         "https://www.reddit.com/r/gnome/comments/abc/foo/?context=3",
-        "reddit keeps comment context, drops share_id");
+        "reddit keeps comment context, drops share attribution");
 
     check_eq (
         Link.clean_url ("https://open.spotify.com/track/abc?si=xyz"),
         "https://open.spotify.com/track/abc",
         "spotify si dropped");
+
+    check_eq (
+        Link.clean_url ("https://youtu.be/abc?is=xyz&t=42&list=PL123"),
+        "https://youtu.be/abc?t=42&list=PL123",
+        "youtube drops newer share id and keeps timestamp and playlist");
+
+    check_eq (
+        Link.clean_url ("https://open.spotify.com/episode/abc?dlsi=xyz&sp_cid=123&t=42"),
+        "https://open.spotify.com/episode/abc?t=42",
+        "spotify drops newer share ids and keeps timestamp");
+
+    check_eq (
+        Link.clean_url ("https://music.apple.com/us/album/album/123?i=456&itscg=30&itsct=music_box"),
+        "https://music.apple.com/us/album/album/123?i=456",
+        "apple music keeps the track id");
+
+    check_eq (
+        Link.clean_url ("https://www.netflix.com/watch/123?trackId=456&tctx=1"),
+        "https://www.netflix.com/watch/123",
+        "netflix drops playback attribution");
+
+    check_eq (
+        Link.clean_url ("https://www.imdb.com/title/tt123/?ref_=fn_al_tt_1"),
+        "https://www.imdb.com/title/tt123/",
+        "imdb drops referral attribution");
+
+    check_eq (
+        Link.clean_url ("https://www.nytimes.com/2026/12/11/example.html?smid=url-share&unlocked_article_code=abc"),
+        "https://www.nytimes.com/2026/12/11/example.html?unlocked_article_code=abc",
+        "nytimes keeps the gift link code");
+
+    check_eq (
+        Link.clean_url ("https://github.com/trufae/parla/pull/1?reference_location=repo&diff=split#files"),
+        "https://github.com/trufae/parla/pull/1?diff=split#files",
+        "github keeps the diff mode and fragment");
+
+    check_eq (
+        Link.clean_url ("https://www.bilibili.com/video/BV123/?share_session_id=abc&vd_source=xyz&p=2&t=31"),
+        "https://www.bilibili.com/video/BV123/?p=2&t=31",
+        "bilibili keeps the video part and timestamp");
 
     check_eq (
         Link.clean_url ("https://thecodinggopher.substack.com/p/virtual-memory-for-dummies?r=1x5uat&utm_medium=ios"),
