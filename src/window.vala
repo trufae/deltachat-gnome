@@ -1349,6 +1349,12 @@ namespace Dc {
             events.chat_messages_changed.connect ((acct_id, chat_id) => {
                 on_chat_messages_changed (acct_id, chat_id);
             });
+            events.chat_modified.connect ((acct_id, chat_id) => {
+                if (acct_id != rpc.account_id) return;
+                var view = views.lookup (chat_id);
+                if (view != null)
+                    view.invalidate_mention_roster (chat_id == current_chat_id);
+            });
             events.chat_ephemeral_timer_changed.connect ((acct_id, chat_id, timer) => {
                 chat_ephemeral_timer_changed (acct_id, chat_id, timer);
             });

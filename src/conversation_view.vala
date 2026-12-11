@@ -199,12 +199,13 @@ namespace Dc {
         private MessageActions msg_actions;
 
         /* Roster of chat members for mention rendering + composer autocomplete.
-           Built lazily for group chats; null for direct chats. */
+           Only group-style chats give the roster to the composer. */
         private MentionRoster? mention_roster = null;
         /* Contact metadata used by reaction popovers. Unlike mentions, this is
            useful in both direct and group chats. */
         private MentionRoster? reaction_roster = null;
-        private bool roster_loaded = false;
+        private bool roster_dirty = true;
+        private bool roster_loading = false;
 
         public ConversationView (int chat_id, Window window, RpcClient rpc,
                                  SettingsManager settings,
@@ -2120,69 +2121,72 @@ namespace Dc {
             }
         }
 
-        /* Build the mention roster once for group chats: chat members (for the
-           composer autocomplete + name/address resolution) plus the window's
-           self keys. Cheap to skip for direct chats. */
         private async void ensure_mention_roster () {
-            if (roster_loaded) return;
-            roster_loaded = true;
+            if (closed || !roster_dirty || roster_loading) return;
+            roster_loading = true;
+            int account_id = rpc.account_id;
 
-            try {
-                var roster = new MentionRoster ();
-                foreach (string key in window.self_mention_keys ()) {
-                    roster.add_self_key (key);
+            /* A change received during a fetch needs a fresh snapshot. */
+            while (roster_dirty && !closed && rpc.account_id == account_id) {
+                roster_dirty = false;
+                try {
+                    yield load_mention_roster (account_id);
+                } catch (Error e) {
+                    if (roster_dirty) continue;
+                    roster_dirty = true; // Retry on the next refresh.
+                    break;
                 }
-
-                var chat = yield rpc.get_full_chat_by_id_for (
-                    rpc.account_id, chat_id);
-                if (chat != null)
-                    msg_actions.chat_type = json_str (chat, "chatType") ?? "";
-                if (chat != null && chat.has_member ("contactIds")) {
-                    var ids = chat.get_array_member ("contactIds");
-                    for (uint i = 0; i < ids.get_length (); i++) {
-                        int cid = (int) ids.get_int_element (i);
-                        var cobj = yield rpc.get_contact_for (rpc.account_id, cid);
-                        if (cobj == null) continue;
-                        var c = RpcParsers.parse_contact (cid, cobj);
-                        /* Core names the self contact "Me"; mentions must show
-                           (and resolve by) the account's configured display
-                           name, which is what other clients write. */
-                        string name = cid == 1
-                            && MessageRow.self_display_name != null
-                            && MessageRow.self_display_name.strip ().length > 0
-                            ? MessageRow.self_display_name.strip ()
-                            : c.display_name;
-                        roster.add_member (new MentionMember (
-                            cid, name, c.address, cid == 1,
-                            c.profile_image));
-                    }
-                }
-
-                reaction_roster = roster;
-                if (msg_actions != null)
-                    msg_actions.set_reaction_roster (reaction_roster);
-                /* Message text resolves mentions in every chat kind — a
-                   one-to-one partner mentioning you must render like it does
-                   in a group. Only the composer autocomplete is groups-only,
-                   where picking someone out of a member list makes sense. */
-                mention_roster = roster;
-                compose_bar.set_mention_roster (
-                    chat_kind == ChatKind.DIRECT ? null : roster);
-            } catch (Error e) {
-                /* Non-critical: retry on the next reload. */
-                reaction_roster = null;
-                mention_roster = null;
-                if (msg_actions != null)
-                    msg_actions.set_reaction_roster (null);
-                compose_bar.set_mention_roster (null);
-                roster_loaded = false;
             }
+            roster_loading = false;
         }
 
-        /* Force the roster to rebuild on the next message load, e.g. after a
-           membership or contact change. */
-        public void invalidate_mention_roster () {
-            roster_loaded = false;
+        private async void load_mention_roster (int account_id) throws Error {
+            var roster = new MentionRoster ();
+            foreach (string key in window.self_mention_keys ()) {
+                roster.add_self_key (key);
+            }
+
+            var chat = yield rpc.get_full_chat_by_id_for (account_id, chat_id);
+            if (roster_dirty || closed || rpc.account_id != account_id) return;
+            if (chat != null && chat.has_member ("contactIds")) {
+                var ids = chat.get_array_member ("contactIds");
+                for (uint i = 0; i < ids.get_length (); i++) {
+                    int cid = (int) ids.get_int_element (i);
+                    var cobj = yield rpc.get_contact_for (account_id, cid);
+                    if (roster_dirty || closed || rpc.account_id != account_id) return;
+                    if (cobj == null) continue;
+                    var c = RpcParsers.parse_contact (cid, cobj);
+                    /* Core names the self contact "Me"; mentions must show
+                       (and resolve by) the account's configured display
+                       name, which is what other clients write. */
+                    string name = cid == 1
+                        && MessageRow.self_display_name != null
+                        && MessageRow.self_display_name.strip ().length > 0
+                        ? MessageRow.self_display_name.strip ()
+                        : c.display_name;
+                    roster.add_member (new MentionMember (
+                        cid, name, c.address, cid == 1,
+                        c.profile_image));
+                }
+            }
+
+            reaction_roster = roster;
+            if (chat != null)
+                msg_actions.chat_type = json_str (chat, "chatType") ?? "";
+            msg_actions.set_reaction_roster (reaction_roster);
+            /* Message text resolves mentions in every chat kind. The
+               composer uses the roster to offer suggestions in groups. */
+            mention_roster = roster;
+            compose_bar.set_mention_roster (
+                chat_kind == ChatKind.DIRECT ? null : roster);
+        }
+
+        /* Refresh the open chat independently of message loads. Inactive
+           chats and chats still opening can pick it up on their next load. */
+        public void invalidate_mention_roster (bool refresh = false) {
+            roster_dirty = true;
+            if (refresh && (mention_roster != null || messages_loaded))
+                ensure_mention_roster.begin ();
         }
 
         private async void load_chat_kind_if_needed () {

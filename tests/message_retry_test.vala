@@ -5,6 +5,7 @@ public int run_fake_retry_server () {
     var messages = new HashTable<int, Json.Object> (direct_hash, direct_equal);
     var calls = new Json.Array ();
     var pins = new Json.Array ();
+    var members = new Json.Array ();
     string hold = "";
     string fail = "";
     string? held_reply = null;
@@ -64,9 +65,34 @@ public int run_fake_retry_server () {
                 event_request = request.get_int_member ("id");
                 continue;
             case "get_full_chat_by_id":
-                var chat = object_from_json ("""{"name":"Timer chat","chatType":"Group","isEncrypted":true,"canSend":true,"contactIds":[]}""");
-                chat.set_int_member ("ephemeralTimer", args.get_int_element (1) == 10 ? chat_timer : 0);
+                var chat = object_from_json ("""{"name":"Timer chat","chatType":"Group","isEncrypted":true,"canSend":true}""");
+                bool main_chat = args.get_int_element (1) == 10;
+                chat.set_int_member ("ephemeralTimer", main_chat ? chat_timer : 0);
+                chat.set_array_member ("contactIds", main_chat ? members : new Json.Array ());
                 result.init_object (chat);
+                break;
+            case "get_contact":
+                result.init_object (args.get_int_element (1) == 42
+                    ? object_from_json ("""{"displayName":"Alice","address":"alice@example.org"}""")
+                    : object_from_json ("""{"displayName":"Bob","address":"bob@example.org"}"""));
+                break;
+            case "add_contact_to_chat":
+            case "remove_contact_from_chat":
+                assert (event_request != 0 && args.get_int_element (0) == 1 && args.get_int_element (1) == 10);
+                int64 member = args.get_int_element (2);
+                if (method == "add_contact_to_chat") {
+                    members.add_int_element (member);
+                } else {
+                    for (uint i = 0; i < members.get_length (); i++) {
+                        if (members.get_int_element (i) == member) {
+                            members.remove_element (i);
+                            break;
+                        }
+                    }
+                }
+                stdout.printf ("{\"jsonrpc\":\"2.0\",\"id\":%s,\"result\":{\"contextId\":1,\"event\":{\"kind\":\"ChatModified\",\"chatId\":10}}}\n",
+                    event_request.to_string ());
+                event_request = 0;
                 break;
             case "get_messages": result.init_object (new Json.Object ()); break;
             case "set_chat_ephemeral_timer":
@@ -90,6 +116,7 @@ public int run_fake_retry_server () {
             case "start_io_for_all_accounts":
             case "batch_set_config":
             case "get_draft":
+            case "misc_set_draft":
             case "get_first_unread_message_of_chat":
             case "marknoticed_chat":
             case "markseen_msgs":

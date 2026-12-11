@@ -740,6 +740,8 @@ public int main (string[] args) {
         return run_reactions_ui_test ();
     if (args.length > 1 && args[1] == "--unread-ui")
         return run_unread_ui_test ();
+    if (args.length > 1 && args[1] == "--mention-completion-ui")
+        return run_mention_completion_ui_test ();
     if (args.length > 1 && args[1] == "--sync-ui")
         return run_sync_ui_test ();
     if (args.length > 1 && args[1] == "--fake-core")

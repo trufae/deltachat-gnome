@@ -530,6 +530,8 @@ namespace Dc {
         public void set_mention_roster (MentionRoster? roster) {
             this.mention_roster = roster;
             if (roster == null) hide_mention_popup ();
+            else if (text_view.get_mapped () && entry_has_focus ())
+                update_mention_popup ();
         }
 
         /* Show/refresh the mention popup when the caret sits in an "@query"

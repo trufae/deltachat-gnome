@@ -47,6 +47,7 @@ namespace Dc {
         public signal void notification_message_deleted (int acct_id, int msg_id);
         public signal void notification_chat_noticed (int acct_id, int chat_id);
         public signal void chat_messages_changed (int acct_id, int chat_id);
+        public signal void chat_modified (int acct_id, int chat_id);
         public signal void chat_ephemeral_timer_changed (int acct_id, int chat_id, int64 timer);
         public signal void account_unread_changed (int acct_id);
         public signal void contacts_changed (int acct_id);
@@ -277,6 +278,11 @@ namespace Dc {
                 break;
 
             case "ChatModified":
+                chat_modified (rpc.account_id, (int) event.get_int_member ("chatId"));
+                schedule_chats_reload ();
+                account_unread_changed (rpc.account_id);
+                break;
+
             case "ChatDeleted":
                 schedule_chats_reload ();
                 account_unread_changed (rpc.account_id);
