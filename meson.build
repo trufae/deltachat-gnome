@@ -77,6 +77,8 @@ endif
 
 gst_webrtc = disabler()
 macos_calls = false
+windows_calls = false
+webview2_sdk = get_option('webview2_sdk')
 if get_option('gui')
   voice_calls = get_option('voice_calls')
   if host_machine.system() == 'linux' and not get_option('sailfish')
@@ -86,8 +88,13 @@ if get_option('gui')
     endif
   elif host_machine.system() == 'darwin'
     macos_calls = not voice_calls.disabled()
+  elif host_machine.system() == 'windows'
+    if voice_calls.enabled() and webview2_sdk == ''
+      error('Windows voice calls need -Dwebview2_sdk=/path/to/Microsoft.Web.WebView2')
+    endif
+    windows_calls = not voice_calls.disabled() and webview2_sdk != ''
   elif voice_calls.enabled()
-    error('Voice calls are supported on desktop Linux and macOS')
+    error('Voice calls are supported on desktop Linux, macOS and Windows')
   endif
 endif
 
@@ -324,11 +331,53 @@ sources = files(
   'src/relay_picker.vala',
 ) + markdown_table_source + code_syntax_source + html_entity_sources
 
+webview2_cpp_args = []
+if host_machine.system() == 'windows' and (get_option('webxdc') or windows_calls)
+  if webview2_sdk == ''
+    error('Windows Webxdc builds need -Dwebview2_sdk=/path/to/Microsoft.Web.WebView2')
+  endif
+  add_languages('cpp', native: false)
+  webview2_inc = include_directories(
+    webview2_sdk / 'build/native/include',
+    is_system: true,
+  )
+  # Match the SDK default without depending on its environment options implementation.
+  webview2_options = import('fs').read(webview2_sdk / 'build/native/include/WebView2EnvironmentOptions.h')
+  webview2_target = webview2_options.split('#define CORE_WEBVIEW_TARGET_PRODUCT_VERSION L"')[1].split('"')[0]
+  webview2_cpp_args = ['-DPARLA_WEBVIEW2_TARGET_VERSION=L"' + webview2_target + '"']
+  webview2_deps = [declare_dependency(include_directories: webview2_inc),
+    cc.find_library('ole32'), cc.find_library('uuid')]
+
+  webview2_arch = {'x86_64': 'x64', 'x86': 'x86', 'aarch64': 'arm64'}.get(host_machine.cpu_family(), '')
+  if webview2_arch == ''
+    error('WebView2 has no loader for ' + host_machine.cpu_family())
+  endif
+  configure_file(
+    input: webview2_sdk / 'build/native' / webview2_arch / 'WebView2Loader.dll',
+    output: 'WebView2Loader.dll',
+    copy: true,
+    install: true,
+    install_dir: get_option('bindir'),
+  )
+  configure_file(
+    input: webview2_sdk / 'LICENSE.txt',
+    output: 'WebView2-LICENSE.txt',
+    copy: true,
+    install: true,
+    install_dir: get_option('datadir') / 'licenses' / 'parla',
+  )
+endif
+
+if macos_calls or windows_calls
+  resources += gnome.compile_resources('call-webrtc-resources',
+    'data/call-webrtc.gresource.xml', source_dir: 'data')
+endif
 if macos_calls
   sources += files('src/call_media_macos.m')
   deps += dependency('appleframeworks', modules: ['WebKit'])
-  resources += gnome.compile_resources('call-macos-resources',
-    'data/call-macos.gresource.xml', source_dir: 'data')
+elif windows_calls
+  sources += files('src/call_media_windows.cpp')
+  deps += webview2_deps
 else
   sources += files('src/call_media.c')
 endif
@@ -378,51 +427,11 @@ if get_option('webxdc')
       dependencies: dependency('appleframeworks', modules: ['Foundation', 'Security']),
       install: false)
   elif host_machine.system() == 'windows'
-    webview2_sdk = get_option('webview2_sdk')
-    if webview2_sdk == ''
-      error('Windows Webxdc builds need -Dwebview2_sdk=/path/to/Microsoft.Web.WebView2')
-    endif
-    add_languages('cpp', native: false)
     sandbox_sources = files('src/webxdc_sandbox_windows.c')
     sandbox_deps = [dependency('gio-windows-2.0'), cc.find_library('userenv'), cc.find_library('advapi32'), cc.find_library('ole32')]
     webxdc_sources += files('src/webxdc_windows.cpp')
-    webview2_inc = include_directories(
-      webview2_sdk / 'build/native/include',
-      is_system: true,
-    )
-    # Match the SDK's options default without depending on its MSVC-only WRL
-    # implementation. A null compatibility version makes WebView2 reject
-    # CreateCoreWebView2EnvironmentWithOptions with E_INVALIDARG.
-    webview2_options = import('fs').read(webview2_sdk / 'build/native/include/WebView2EnvironmentOptions.h')
-    webview2_target = webview2_options.split('#define CORE_WEBVIEW_TARGET_PRODUCT_VERSION L"')[1].split('"')[0]
-    webxdc_cpp_args = ['-DPARLA_WEBVIEW2_TARGET_VERSION=L"' + webview2_target + '"']
-    webxdc_deps += [declare_dependency(include_directories: webview2_inc),
-      dependency('gio-windows-2.0'), cc.find_library('ole32'), cc.find_library('uuid')]
-
-    webview2_arch = ''
-    if host_machine.cpu_family() == 'x86_64'
-      webview2_arch = 'x64'
-    elif host_machine.cpu_family() == 'x86'
-      webview2_arch = 'x86'
-    elif host_machine.cpu_family() == 'aarch64'
-      webview2_arch = 'arm64'
-    else
-      error('The WebView2 SDK has no loader for ' + host_machine.cpu_family())
-    endif
-    configure_file(
-      input: webview2_sdk / 'build/native' / webview2_arch / 'WebView2Loader.dll',
-      output: 'WebView2Loader.dll',
-      copy: true,
-      install: true,
-      install_dir: get_option('bindir'),
-    )
-    configure_file(
-      input: webview2_sdk / 'LICENSE.txt',
-      output: 'WebView2-LICENSE.txt',
-      copy: true,
-      install: true,
-      install_dir: get_option('datadir') / 'licenses' / 'parla',
-    )
+    webxdc_deps += webview2_deps + [dependency('gio-windows-2.0')]
+    webxdc_cpp_args = webview2_cpp_args
   elif host_machine.system() == 'linux'
     sandbox_sources = files('src/webxdc_sandbox_linux.c')
     sandbox_deps = [dependency('gio-unix-2.0')]
@@ -497,6 +506,7 @@ endif
 parla = executable('parla',
   files('src/main.vala'), sources, appdata_vala, resources,
   dependencies: deps,
+  cpp_args: webview2_cpp_args,
   include_directories: src_inc,
   install: true,
   # GUI subsystem on Windows so no console window pops up; ignored elsewhere.
@@ -720,6 +730,7 @@ core_compat_test = executable(
         'tests/conversation_export_test.vala', 'tests/message_action_ui_test.vala'),
   sources, appdata_vala, resources,
   dependencies: deps,
+  cpp_args: webview2_cpp_args,
   include_directories: src_inc,
   install: false,
 )

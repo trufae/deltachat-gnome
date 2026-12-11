@@ -93,7 +93,8 @@ This first port is a **foreground client**. Android may suspend or kill it in
 background; reliable background reception, a foreground service/push bridge,
 and Android notifications still need platform integration. Desktop tray and
 notification controls are hidden. Webxdc and GStreamer media playback/recording
-are disabled by the Android toolchain; those need Android-specific integration.
+are disabled by the Android toolchain. Voice calls need an Android media
+backend and runtime microphone permission.
 Changing language closes the app; reopen it to apply the selection. GTK's
 Android file chooser handles document access, but attachment workflows still
 need device testing.

@@ -7,7 +7,7 @@ option('webxdc',
 option('webview2_sdk',
   type: 'string',
   value: '',
-  description: 'Windows WebView2 SDK package root (the directory containing build/native/include and the architecture-specific WebView2Loader.dll). Required for enabled Webxdc Windows builds.')
+  description: 'Windows WebView2 SDK package root (the directory containing build/native/include and the architecture-specific WebView2Loader.dll). Required for Windows Webxdc or voice calls.')
 option('rpc_server_path',
   type: 'string',
   value: '',
@@ -28,4 +28,4 @@ option('sailfish',
   type: 'boolean',
   value: false,
   description: 'Build the Sailfish OS port: disable GTK AT-SPI at startup and use phone-oriented scaling, layout and window chrome.')
-option('voice_calls', type: 'feature', value: 'auto', description: 'Build voice calls with GStreamer on Linux or system WebKit on macOS')
+option('voice_calls', type: 'feature', value: 'auto', description: 'Build calls with GStreamer on Linux, WebKit on macOS, or WebView2 on Windows')

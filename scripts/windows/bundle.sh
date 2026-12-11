@@ -17,17 +17,24 @@ PREFIX="${MINGW_PREFIX:-/ucrt64}"
 DIST="$ROOT/dist/windows/parla"
 ZIP="$ROOT/dist/windows/parla-$ARCH-$VERSION.zip"
 WITH_WEBXDC="${WITH_WEBXDC:-1}"
+WITH_VOICE_CALLS="${WITH_VOICE_CALLS:-$WITH_WEBXDC}"
 
-meson_options=(-Dwerror=true -Dwebxdc=false)
+meson_options=(-Dwerror=true)
 if [ "$WITH_WEBXDC" != "0" ]; then
+    meson_options+=(-Dwebxdc=true)
+else
+    meson_options+=(-Dwebxdc=false)
+fi
+if [ "$WITH_VOICE_CALLS" != "0" ]; then
+    meson_options+=(-Dvoice_calls=enabled)
+else
+    meson_options+=(-Dvoice_calls=disabled)
+fi
+if [ "$WITH_WEBXDC" != "0" ] || [ "$WITH_VOICE_CALLS" != "0" ]; then
     WEBVIEW2_SDK_DIR="${WEBVIEW2_SDK_DIR:-$(
         bash "$ROOT/scripts/windows/fetch-webview2-sdk.sh"
     )}"
-    meson_options=(
-        -Dwerror=true
-        -Dwebxdc=true
-        "-Dwebview2_sdk=$WEBVIEW2_SDK_DIR"
-    )
+    meson_options+=("-Dwebview2_sdk=$WEBVIEW2_SDK_DIR")
 fi
 
 rm -rf "$DIST"
@@ -154,8 +161,13 @@ if [ -d "$PREFIX/etc/fonts" ]; then
     cp -r "$PREFIX/etc/fonts" "$DIST/etc/"
 fi
 
-if [ "$WITH_WEBXDC" != "0" ] && { [ ! -f "$BIN/WebView2Loader.dll" ] || [ ! -f "$BIN/parla-webxdc.exe" ]; }; then
-    echo "error: the Webxdc helper or WebView2Loader.dll is missing from the bundle" >&2
+if { [ "$WITH_WEBXDC" != "0" ] || [ "$WITH_VOICE_CALLS" != "0" ]; } &&
+   [ ! -f "$BIN/WebView2Loader.dll" ]; then
+    echo "error: WebView2Loader.dll is missing from the bundle" >&2
+    exit 1
+fi
+if [ "$WITH_WEBXDC" != "0" ] && [ ! -f "$BIN/parla-webxdc.exe" ]; then
+    echo "error: the Webxdc helper is missing from the bundle" >&2
     exit 1
 fi
 

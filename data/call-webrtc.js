@@ -3,7 +3,11 @@
 let peer;
 let microphone;
 let speaker;
-const reportState = state => webkit.messageHandlers.parlaCall.postMessage(state);
+const windowsBridge = globalThis.chrome?.webview;
+const reportState = state => {
+    if (windowsBridge) windowsBridge.postMessage(state);
+    else webkit.messageHandlers.parlaCall.postMessage(state);
+};
 
 async function startCall(ice, offer) {
     const iceServers = JSON.parse(ice).map(({urls, username, credential}) => ({
@@ -54,8 +58,40 @@ async function startCall(ice, offer) {
     return peer.localDescription.sdp;
 }
 
+function setCallAnswer(sdp) {
+    return peer.setRemoteDescription({type: "answer", sdp});
+}
+
+function setCallMuted(muted) {
+    if (microphone) microphone.enabled = !muted;
+}
+
 function stopCall() {
     microphone?.stop();
     peer?.close();
     if (speaker) speaker.srcObject = null;
+}
+
+
+if (windowsBridge) {
+    windowsBridge.addEventListener("message", async ({data}) => {
+        try {
+            switch (data.type) {
+            case "start": {
+                const sdp = await startCall(data.ice, data.offer);
+                if (sdp !== null) windowsBridge.postMessage(sdp);
+                break;
+            }
+            case "answer":
+                await setCallAnswer(data.sdp);
+                break;
+            case "mute":
+                setCallMuted(data.muted);
+                break;
+            }
+        } catch {
+            reportState("failed");
+        }
+    });
+    windowsBridge.postMessage("ready");
 }

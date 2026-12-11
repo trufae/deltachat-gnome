@@ -147,7 +147,7 @@ parla_call_media_open (gpointer owner, const gchar *offer, const gchar *ice_json
 	if (content == nil)
 		return NULL;
 
-	g_autoptr(GBytes) bytes = g_resources_lookup_data ("/io/github/trufae/Parla/call-macos.js", 0, NULL);
+	g_autoptr(GBytes) bytes = g_resources_lookup_data ("/io/github/trufae/Parla/call-webrtc.js", 0, NULL);
 	if (!bytes)
 		return NULL;
 	gsize length;
@@ -199,7 +199,7 @@ parla_call_media_set_answer (ParlaCallMedia *handle, const gchar *sdp)
 		return FALSE;
 	NSString *answer = [NSString stringWithUTF8String:sdp];
 	if (!answer) return FALSE;
-	[call->view callAsyncJavaScript:@"await peer.setRemoteDescription({type: 'answer', sdp})"
+	[call->view callAsyncJavaScript:@"await setCallAnswer(sdp)"
 		arguments:@{@"sdp": answer} inFrame:nil inContentWorld:call->world
 		completionHandler:^(id result, NSError *error) {
 			(void) result;
@@ -212,7 +212,7 @@ void
 parla_call_media_set_muted (ParlaCallMedia *handle, gboolean muted)
 {
 	ParlaWebKitCall *call = (ParlaWebKitCall *) handle;
-	[call->view callAsyncJavaScript:@"if (microphone) microphone.enabled = !muted"
+	[call->view callAsyncJavaScript:@"setCallMuted(muted)"
 		arguments:@{@"muted": @(muted != FALSE)} inFrame:nil inContentWorld:call->world
 		completionHandler:nil];
 }

@@ -65,7 +65,7 @@ instructions are in [docs/website.md](docs/website.md).
 - **Reply previews** — quoted sender and text preview (capped at 3 lines) above the compose entry and inside bubbles.
 - **Inline image previews** with a full-screen viewer (click to open, right-click to save, Escape to close).
 - **Sticker packs** — send stickers, collect received ones, and manage your own local packs. Packs accept regular image files.
-- **Voice calls on Linux and macOS** — open an encrypted one-to-one chat and click the phone button. The call opens in its own window with answer, decline, mute and hang-up controls. Parla uses your default microphone and speakers.
+- **Voice calls on Linux, macOS and Windows** — open an encrypted one-to-one chat and click the phone button. The call opens in its own window with answer, decline, mute and hang-up controls. Parla uses your default microphone and speakers.
 - **Voice-message transcription** — transcribe downloaded voice messages locally with the Whisper command-line tool when it is installed; results stay in memory and are not sent or saved with the message.
 - **Optional Markdown rendering** — **bold**, *italic*, ~~strikethrough~~, `inline code`, fenced code blocks, headings, tables, and auto-linkified URLs.
 - **Link previews** are fetched for eligible HTTPS URLs only. HTTP links still open normally.
@@ -173,7 +173,8 @@ sudo apt install libgstreamer-plugins-bad1.0-dev gstreamer1.0-plugins-base \
 
 Meson detects calling support automatically. Use `-Dvoice_calls=enabled`
 to require it or `-Dvoice_calls=disabled` to omit it. The macOS app
-bundle uses the system WebKit framework for calls.
+bundle uses system WebKit. Windows uses the installed Microsoft Edge
+WebView2 Runtime. Android currently has no calling backend.
 
 On GNOME, install the desktop entry with `sudo make install` so the app
 switcher can resolve Parla's name and icon, especially on Wayland.
@@ -332,12 +333,13 @@ pacman -S zip mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-meson \
   mingw-w64-ucrt-x86_64-ntldd
 
 bash scripts/windows/bundle.sh   # default build, system Edge WebView2 backend
-WITH_WEBXDC=0 bash scripts/windows/bundle.sh  # build without Webxdc
+WITH_WEBXDC=0 bash scripts/windows/bundle.sh  # build without Webxdc or calls
+WITH_WEBXDC=0 WITH_VOICE_CALLS=1 bash scripts/windows/bundle.sh  # calls only
 ```
 
-The Webxdc build fetches a pinned official Microsoft WebView2 SDK package for
-its C/C++ headers and small loader DLL. It does not download or bundle Edge:
-at runtime it uses the installed Evergreen WebView2 Runtime.
+The Windows build fetches a pinned Microsoft WebView2 SDK for its C/C++
+headers and loader DLL when Webxdc or voice calls are enabled. Both features
+use the installed Evergreen WebView2 Runtime.
 
 The script builds with meson and bundles the GTK/libadwaita runtime
 (DLLs, GSettings schemas, icon themes, pixbuf loaders, TLS module) into
