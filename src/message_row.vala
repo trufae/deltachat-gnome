@@ -1313,6 +1313,16 @@ namespace Dc {
             }
         }
 
+        internal Gtk.Button build_call_answer_button () {
+            var button = new Gtk.Button.with_label (_("Answer call"));
+            button.add_css_class ("suggested-action");
+            button.add_css_class ("pill");
+            button.halign = Gtk.Align.CENTER;
+            button.margin_bottom = 4;
+            connect_action_button (button, "answer-call");
+            return button;
+        }
+
         private static Gtk.Widget build_video_preview (Message msg) {
             var overlay = new Gtk.Overlay ();
 

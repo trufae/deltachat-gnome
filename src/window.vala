@@ -261,23 +261,32 @@ namespace Dc {
                 && !core.is_offline && !backup_busy;
         }
 
-        private void show_voice_call (int account, int chat_id, string? name, int msg_id = 0) {
+        private void show_voice_call (int account, int chat_id, string? name, int msg_id = 0,
+                                      bool answer_now = false) {
             if (quit_requested || reconnecting_rpc || backup_busy || core.is_offline ||
                 !rpc.is_connected || !VoiceCall.supported ()) return;
             if (voice_call == null || !voice_call.active) {
                 voice_call?.destroy ();
                 var call = new VoiceCall (application, rpc, account, chat_id, name, msg_id,
-                    settings.notifications_enabled && !is_active);
+                    !answer_now && settings.notifications_enabled && !is_active);
                 voice_call = call;
                 call.close_request.connect (() => {
                     voice_call = null;
                     return false;
                 });
-            } else if (msg_id != 0) {
+            } else if (msg_id != 0 && !answer_now) {
                 // Leave a second incoming call available to linked devices.
                 return;
             }
+            if (answer_now && !voice_call.answer_incoming (account, msg_id)) {
+                show_toast (_("Another voice call is in progress"));
+                return;
+            }
             voice_call.present ();
+        }
+
+        internal void answer_voice_call (int account, int chat_id, int msg_id) {
+            show_voice_call (account, chat_id, null, msg_id, true);
         }
 
         public void present_voice_call () {

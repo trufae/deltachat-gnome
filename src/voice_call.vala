@@ -3,6 +3,7 @@ namespace Dc {
     public class VoiceCall : Adw.Window {
         private enum State { INCOMING, PREPARING, RINGING, CONNECTING, CONNECTED, ENDED }
         private const string NOTIFICATION_ID = "incoming-voice-call";
+        internal const int RING_TIMEOUT = 125;
 
         private RpcClient rpc;
         private int account_id;
@@ -59,7 +60,7 @@ namespace Dc {
             controls.halign = Gtk.Align.CENTER;
             answer = new Gtk.Button.with_label (_("Answer"));
             answer.add_css_class ("suggested-action");
-            answer.clicked.connect (() => { prepare.begin (); });
+            answer.clicked.connect (() => { answer_incoming (account_id, msg_id); });
             controls.append (answer);
             mute = new Gtk.ToggleButton.with_label (_("Mute microphone"));
             mute.toggled.connect (sync_mute);
@@ -77,7 +78,7 @@ namespace Dc {
             });
             timer = Timeout.add (100, tick);
             if (incoming) {
-                update (State.INCOMING, _("Ringing"), 125);
+                update (State.INCOMING, _("Ringing"), RING_TIMEOUT);
                 load_peer.begin ();
                 if (notify_incoming) {
                     var notification = new Notification (_("Incoming voice call"));
@@ -117,15 +118,25 @@ namespace Dc {
             if (media != null) media.set_muted (state != State.CONNECTED || mute.active);
         }
 
+        internal bool answer_incoming (int account, int id) {
+            if (!incoming || !active || account != account_id || id != msg_id) return false;
+            if (state == State.INCOMING) prepare.begin ();
+            return true;
+        }
+
+        internal static string? ringing_audio_offer (Json.Object? info) {
+            if (info == null || json_bool (info, "hasVideo")) return null;
+            var state = json_obj (info, "state");
+            if (state == null || json_str (state, "kind") != "Alerting") return null;
+            string? offer = json_str (info, "sdpOffer");
+            return offer != "" ? offer : null;
+        }
+
         private async string? ringing_offer () throws Error {
             var info = yield rpc.get_call_info (account_id, msg_id, setup);
-            var call_state = info?.get_member ("state");
-            if (call_state == null || call_state.get_node_type () != Json.NodeType.OBJECT ||
-                json_str (call_state.get_object (), "kind") != "Alerting") {
-                if (active) finish (_("This call is no longer ringing"), false);
-                return null;
-            }
-            return json_str (info, "sdpOffer") ?? "";
+            string? offer = ringing_audio_offer (info);
+            if (offer == null && active) finish (_("This call is no longer ringing"), false);
+            return offer;
         }
 
         private async void prepare () {
@@ -138,9 +149,10 @@ namespace Dc {
                     finish (_("Voice calls require an encrypted one-to-one chat"), false);
                     return;
                 }
-                var ice = yield rpc.get_ice_servers (account_id, setup);
                 string? offer = incoming ? (yield ringing_offer ()) : null;
                 if (!active || (incoming && offer == null)) return;
+                var ice = yield rpc.get_ice_servers (account_id, setup);
+                if (!active) return;
                 media = CallMedia.open (this, offer, ice);
                 if (media == null)
                     finish (_("Could not start call audio. Check the microphone and speakers."), true);
@@ -194,7 +206,7 @@ namespace Dc {
                         if (signal_late_end) end_remote.begin ();
                         return;
                     }
-                    update (State.RINGING, _("Calling…"), 125);
+                    update (State.RINGING, _("Calling…"), RING_TIMEOUT);
                     if (early_event != null) handle_event (account_id, early_event);
                     early_event = null;
                 }

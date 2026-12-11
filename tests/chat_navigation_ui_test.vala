@@ -121,7 +121,7 @@ private async Adw.ActionRow? find_profile_action (Dc.Window window, Conversation
     return null;
 }
 
-private async void check_contact_profile (Dc.Window window) {
+private async void check_contact_profile (Dc.Application app, Dc.Window window) {
     window.settings.save_bubble_avatar_display (BubbleAvatarDisplay.BOTH);
     var group = window.current_view ();
     string tooltip = _("View profile for %s").printf ("Sender");
@@ -150,6 +150,31 @@ private async void check_contact_profile (Dc.Window window) {
         assert (gallery.compute_bounds (window, out gallery_bounds));
         assert (search_bounds.origin.x < call_bounds.origin.x);
         assert (call_bounds.origin.x < gallery_bounds.origin.x);
+
+        // The fake Core supplies a ringing message without an IncomingCall event.
+        var direct = window.current_view ();
+        Gtk.Button? answer = null;
+        for (int i = 0; i < 100; i++) {
+            answer = search_widget (direct, typeof (Gtk.Button), _("Answer call")) as Gtk.Button;
+            if (answer != null && answer.get_mapped ()) break;
+            yield nap (20);
+        }
+        assert (answer != null && answer.get_mapped ());
+        try { yield app.rpc.call ("test_expire_call", Params.begin ().build ()); }
+        catch (Error e) { error ("Expire test call: %s", e.message); }
+        answer.clicked ();
+        VoiceCall? incoming = null;
+        for (int i = 0; i < 100; i++) {
+            foreach (var app_window in app.get_windows ()) {
+                if (app_window is VoiceCall) incoming = (VoiceCall) app_window;
+            }
+            if (incoming != null && !incoming.active) break;
+            yield nap (20);
+        }
+        assert (incoming != null && !incoming.active);
+        assert (search_widget (incoming, typeof (Gtk.Label),
+            _("This call is no longer ringing")) != null);
+        incoming.close ();
     }
 
     assert (window.select_chat_by_id (10));
@@ -204,7 +229,7 @@ private async void check_chat_navigation_window (Dc.Application app, Dc.Window w
     assert (split.desktop.sidebar.has_css_class ("sidebar-compact"));
     assert (window.settings.sidebar_mode == SidebarMode.COMPACT);
     assert (draft.buffer.text == "Draft survives going back");
-    yield check_contact_profile (window);
+    yield check_contact_profile (app, window);
     app.rpc.stop ();
     window.destroy ();
 }

@@ -129,7 +129,7 @@ namespace Dc {
         }
 
         public async Json.Object? get_call_info (int acct_id, int msg_id,
-                                                 Cancellable cancel) throws Error {
+                                                 Cancellable? cancel = null) throws Error {
             return yield call_object ("call_info",
                 Params.begin ().add_int (acct_id).add_int (msg_id).build (), cancel);
         }

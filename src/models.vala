@@ -247,7 +247,10 @@ namespace Dc {
             get { return id > 0 && is_outgoing && is_failed && !is_info; }
         }
         public bool is_info_row {
-            get { return is_info || view_type_is ("call"); }
+            get { return is_info || is_call; }
+        }
+        public bool is_call {
+            get { return view_type_is ("call"); }
         }
         public bool has_text {
             get { return text != null && text.strip ().length > 0; }
@@ -287,8 +290,7 @@ namespace Dc {
            edited one. This includes long messages truncated by core. */
         public bool can_edit_text {
             get {
-                return is_outgoing && !is_info && has_text
-                    && !has_html && !view_type_is ("call");
+                return is_outgoing && !is_info && has_text && !has_html && !is_call;
             }
         }
         public bool has_file {

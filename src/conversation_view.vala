@@ -459,6 +459,11 @@ namespace Dc {
                     row.highlight (photo.id);
                 }
                 container.append (row);
+                if (msg.is_call && !msg.is_outgoing && !msg.selection_visible
+                        && msg.timestamp > get_real_time () / TimeSpan.SECOND - VoiceCall.RING_TIMEOUT
+                        && VoiceCall.supported ()) {
+                    check_call_answer (rpc, row);
+                }
                 li.child = container;
                 /* Rows take the keyboard focus, so Up/Down walk the messages
                    and screen readers announce the summary; Tab then moves
@@ -902,6 +907,23 @@ namespace Dc {
             item.child = null;
         }
 
+        private static void check_call_answer (RpcClient rpc, MessageRow row) {
+            int account = row.account_id;
+            WeakRef row_ref = WeakRef (row);
+            rpc.get_call_info.begin (account, row.message_id, null, (obj, res) => {
+                try {
+                    var info = rpc.get_call_info.end (res);
+                    if (rpc.account_id != account || VoiceCall.ringing_audio_offer (info) == null)
+                        return;
+                    var live_row = row_ref.get () as MessageRow;
+                    var container = live_row?.get_parent () as Gtk.Box;
+                    if (container != null) container.append (live_row.build_call_answer_button ());
+                } catch (Error e) {
+                    // Older cores can show call history without answering calls.
+                }
+            });
+        }
+
         private void queue_next_voice_message (int current_msg_id) {
             var playback = AudioPlayback.shared ();
             var current_item = playback.current_item;
@@ -1006,6 +1028,10 @@ namespace Dc {
         private void on_row_action (int msg_id, bool is_outgoing,
                                     string action, Gtk.Widget anchor) {
             if (selection_mode) return;
+            if (action == "answer-call") {
+                window.answer_voice_call (rpc.account_id, chat_id, msg_id);
+                return;
+            }
             double ax = 0, ay = 0;
             Graphene.Rect bounds;
             if (anchor.compute_bounds (message_listview, out bounds)) {

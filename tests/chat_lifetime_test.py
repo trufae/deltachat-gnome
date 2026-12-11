@@ -17,12 +17,14 @@ import struct
 import subprocess
 import sys
 import tempfile
+import time
 import zlib
 
 
 def fake_core():
     revision = 0
     direct_chat = None
+    call_ringing = True
     for line in sys.stdin:
         request = json.loads(line)
         method, params = request["method"], request["params"]
@@ -73,7 +75,17 @@ def fake_core():
                 if message["chatId"] != direct_chat:
                     message.update(viewType="Image", file=os.environ["PARLA_TEST_AVATAR"],
                                    fileMime="image/png")
+                elif i in (2228, 2229):
+                    message.update(viewType="Call", timestamp=int(time.time()),
+                                   text="Incoming audio call" if i == 2229 else "Missed call")
                 result[str(i)] = message
+        elif method == "call_info":
+            assert params[0] == 1 and params[1] in (2228, 2229), params
+            ringing = params[1] == 2229 and call_ringing
+            result = dict(state=dict(kind="Alerting" if ringing else "Missed"),
+                          hasVideo=False, sdpOffer="test-offer")
+        elif method == "test_expire_call":
+            call_ringing = False
         elif method == "get_connectivity":
             result = 1000
         elif method == "get_config":
