@@ -302,7 +302,25 @@ jobs:
         if: matrix.arch == 'arm64'
         run: brew update
 
+      # Homebrew stopped publishing Intel bottles. Use the formulae from
+      # the last runner image that installed the GTK stack from bottles.
+      - name: Pin Homebrew formulae on Intel
+        if: matrix.arch == 'x86_64'
+        run: |
+          core="$(brew --repository homebrew/core)"
+          git init --quiet "$core"
+          git -C "$core" config remote.origin.url https://github.com/Homebrew/homebrew-core.git
+          git -C "$core" fetch --no-tags --depth=1 origin 07e3f1be8221ce341b49aecc20a8f1c7f5573033
+          git -C "$core" checkout --detach FETCH_HEAD
+          {
+            echo 'HOMEBREW_NO_INSTALL_FROM_API=1'
+            echo 'HOMEBREW_NO_AUTO_UPDATE=1'
+            echo 'HOMEBREW_NO_INSTALL_UPGRADE=1'
+            echo 'HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK=1'
+          } >> "$GITHUB_ENV"
+
       - name: Install dependencies
+        timeout-minutes: 30
         run: |
           brew install \
             meson \
